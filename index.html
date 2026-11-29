@@ -7938,7 +7938,7 @@
             }
         }
 
-        function markPendingEventPrizeCache(nick) {
+        function markPendingEventPrizeCache(nick, isWinner = true) {
             try {
                 const currentNick = String(
                     nick ||
@@ -7946,13 +7946,23 @@
                     (typeof globalUserNickname !== 'undefined' ? globalUserNickname : '') ||
                     ''
                 ).trim();
+
+                if (!isWinner) {
+                    window.__cachedEventPrize = '';
+                    sessionStorage.removeItem('donkatsu_pending_event_prize');
+                    localStorage.removeItem('donkatsu_pending_event_prize');
+                    if (currentNick) {
+                        sessionStorage.removeItem(`donkatsu_event_prize_${currentNick}`);
+                        localStorage.removeItem(`donkatsu_event_prize_${currentNick}`);
+                    }
+                    return;
+                }
+
                 const pendingText = '당첨 (선택대기)';
                 window.__cachedEventPrize = pendingText;
                 sessionStorage.setItem('donkatsu_pending_event_prize', pendingText);
-                localStorage.setItem('donkatsu_pending_event_prize', pendingText);
                 if (currentNick) {
                     sessionStorage.setItem(`donkatsu_event_prize_${currentNick}`, pendingText);
-                    localStorage.setItem(`donkatsu_event_prize_${currentNick}`, pendingText);
                 }
             } catch (e) { }
         }
@@ -8387,9 +8397,28 @@
             const eventBanner = document.getElementById('eventSelectionBanner');
             const prizeCacheKey = `donkatsu_event_prize_${cleanNick || 'nick'}`;
 
+            function isRealWinnerText(txt) {
+                const s = String(txt || '').trim();
+                if (!s || s === '-' || s === '없음' || s === '미당첨') return false;
+                if (s.includes('꽝')) return false;
+                return s.includes('당첨');
+            }
+
             let prizeText = String((resData && resData.eventPrize) || '').trim();
+
             if (prizeText) {
-                if (prizeText.includes('선택대기')) {
+                if (!isRealWinnerText(prizeText)) {
+                    window.__cachedEventPrize = '';
+                    try {
+                        sessionStorage.removeItem('donkatsu_pending_event_prize');
+                        localStorage.removeItem('donkatsu_pending_event_prize');
+                        sessionStorage.removeItem(prizeCacheKey);
+                        localStorage.removeItem(prizeCacheKey);
+                    } catch (e) { }
+                    if (typeof clearPendingEventPrizeCache === 'function') {
+                        clearPendingEventPrizeCache(cleanNick);
+                    }
+                } else if (prizeText.includes('선택대기')) {
                     window.__cachedEventPrize = prizeText;
                     try {
                         sessionStorage.setItem('donkatsu_pending_event_prize', prizeText);
@@ -8398,17 +8427,24 @@
                         localStorage.setItem(prizeCacheKey, prizeText);
                     } catch (e) { }
                 } else {
-                    clearPendingEventPrizeCache(cleanNick);
+                    window.__cachedEventPrize = '';
+                    try {
+                        sessionStorage.removeItem('donkatsu_pending_event_prize');
+                        localStorage.removeItem('donkatsu_pending_event_prize');
+                        sessionStorage.setItem(prizeCacheKey, prizeText);
+                        localStorage.setItem(prizeCacheKey, prizeText);
+                    } catch (e) { }
+                    if (typeof clearPendingEventPrizeCache === 'function') {
+                        clearPendingEventPrizeCache(cleanNick);
+                    }
                 }
             } else {
-                const existingPrizeText = eventPrizeEl ? String(eventPrizeEl.textContent || eventPrizeEl.innerText || '').trim() : '';
-                if (existingPrizeText && existingPrizeText !== '-') {
-                    prizeText = existingPrizeText;
-                } else if (window.__cachedEventPrize) {
-                    prizeText = String(window.__cachedEventPrize).trim();
+                let cachedCandidate = '';
+                if (window.__cachedEventPrize) {
+                    cachedCandidate = String(window.__cachedEventPrize).trim();
                 } else {
                     try {
-                        prizeText = String(
+                        cachedCandidate = String(
                             sessionStorage.getItem(prizeCacheKey) ||
                             localStorage.getItem(prizeCacheKey) ||
                             sessionStorage.getItem('donkatsu_pending_event_prize') ||
@@ -8417,23 +8453,41 @@
                         ).trim();
                     } catch (e) { }
                 }
+
+                if (isRealWinnerText(cachedCandidate)) {
+                    prizeText = cachedCandidate;
+                } else {
+                    prizeText = '';
+                }
             }
 
-            if (prizeText) {
+            const showWinnerRow = isRealWinnerText(prizeText);
+            const showUnclaimedBanner = showWinnerRow && prizeText.includes('선택대기');
+
+            if (showWinnerRow) {
                 if (eventRow) {
                     eventRow.style.setProperty('display', 'flex', 'important');
                 }
-                if (eventPrizeEl) eventPrizeEl.innerText = prizeText;
+                if (eventPrizeEl) {
+                    eventPrizeEl.innerText = prizeText;
+                }
                 if (eventBanner) {
-                    if (prizeText.includes('선택대기')) {
-                        eventBanner.style.setProperty('display', 'block', 'important');
-                    } else {
-                        eventBanner.style.setProperty('display', 'none', 'important');
-                    }
+                    eventBanner.style.setProperty(
+                        'display',
+                        showUnclaimedBanner ? 'block' : 'none',
+                        'important'
+                    );
                 }
             } else {
-                if (eventRow) eventRow.style.setProperty('display', 'none', 'important');
-                if (eventBanner) eventBanner.style.setProperty('display', 'none', 'important');
+                if (eventPrizeEl) {
+                    eventPrizeEl.innerText = '';
+                }
+                if (eventRow) {
+                    eventRow.style.setProperty('display', 'none', 'important');
+                }
+                if (eventBanner) {
+                    eventBanner.style.setProperty('display', 'none', 'important');
+                }
             }
 
             const statusVal = String(resData.status || '미확인').trim();
@@ -8554,7 +8608,7 @@
                 }
             }
         }
-
+        
         const STORAGE_CACHE_KEYS = {
             SETTINGS: 'donkatsu_cached_settings_v2_kst',
             CUSTOMER_STATE: 'donkatsu_cached_customer_state_v2_kst'
