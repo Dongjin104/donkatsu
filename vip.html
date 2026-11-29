@@ -499,7 +499,7 @@
         /* 컴팩트 티켓 그리드 */
         .coupon-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
             gap: 7px;
             margin-bottom: 4px;
         }
@@ -535,6 +535,13 @@
             color: var(--text-sub);
         }
 
+        .cp-top-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
         .cp-st {
             font-size: 10.5px;
             font-weight: 700;
@@ -548,6 +555,25 @@
         .cp-card.used .cp-st {
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-dim);
+        }
+
+        .btn-cp-del {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-sub);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .btn-cp-del:hover:not(:disabled) {
+            color: var(--rose);
+            border-color: rgba(251, 113, 133, 0.45);
+            background: var(--rose-soft);
         }
 
         .cp-name {
@@ -798,7 +824,8 @@
             activeTab: "inventory",
             editingMemoIndex: -1,
             memoBusy: false,
-            memoBusyAction: "" // "add" | "edit" | "delete" | ""
+            memoBusyAction: "", // "add" | "edit" | "delete" | ""
+            couponBusy: false
         };
 
         function showToast(msg) {
@@ -853,6 +880,7 @@
                 openAuthModal();
                 return;
             }
+            const prevSelected = state.selectedKey;
             const badge = document.getElementById("connBadge");
             try {
                 const url = `${SCRIPT_URL}?action=getRegularInventory&adminKey=${encodeURIComponent(key)}&_t=${Date.now()}`;
@@ -874,7 +902,9 @@
                 if (state.query) {
                     const matched = getFiltered();
                     if (matched.length > 0) {
-                        if (!matched.some(x => x.key === state.selectedKey)) {
+                        if (prevSelected && matched.some(x => x.key === prevSelected)) {
+                            state.selectedKey = prevSelected;
+                        } else {
                             state.selectedKey = matched[0].key;
                         }
                     } else {
@@ -894,7 +924,7 @@
         }
 
         function onSearchInput() {
-            if (state.memoBusy) return;
+            if (state.memoBusy || state.couponBusy) return;
             const q = document.getElementById("searchInput").value.trim().toLowerCase();
             state.query = q;
             document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
@@ -913,7 +943,7 @@
         }
 
         function clearSearch() {
-            if (state.memoBusy) return;
+            if (state.memoBusy || state.couponBusy) return;
             document.getElementById("searchInput").value = "";
             state.query = "";
             state.selectedKey = "";
@@ -964,7 +994,7 @@
         }
 
         function selectCustomer(key) {
-            if (state.memoBusy) return;
+            if (state.memoBusy || state.couponBusy) return;
             state.selectedKey = key;
             state.editingMemoIndex = -1;
             renderList();
@@ -972,7 +1002,7 @@
         }
 
         function switchSubTab(tab) {
-            if (state.memoBusy) return;
+            if (state.memoBusy || state.couponBusy) return;
             state.activeTab = tab;
             state.editingMemoIndex = -1;
             renderDetail();
@@ -988,6 +1018,21 @@
             if (state.memoBusy) return;
             state.editingMemoIndex = -1;
             renderDetail();
+        }
+
+        function findCouponIndexInCustomer(c, targetCoupon) {
+            if (!c || !Array.isArray(c.coupons) || !targetCoupon) return -1;
+            return c.coupons.findIndex(cp => {
+                if (cp === targetCoupon) return true;
+                const sameCode = (cp.code || cp.couponCode || "") && (cp.code || cp.couponCode || "") === (targetCoupon.code || targetCoupon.couponCode || "");
+                if (sameCode) return true;
+                return (
+                    String(cp.name || "") === String(targetCoupon.name || "") &&
+                    Number(cp.discount || 0) === Number(targetCoupon.discount || 0) &&
+                    String(cp.expiresAt || "") === String(targetCoupon.expiresAt || "") &&
+                    String(cp.status || "") === String(targetCoupon.status || "")
+                );
+            });
         }
 
         function renderDetail() {
@@ -1007,16 +1052,21 @@
             const pastCoupons = c.coupons.filter(x => x.status !== "사용가능");
             const orderedCoupons = [...activeCoupons, ...pastCoupons];
             const busy = state.memoBusy;
+            const cpBusy = state.couponBusy;
 
             const couponsHtml = orderedCoupons.length === 0
                 ? `<div class="empty-state" style="padding:18px 8px;">보유 쿠폰이 없습니다. 위에서 바로 지급해 보세요.</div>`
                 : orderedCoupons.map(cp => {
                     const used = cp.status !== "사용가능";
+                    const rawIdx = findCouponIndexInCustomer(c, cp);
                     return `
               <div class="cp-card ${used ? "used" : ""}">
                 <div class="cp-top">
                   <span class="cp-amt">-${formatWon(cp.discount)}</span>
-                  <span class="cp-st">${esc(cp.status)}</span>
+                  <div class="cp-top-right">
+                    <span class="cp-st">${esc(cp.status)}</span>
+                    <button type="button" class="btn-cp-del" ${cpBusy ? "disabled" : ""} onclick="deleteCustomerCoupon(${rawIdx})">삭제</button>
+                  </div>
                 </div>
                 <div class="cp-name">${esc(cp.name)}</div>
                 <div class="cp-exp">만료 ${esc(cp.expiresAt || "-")}</div>
@@ -1122,18 +1172,18 @@
             <span class="sec-hint">쿠폰명 · 가격 · 만료일(일)</span>
           </div>
           <div class="gift-inputs">
-            <input id="giftName" class="inp-dark" type="text" value="" placeholder="쿠폰명 입력" />
-            <input id="giftDiscount" class="inp-dark" type="number" step="500" value="" placeholder="할인금액(원)" />
-            <input id="giftDays" class="inp-dark" type="number" value="${state.defaultExpireDays}" placeholder="유효일(일)" />
-            <button id="grantBtn" type="button" class="btn-gold" onclick="grantCoupon()">지급</button>
+            <input id="giftName" class="inp-dark" type="text" value="" placeholder="쿠폰명 입력" ${cpBusy ? "disabled" : ""} />
+            <input id="giftDiscount" class="inp-dark" type="number" step="500" value="" placeholder="할인금액(원)" ${cpBusy ? "disabled" : ""} />
+            <input id="giftDays" class="inp-dark" type="number" value="${state.defaultExpireDays}" placeholder="유효일(일)" ${cpBusy ? "disabled" : ""} />
+            <button id="grantBtn" type="button" class="btn-gold" ${cpBusy ? "disabled" : ""} onclick="grantCoupon()">${cpBusy ? "처리중" : "지급"}</button>
           </div>
         </div>
 
         <div class="subtabs">
-          <button type="button" class="subtab-btn ${state.activeTab === "inventory" ? "active" : ""}" ${busy ? "disabled" : ""} onclick="switchSubTab('inventory')">
+          <button type="button" class="subtab-btn ${state.activeTab === "inventory" ? "active" : ""}" ${busy || cpBusy ? "disabled" : ""} onclick="switchSubTab('inventory')">
             쿠폰 · 선물 <span class="c-badge has" style="margin:0;">${activeCoupons.length}</span>
           </button>
-          <button type="button" class="subtab-btn ${state.activeTab === "history" ? "active" : ""}" ${busy ? "disabled" : ""} onclick="switchSubTab('history')">
+          <button type="button" class="subtab-btn ${state.activeTab === "history" ? "active" : ""}" ${busy || cpBusy ? "disabled" : ""} onclick="switchSubTab('history')">
             메모 · 주문내역 <span style="color:var(--text-dim);font-size:11px;">메모 ${memos.length} · 주문 ${c.recentOrders.length}</span>
           </button>
         </div>
@@ -1215,17 +1265,27 @@
         }
 
         async function grantCoupon() {
+            if (state.couponBusy) return;
             const c = state.customers.find(x => x.key === state.selectedKey);
-            if (!c) return;
+            if (!c) return showToast("먼저 단골을 선택해 주세요.");
+
             const couponName = document.getElementById("giftName").value.trim();
             const discountAmount = Number(document.getElementById("giftDiscount").value) || 0;
             const expireDays = Number(document.getElementById("giftDays").value) || 14;
             if (!couponName || discountAmount <= 0) {
                 return showToast("쿠폰명과 할인금액을 확인해 주세요.");
             }
-            const btn = document.getElementById("grantBtn");
-            btn.disabled = true;
-            btn.textContent = "처리중";
+
+            const confirmed = window.confirm(
+                `${c.nickname}님에게 쿠폰을 지급하시겠습니까?\n\n` +
+                `• 쿠폰명: ${couponName}\n` +
+                `• 할인금액: ${formatWon(discountAmount)}\n` +
+                `• 유효기간: ${expireDays}일`
+            );
+            if (!confirmed) return;
+
+            state.couponBusy = true;
+            renderDetail();
             try {
                 const res = await fetch(SCRIPT_URL, {
                     method: "POST",
@@ -1244,7 +1304,7 @@
                 });
                 const data = await res.json();
                 if (data.result === "success") {
-                    showToast(data.message || "쿠폰 지급 완료");
+                    showToast(data.message || `${c.nickname}님에게 쿠폰을 지급했습니다.`);
                     await loadInventory(false);
                 } else {
                     showToast(data.message || "지급 실패");
@@ -1252,10 +1312,59 @@
             } catch (e) {
                 showToast("요청 중 오류가 발생했습니다.");
             } finally {
-                if (document.getElementById("grantBtn")) {
-                    document.getElementById("grantBtn").disabled = false;
-                    document.getElementById("grantBtn").textContent = "지급";
+                state.couponBusy = false;
+                renderDetail();
+            }
+        }
+
+        async function deleteCustomerCoupon(couponIdx) {
+            if (state.couponBusy) return;
+            const c = state.customers.find(x => x.key === state.selectedKey);
+            if (!c || !Array.isArray(c.coupons)) return;
+            const cp = c.coupons[couponIdx];
+            if (!cp) return;
+
+            const cpName = cp.name || "할인쿠폰";
+            const cpDiscount = formatWon(cp.discount || 0);
+            const confirmed = window.confirm(
+                `${c.nickname}님의 아래 쿠폰을 삭제하시겠습니까?\n\n` +
+                `• 쿠폰: ${cpName} (-${cpDiscount})\n` +
+                `• 상태: ${cp.status || "-"}\n` +
+                `• 만료일: ${cp.expiresAt || "-"}`
+            );
+            if (!confirmed) return;
+
+            state.couponBusy = true;
+            renderDetail();
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "deleteRegularCoupon",
+                        adminKey: getAdminKey(),
+                        key: c.key,
+                        nickname: c.nickname,
+                        kakaoId: c.kakaoId,
+                        couponCode: cp.code || cp.couponCode || "",
+                        couponName: cp.name || "",
+                        discountAmount: Number(cp.discount || 0),
+                        expiresAt: cp.expiresAt || "",
+                        status: cp.status || ""
+                    })
+                });
+                const data = await res.json();
+                if (data.result === "success") {
+                    showToast(data.message || "쿠폰이 삭제되었습니다.");
+                    await loadInventory(false);
+                } else {
+                    showToast(data.message || "쿠폰 삭제 실패");
                 }
+            } catch (e) {
+                showToast("쿠폰 삭제 중 오류가 발생했습니다.");
+            } finally {
+                state.couponBusy = false;
+                renderDetail();
             }
         }
 
