@@ -8366,15 +8366,54 @@
                 }
             }
 
+            if (!prizeText) {
+                try {
+                    const storages = [sessionStorage, localStorage];
+                    for (let s = 0; s < storages.length && !prizeText; s++) {
+                        const st = storages[s];
+                        for (let i = 0; i < st.length; i++) {
+                            const k = st.key(i) || '';
+                            if (/reservation|order|customer_state|donkatsu/i.test(k)) {
+                                const raw = st.getItem(k);
+                                if (!raw || !raw.includes('선택대기')) continue;
+                                try {
+                                    const parsed = JSON.parse(raw);
+                                    const candidates = [
+                                        parsed,
+                                        parsed && parsed.data,
+                                        parsed && parsed.state,
+                                        parsed && parsed.reservation,
+                                        parsed && parsed.state && parsed.state.reservation
+                                    ];
+                                    for (const c of candidates) {
+                                        if (c && typeof c === 'object' && String(c.eventPrize || '').includes('선택대기')) {
+                                            prizeText = String(c.eventPrize).trim();
+                                            break;
+                                        }
+                                    }
+                                } catch (e) { }
+                            }
+                            if (prizeText) break;
+                        }
+                    }
+                } catch (e) { }
+            }
+
             if (prizeText) {
-                if (eventRow) eventRow.style.display = 'flex';
+                if (eventRow) {
+                    eventRow.style.setProperty('display', 'flex', 'important');
+                }
                 if (eventPrizeEl) eventPrizeEl.innerText = prizeText;
                 if (eventBanner) {
-                    eventBanner.style.display = prizeText.includes('선택대기') ? 'block' : 'none';
+                    if (prizeText.includes('선택대기')) {
+                        eventBanner.style.setProperty('display', 'block', 'important');
+                    } else {
+                        eventBanner.style.setProperty('display', 'none', 'important');
+                    }
                 }
             } else {
-                if (eventRow) eventRow.style.display = 'none';
-                if (eventBanner) eventBanner.style.display = 'none';
+                if (eventRow) eventRow.style.setProperty('display', 'none', 'important');
+                if (eventBanner) eventBanner.style.setProperty('display', 'none', 'important');
             }
 
             const statusVal = String(resData.status || '미확인').trim();
@@ -11132,9 +11171,24 @@
 
         let __isSubmittingEventPrize = false;
 
+        let __isSubmittingEventPrize = false;
+
         async function submitEventPrizeChoice() {
             if (__isSubmittingEventPrize) return;
             __isSubmittingEventPrize = true;
+
+            const submitBtn = document.getElementById('eventSubmitBtn');
+            const originalBtnText = submitBtn ? submitBtn.textContent : '선택 완료 및 확인';
+
+            const setPrizeSubmitBusy = (busy) => {
+                if (!submitBtn) return;
+                submitBtn.disabled = busy;
+                submitBtn.setAttribute('aria-disabled', busy ? 'true' : 'false');
+                submitBtn.style.opacity = busy ? '0.55' : '';
+                submitBtn.style.cursor = busy ? 'not-allowed' : '';
+                submitBtn.style.pointerEvents = busy ? 'none' : '';
+                submitBtn.textContent = busy ? '처리 중...' : originalBtnText;
+            };
 
             try {
                 const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
@@ -11148,7 +11202,6 @@
 
                 const prize = selected ? String(selected.value || '').trim() : fallbackPrize;
                 const nick = (document.getElementById('nickname')?.value || globalUserNickname || '').trim();
-                const submitBtn = document.getElementById('eventSubmitBtn');
 
                 const fillSuccessModalSummary = (chosenPrize) => {
                     let savedSummary = {};
@@ -11265,6 +11318,7 @@
                 };
 
                 if (!prize) {
+                    setPrizeSubmitBusy(true);
                     hideModal('eventWinModal');
                     lastLiveSnapshotSignature = "";
                     fillSuccessModalSummary('');
@@ -11275,9 +11329,7 @@
                     return;
                 }
 
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                }
+                setPrizeSubmitBusy(true);
 
                 let parsedResult = null;
                 try {
@@ -11299,10 +11351,6 @@
                     }
                 } catch (e) {
                     parsedResult = null;
-                } finally {
-                    if (submitBtn) {
-                        submitBtn.disabled = false;
-                    }
                 }
 
                 const issuedCoupon = parsedResult && (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
@@ -11360,6 +11408,7 @@
                     }, 150);
                 }
             } finally {
+                setPrizeSubmitBusy(false);
                 __isSubmittingEventPrize = false;
             }
         }
