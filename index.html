@@ -10794,7 +10794,11 @@
 
         function openEventWinModal(menuArr) {
             const container = document.getElementById('eventOptionsContainer');
-            const list = (Array.isArray(menuArr) && menuArr.length > 0) ? menuArr : cachedEventMenuList;
+            const sourceList = (Array.isArray(menuArr) && menuArr.length > 0) ? menuArr : cachedEventMenuList;
+            const list = (Array.isArray(sourceList) ? sourceList : [])
+                .map(item => String(item === null || item === undefined ? '' : item).trim())
+                .filter(Boolean);
+
             if (container) {
                 container.textContent = '';
                 list.forEach((item, idx) => {
@@ -10803,11 +10807,11 @@
                     const radio = document.createElement('input');
                     radio.type = 'radio';
                     radio.name = 'eventPrizeRadio';
-                    radio.value = String(item);
+                    radio.value = item;
                     if (idx === 0) radio.checked = true;
                     const span = document.createElement('span');
                     span.style.cssText = 'font-weight:700; color:var(--text-main);';
-                    span.textContent = String(item);
+                    span.textContent = item;
                     label.appendChild(radio);
                     label.appendChild(span);
                     container.appendChild(label);
@@ -10818,11 +10822,28 @@
 
         async function submitEventPrizeChoice() {
             const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
-            const prize = selected ? selected.value : cachedEventMenuList[0];
+            const fallbackPrize = (Array.isArray(cachedEventMenuList) && cachedEventMenuList.length > 0)
+                ? String(cachedEventMenuList[0] || '').trim()
+                : '';
+            const prize = selected ? String(selected.value || '').trim() : fallbackPrize;
             const nick = (document.getElementById('nickname')?.value || globalUserNickname || '').trim();
+            const submitBtn = document.getElementById('eventSubmitBtn');
 
+            if (!prize) {
+                hideModal('eventWinModal');
+                lastLiveSnapshotSignature = "";
+                showModal('successModal');
+                syncCustomerScreenWithSheet(true);
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+            }
+
+            let parsedResult = null;
             try {
-                await fetch(WEB_APP_URL, {
+                const res = await fetch(WEB_APP_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain' },
                     body: JSON.stringify({
@@ -10832,12 +10853,71 @@
                         prize: prize
                     })
                 });
-            } catch (e) { }
+                const rawText = await res.text();
+                try {
+                    parsedResult = JSON.parse(rawText);
+                } catch (parseErr) {
+                    parsedResult = null;
+                }
+            } catch (e) {
+                parsedResult = null;
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                }
+            }
+
+            const issuedCoupon = parsedResult && (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
+                ? (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
+                : null;
+            const serverCoupons = parsedResult && (Array.isArray(parsedResult.availableCoupons) ? parsedResult.availableCoupons : (Array.isArray(parsedResult.myCoupons) ? parsedResult.myCoupons : null));
+
+            if (Array.isArray(serverCoupons)) {
+                window.globalMyCoupons = serverCoupons;
+                window.isLoadingCoupons = false;
+            } else if (issuedCoupon) {
+                const currentList = Array.isArray(window.globalMyCoupons) ? window.globalMyCoupons.slice() : [];
+                const newCode = String(issuedCoupon.couponId || issuedCoupon.code || '').trim().toUpperCase();
+                const existsAlready = newCode && currentList.some(c => String((c && (c.couponId || c.code)) || '').trim().toUpperCase() === newCode);
+                if (!existsAlready) {
+                    currentList.unshift(issuedCoupon);
+                }
+                window.globalMyCoupons = currentList;
+                window.isLoadingCoupons = false;
+            }
+
+            if (serverCoupons || issuedCoupon) {
+                if (typeof populateCouponSelectBox === 'function') {
+                    populateCouponSelectBox('quickCouponSelect', typeof appliedQuickCoupon !== 'undefined' && appliedQuickCoupon ? appliedQuickCoupon.code : '');
+                    populateCouponSelectBox('mainCouponSelect', typeof appliedMainCoupon !== 'undefined' && appliedMainCoupon ? appliedMainCoupon.code : '');
+                }
+                if (typeof refreshQuickCouponSummary === 'function') {
+                    refreshQuickCouponSummary();
+                }
+            }
+
+            if (issuedCoupon) {
+                __pendingSuccessRewardCoupon = issuedCoupon;
+                const couponKey = String(
+                    issuedCoupon.couponId ||
+                    issuedCoupon.code ||
+                    `${issuedCoupon.couponName || issuedCoupon.name || ''}_${issuedCoupon.discountAmount || issuedCoupon.value || ''}`
+                ).trim();
+                if (couponKey && typeof __shownRewardCouponIds !== 'undefined' && __shownRewardCouponIds && typeof __shownRewardCouponIds.add === 'function') {
+                    __shownRewardCouponIds.add(couponKey);
+                }
+            }
 
             hideModal('eventWinModal');
             lastLiveSnapshotSignature = "";
             showModal('successModal');
             syncCustomerScreenWithSheet(true);
+
+            if (issuedCoupon && typeof showCouponRewardPopup === 'function') {
+                setTimeout(() => {
+                    showCouponRewardPopup(issuedCoupon);
+                }, 150);
+            }
         }
 
         function getTodaySeoulDateKey_() {
