@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>장날동천 단골 컨시어지 · 인벤토리</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f5f2ec;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf8f4;
+      --ink-primary: #1c1917;
+      --ink-secondary: #57534e;
+      --ink-muted: #8a8178;
+      --border-soft: #e7e1d7;
+      --border-strong: #d6ccc0;
+      --accent-espresso: #29221d;
+      --accent-gold: #b68938;
+      --accent-gold-bg: #fbf6eb;
+      --accent-gold-border: #e5cfa3;
+      --status-green: #1f7a4c;
+      --status-green-bg: #eef8f2;
+      --status-red: #b83b3b;
+      --status-red-bg: #fdf1f1;
+      --shadow-card: 0 10px 30px rgba(28, 25, 23, 0.06);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.5;
+    }
+
+    /* 상단 헤더 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(28, 25, 23, 0.96);
+      backdrop-filter: blur(10px);
+      color: #faf8f4;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d4a853, #9c7127);
+      color: #1c1917;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #c7bfb5;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5f2ec;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.15); }
+
+    /* 메인 레이아웃 */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; padding: 14px 12px 50px; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* 좌측 검색 & 단골 리스트 */
+    .search-box {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+    }
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 38px 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus { border-color: var(--accent-gold); }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip.active {
+      background: var(--accent-espresso);
+      color: #fff;
+      border-color: var(--accent-espresso);
+    }
+
+    .customer-list {
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      padding: 8px;
+    }
+    @media (max-width: 900px) {
+      .customer-list { max-height: 290px; }
+    }
+    .customer-row {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.15s;
+      margin-bottom: 4px;
+    }
+    .customer-row:hover { background: var(--bg-subtle); }
+    .customer-row.active {
+      background: var(--accent-gold-bg);
+      border-color: var(--accent-gold-border);
+    }
+    .c-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .c-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .c-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .c-amount {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .pill-coupon {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-coupon.has { background: var(--status-green-bg); color: var(--status-green); }
+    .pill-coupon.empty { background: #f1ede6; color: var(--ink-muted); }
+
+    /* 우측 상세 인벤토리 영역 */
+    .detail-empty {
+      padding: 70px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+    .profile-hero {
+      background: linear-gradient(135deg, #26201b 0%, #3a3027 100%);
+      color: #faf8f4;
+      padding: 24px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(212, 168, 83, 0.18);
+      border: 1px solid rgba(212, 168, 83, 0.45);
+      color: #f3d08a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hero-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .hero-sub {
+      font-size: 12px;
+      color: #cbbeb0;
+      margin-top: 4px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    @media (max-width: 640px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #c7bfb5;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 3px;
+    }
+
+    .section {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .section:last-child { border-bottom: none; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold-border);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* 쿠폰 인벤토리 카드 */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .ticket-card {
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--accent-gold-border);
+      background: var(--accent-gold-bg);
+      position: relative;
+    }
+    .ticket-card.used {
+      border-color: var(--border-soft);
+      background: var(--bg-subtle);
+      opacity: 0.72;
+    }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ticket-amount {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+    .ticket-card.used .ticket-amount { color: var(--ink-secondary); }
+    .ticket-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--status-green);
+      border: 1px solid #cce6d7;
+    }
+    .ticket-card.used .ticket-status {
+      color: var(--ink-muted);
+      border-color: var(--border-soft);
+    }
+    .ticket-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--ink-primary);
+    }
+    .ticket-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* 쿠폰 선물 박스 */
+    .gift-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--accent-gold); }
+    .preset-btn.selected {
+      background: var(--accent-gold-bg);
+      border-color: var(--accent-gold);
+      color: #875f18;
+    }
+
+    .gift-form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .gift-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .btn-primary {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent-espresso);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .btn-primary:hover { background: #3e342c; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* 메모 & 주문 히스토리 */
+    .memo-row {
+      display: flex;
+      gap: 8px;
+    }
+    .memo-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+    }
+    .order-item {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .order-menu { font-weight: 700; color: var(--ink-primary); }
+    .order-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+    .order-price { font-weight: 800; text-align: right; }
+
+    /* 인증 모달 & 토스트 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 17, 15, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .atelier-popup-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-soft);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c1917;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">VIP</div>
+        <div>
+          <div class="brand-title">장날동천 단골 인벤토리</div>
+          <div class="brand-sub">단골 현황 조회 · 보유 쿠폰 · 즉시 선물 지급</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost-dark" onclick="loadInventory(true)">새로고침</button>
+        <button class="btn-ghost-dark" onclick="openAuthModal()">인증키 변경</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 좌측: 검색 및 단골 목록 -->
+    <section class="panel">
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <input id="searchInput" class="search-input" type="text" placeholder="닉네임, 회원번호, 등급, 메모 검색..." oninput="onSearchInput()" />
+          <button id="clearSearchBtn" class="search-clear" onclick="clearSearch()">✕</button>
+        </div>
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all" onclick="setFilter('all', this)">전체 단골</button>
+          <button class="chip" data-filter="no_coupon" onclick="setFilter('no_coupon', this)">쿠폰 0장 (챙겨줄 분)</button>
+          <button class="chip" data-filter="regular_up" onclick="setFilter('regular_up', this)">단골 등급 이상</button>
+        </div>
+      </div>
+      <div id="customerList" class="customer-list">
+        <div class="detail-empty">데이터를 불러오는 중입니다...</div>
+      </div>
+    </section>
+
+    <!-- 우측: 선택된 단골 인벤토리 & 선물하기 -->
+    <section class="panel" id="detailPanel">
+      <div class="detail-empty">왼쪽 목록에서 단골 고객을 선택하거나 검색해 주세요.</div>
+    </section>
+  </main>
+
+  <!-- 관리자 인증 모달 -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="atelier-popup-card">
+      <h3 style="margin:0 0 6px;font-size:17px;">관리자 인증</h3>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--ink-secondary);">
+        주방 대시보드 관리자 키 또는 시크릿코드를 입력해 주세요. (브라우저에 1회 저장됩니다)
+      </p>
+      <input id="adminKeyInput" type="password" class="search-input" placeholder="관리자 키 입력" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter') saveAdminKey()" />
+      <button class="btn-primary" style="width:100%;" onclick="saveAdminKey()">확인 및 불러오기</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ★ 현재 사용 중인 Apps Script 웹앱 URL로 교체해 주세요
+    const SCRIPT_URL = "여기에_APPS_SCRIPT_WEB_APP_URL_입력";
+    const STORAGE_KEY = "donkatsu_vip_admin_key_v1";
+
+    let state = {
+      customers: [],
+      couponTemplates: [],
+      defaultExpireDays: 14,
+      filter: "all",
+      query: "",
+      selectedKey: ""
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatWon(n) {
+      return (Number(n) || 0).toLocaleString("ko-KR") + "원";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getAdminKey() {
+      return localStorage.getItem(STORAGE_KEY) || "";
+    }
+
+    function openAuthModal() {
+      document.getElementById("adminKeyInput").value = getAdminKey();
+      document.getElementById("authModal").style.display = "flex";
+    }
+
+    function saveAdminKey() {
+      const val = document.getElementById("adminKeyInput").value.trim();
+      if (!val) {
+        showToast("관리자 키를 입력해 주세요.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      document.getElementById("authModal").style.display = "none";
+      loadInventory(true);
+    }
+
+    async function loadInventory(showFeedback = false) {
+      const adminKey = getAdminKey();
+      if (!adminKey) {
+        openAuthModal();
+        return;
+      }
+
+      try {
+        const url = `${SCRIPT_URL}?action=getRegularInventory&adminKey=${encodeURIComponent(adminKey)}&_t=${Date.now()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.result !== "success") {
+          showToast(data.message || "인증에 실패했습니다.");
+          openAuthModal();
+          return;
+        }
+
+        state.customers = data.customers || [];
+        state.couponTemplates = data.couponTemplates || [];
+        state.defaultExpireDays = data.defaultExpireDays || 14;
+
+        if (!state.selectedKey && state.customers.length > 0) {
+          state.selectedKey = state.customers[0].key;
+        }
+
+        renderCustomerList();
+        renderDetail();
+        if (showFeedback) showToast("단골 인벤토리를 최신 상태로 불러왔습니다.");
+      } catch (err) {
+        console.error(err);
+        showToast("서버 연결에 실패했습니다. SCRIPT_URL을 확인해 주세요.");
+      }
+    }
+
+    function onSearchInput() {
+      const input = document.getElementById("searchInput");
+      state.query = input.value.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").style.display = state.query ? "block" : "none";
+      renderCustomerList();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      state.query = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
+      renderCustomerList();
+    }
+
+    function setFilter(filterName, btnEl) {
+      state.filter = filterName;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderCustomerList();
+    }
+
+    function getFilteredCustomers() {
+      return state.customers.filter(c => {
+        if (state.filter === "no_coupon" && c.availableCouponCount > 0) return false;
+        if (state.filter === "regular_up" && c.tier.indexOf("새싹") !== -1) return false;
+
+        if (state.query) {
+          const hay = [c.key, c.nickname, c.kakaoId, c.tier, c.memo].join(" ").toLowerCase();
+          if (hay.indexOf(state.query) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCustomerList() {
+      const listEl = document.getElementById("customerList");
+      const filtered = getFilteredCustomers();
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="detail-empty">조건에 맞는 단골 회원이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const isActive = c.key === state.selectedKey ? "active" : "";
+        const couponPill = c.availableCouponCount > 0
+          ? `<span class="pill-coupon has">사용가능 쿠폰 ${c.availableCouponCount}장</span>`
+          : `<span class="pill-coupon empty">보유 쿠폰 0장</span>`;
+
+        return `
+          <div class="customer-row ${isActive}" onclick="selectCustomer('${escapeHtml(c.key)}')">
+            <div>
+              <div class="c-name">${escapeHtml(c.nickname)}</div>
+              <div class="c-meta">${escapeHtml(c.tier)} · 방문 ${c.visitCount}회</div>
+            </div>
+            <div class="c-right">
+              <div class="c-amount">${formatWon(c.totalAmount)}</div>
+              ${couponPill}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectCustomer(key) {
+      state.selectedKey = key;
+      renderCustomerList();
+      renderDetail();
+    }
+
+    function selectCouponPreset(name, discount, btnEl) {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("selected"));
+      if (btnEl) btnEl.classList.add("selected");
+      document.getElementById("giftCouponName").value = name;
+      document.getElementById("giftCouponDiscount").value = discount;
+    }
+
+    function renderDetail() {
+      const panel = document.getElementById("detailPanel");
+      const customer = state.customers.find(c => c.key === state.selectedKey);
+
+      if (!customer) {
+        panel.innerHTML = `<div class="detail-empty">왼쪽에서 회원을 선택하면 인벤토리가 열립니다.</div>`;
+        return;
+      }
+
+      const activeCoupons = customer.coupons.filter(cp => cp.status === "사용가능");
+      const historyCoupons = customer.coupons.filter(cp => cp.status !== "사용가능");
+
+      const presetsHtml = state.couponTemplates.map(tpl => `
+        <button type="button" class="preset-btn" onclick="selectCouponPreset('${escapeHtml(tpl.name)}', ${tpl.discount}, this)">
+          🎁 ${escapeHtml(tpl.name)} (${formatWon(tpl.discount)})
+        </button>
+      `).join("");
+
+      const defaultPreset = state.couponTemplates[0] || { name: "단골 감사 할인쿠폰", discount: 2000 };
+
+      const ticketsHtml = customer.coupons.length === 0
+        ? `<div style="font-size:13px;color:var(--ink-muted);padding:8px 0;">보유하거나 발급받은 쿠폰 내역이 아직 없습니다. 아래에서 바로 쿠폰을 선물해 보세요!</div>`
+        : [...activeCoupons, ...historyCoupons].map(cp => {
+            const isUsed = cp.status !== "사용가능";
+            return `
+              <div class="ticket-card ${isUsed ? "used" : ""}">
+                <div class="ticket-top">
+                  <div class="ticket-amount">-${formatWon(cp.discount)}</div>
+                  <div class="ticket-status">${escapeHtml(cp.status)}</div>
+                </div>
+                <div class="ticket-name">${escapeHtml(cp.name)}</div>
+                <div class="ticket-meta">만료: ${escapeHtml(cp.expiresAt || "-")} · ${escapeHtml(cp.issueType || "")}</div>
+              </div>
+            `;
+          }).join("");
+
+      const ordersHtml = customer.recentOrders.length === 0
+        ? `<div style="font-size:13px;color:var(--ink-muted);">누적DB 주문 내역이 없습니다.</div>`
+        : customer.recentOrders.map(o => `
+            <div class="order-item">
+              <div>
+                <div class="order-menu">${escapeHtml(o.menu)} <span style="font-weight:500;color:var(--ink-secondary);">(${escapeHtml(o.cookType)})</span></div>
+                <div class="order-sub">${escapeHtml(o.orderedAt)} · 소스: ${escapeHtml(o.sauce || "없음")} ${o.usedCoupon ? "· 쿠폰: " + escapeHtml(o.usedCoupon) : ""}</div>
+              </div>
+              <div class="order-price">
+                ${formatWon(o.totalPrice)}
+                <div class="order-sub">${escapeHtml(o.status)}</div>
+              </div>
+            </div>
+          `).join("");
+
+      panel.innerHTML = `
+        <div class="profile-hero">
+          <div class="hero-top">
+            <div>
+              <div class="tier-badge">${escapeHtml(customer.tier)}</div>
+              <h2 class="hero-name">${escapeHtml(customer.nickname)}</h2>
+              <div class="hero-sub">식별값: ${escapeHtml(customer.key)} ${customer.kakaoId ? "· " + escapeHtml(customer.kakaoId) : ""}</div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">누적 주문 금액</div>
+              <div class="stat-val">${formatWon(customer.totalAmount)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">총 방문 횟수</div>
+              <div class="stat-val">${customer.visitCount}회</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">평균 객단가</div>
+              <div class="stat-val">${formatWon(customer.avgOrder)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">누적 쿠폰 혜택</div>
+              <div class="stat-val">${formatWon(customer.totalCouponDiscount)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 쿠폰 인벤토리 -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">
+              보유 쿠폰 인벤토리
+              <span class="count-tag">사용가능 ${activeCoupons.length}장</span>
+            </div>
+            <span style="font-size:12px;color:var(--ink-muted);">최근 방문: ${escapeHtml(customer.lastVisit || "-")}</span>
+          </div>
+          <div class="inventory-grid">${ticketsHtml}</div>
+        </div>
+
+        <!-- 쿠폰 선물 지급 -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">🎁 단골 쿠폰 즉시 선물하기</div>
+          </div>
+          <div class="gift-box">
+            <div class="preset-row">${presetsHtml}</div>
+            <div class="gift-form-grid">
+              <div class="field">
+                <label>쿠폰명</label>
+                <input id="giftCouponName" type="text" value="${escapeHtml(defaultPreset.name)}" />
+              </div>
+              <div class="field">
+                <label>할인금액 (원)</label>
+                <input id="giftCouponDiscount" type="number" step="500" value="${defaultPreset.discount}" />
+              </div>
+              <div class="field">
+                <label>유효기간 (일)</label>
+                <input id="giftExpireDays" type="number" value="${state.defaultExpireDays}" />
+              </div>
+              <button id="grantBtn" class="btn-primary" onclick="grantCouponToSelected()">쿠폰 지급</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 사장님 메모 -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">단골 메모 (단골장부 연동)</div>
+          </div>
+          <div class="memo-row">
+            <input id="customerMemoInput" class="memo-input" type="text" placeholder="예: 비튀김 선호, 소스 넉넉히 챙겨드리기" value="${escapeHtml(customer.memo)}" />
+            <button class="btn-primary" onclick="saveCustomerMemo()">메모 저장</button>
+          </div>
+        </div>
+
+        <!-- 최근 주문 히스토리 -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">최근 주문 내역 (누적DB)</div>
+          </div>
+          ${ordersHtml}
+        </div>
+      `;
+    }
+
+    async function grantCouponToSelected() {
+      const customer = state.customers.find(c => c.key === state.selectedKey);
+      if (!customer) return;
+
+      const couponName = document.getElementById("giftCouponName").value.trim();
+      const discountAmount = Number(document.getElementById("giftCouponDiscount").value) || 0;
+      const expireDays = Number(document.getElementById("giftExpireDays").value) || 14;
+
+      if (!couponName || discountAmount <= 0) {
+        showToast("쿠폰명과 할인금액을 확인해 주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("grantBtn");
+      btn.disabled = true;
+      btn.textContent = "지급 중...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "grantRegularCoupon",
+            adminKey: getAdminKey(),
+            key: customer.key,
+            nickname: customer.nickname,
+            kakaoId: customer.kakaoId,
+            couponName: couponName,
+            discountAmount: discountAmount,
+            expireDays: expireDays,
+            issueType: "VIP_GIFT"
+          })
+        });
+        const data = await res.json();
+        if (data.result === "success") {
+          showToast(data.message || "쿠폰이 지급되었습니다!");
+          await loadInventory(false);
+        } else {
+          showToast(data.message || "쿠폰 지급에 실패했습니다.");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("쿠폰 지급 요청 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "쿠폰 지급";
+      }
+    }
+
+    async function saveCustomerMemo() {
+      const customer = state.customers.find(c => c.key === state.selectedKey);
+      if (!customer) return;
+
+      const memo = document.getElementById("customerMemoInput").value.trim();
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveRegularMemo",
+            adminKey: getAdminKey(),
+            key: customer.key,
+            memo: memo
+          })
+        });
+        const data = await res.json();
+        if (data.result === "success") {
+          customer.memo = memo;
+          showToast("단골 메모가 저장되었습니다.");
+        } else {
+          showToast(data.message || "메모 저장 실패");
+        }
+      } catch (err) {
+        showToast("메모 저장 중 오류가 발생했습니다.");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadInventory(false);
+    });
+  </script>
+</body>
+</html>
