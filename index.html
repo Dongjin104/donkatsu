@@ -11106,6 +11106,10 @@
                     container.appendChild(label);
                 });
             }
+
+            if (typeof markPendingEventPrizeCache === 'function') {
+                markPendingEventPrizeCache();
+            }
             showModal('eventWinModal');
         }
 
@@ -11337,6 +11341,9 @@
 
                 if (!prize) {
                     setPrizeSubmitBusy(true);
+                    if (typeof clearPendingEventPrizeCache === 'function') {
+                        clearPendingEventPrizeCache(nick);
+                    }
                     hideModal('eventWinModal');
                     lastLiveSnapshotSignature = "";
                     fillSuccessModalSummary('');
@@ -11412,6 +11419,9 @@
                     }
                 }
 
+                if (typeof clearPendingEventPrizeCache === 'function') {
+                    clearPendingEventPrizeCache(nick);
+                }
                 hideModal('eventWinModal');
                 lastLiveSnapshotSignature = "";
                 fillSuccessModalSummary(prize);
