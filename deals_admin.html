@@ -1700,6 +1700,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       updateSchedulePreview();
       loadDeals(false);
+      setInterval(renderDealsList, 10000);
     });
   </script>
 </body>
