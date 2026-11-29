@@ -35,78 +35,6 @@
             overflow-x: hidden;
         }
 
-        #blurOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100vh;
-            background: rgba(18, 18, 18, 0.72);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            z-index: 99999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            cursor: pointer;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-
-        .blur-popup-card {
-            background: var(--surface-color);
-            border: 1px solid rgba(197, 160, 89, 0.4);
-            border-radius: 20px;
-            padding: 40px 30px;
-            max-width: 380px;
-            width: 100%;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            text-align: center;
-            cursor: pointer;
-            animation: popupBounce 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes popupBounce {
-            0% {
-                transform: scale(0.92);
-                opacity: 0;
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .popup-badge {
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--accent-gold);
-            background: var(--accent-gold-bg);
-            padding: 5px 12px;
-            border-radius: 20px;
-            margin-bottom: 16px;
-            display: inline-block;
-            border: 1px solid rgba(197, 160, 89, 0.2);
-        }
-
-        .popup-title {
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 10px;
-            letter-spacing: -0.02em;
-        }
-
-        .popup-desc {
-            font-size: 14px;
-            color: var(--text-sub);
-            line-height: 1.6;
-            word-break: keep-all;
-        }
-
         header {
             display: flex;
             justify-content: space-between;
@@ -662,17 +590,6 @@
 
 <body>
 
-    <div id="blurOverlay" onclick="startDashboard()">
-        <div class="blur-popup-card">
-            <div class="popup-badge">장날동천 시스템</div>
-            <div style="font-size: 2.5rem; margin-bottom: 12px;">🍳</div>
-            <h2 class="popup-title">주방 뷰를 시작합니다</h2>
-            <p class="popup-desc">
-                실시간 주문 접수 시스템이 준비되었습니다.<br>화면을 터치하여 관리자 인증 후 대시보드를 활성화하세요.
-            </p>
-        </div>
-    </div>
-
     <header>
         <h1>🍳 장날동천 주방 뷰</h1>
 
@@ -1035,22 +952,10 @@
             }
         }
 
-        function hideBlurOverlay() {
-            const overlay = document.getElementById('blurOverlay');
-            if (overlay) {
-                overlay.style.opacity = '0';
-                overlay.style.visibility = 'hidden';
-                setTimeout(() => {
-                    overlay.style.display = 'none';
-                }, 400);
-            }
-        }
-
         function startDashboard() {
             __preloadKitchenSounds();
             setNetStatusBadge('slow', '동기화 중');
             ensureAdminAuth(function () {
-                hideBlurOverlay();
                 lastOrderSignature = "";
                 lastActiveUsersSignature = "";
                 fetchOrders();
@@ -1130,7 +1035,6 @@
             isAdminAuthenticated = false;
             setNetStatusBadge('', '대기 중');
             promptAdminKey(function () {
-                hideBlurOverlay();
                 lastOrderSignature = "";
                 lastActiveUsersSignature = "";
                 fetchOrders();
@@ -1147,7 +1051,6 @@
             setStoredAdminKey('');
             promptAdminKey(function () {
                 __adminReauthInProgress = false;
-                hideBlurOverlay();
                 lastOrderSignature = "";
                 lastActiveUsersSignature = "";
                 fetchOrders();
@@ -1267,7 +1170,7 @@
                 p: o.totalPrice,
                 ep: o.eventPrize || o.eventWinner || '',
                 uc: o.usedCoupon || '',
-                cd: Number(o.couponDiscount) || 0,
+                cd: Number(order.couponDiscount) || 0,
                 k: normalizeKakaoId(o.kakaoId)
             })));
 
@@ -1504,6 +1407,17 @@
                 }
             });
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            __preloadKitchenSounds();
+            setNetStatusBadge('slow', '동기화 중');
+            ensureAdminAuth(function () {
+                lastOrderSignature = "";
+                lastActiveUsersSignature = "";
+                fetchOrders();
+                fetchActiveUsers();
+            });
+        });
 
         setInterval(fetchActiveUsers, 3000);
         setInterval(fetchOrders, 2500);
