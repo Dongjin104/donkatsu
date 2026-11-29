@@ -6535,20 +6535,54 @@
             }
         }
 
+        let __isSubmittingSecretNormal = false;
+
         function handleSecretGateNormalSubmit() {
+            if (__isSubmittingSecretNormal) return;
+
             if (!pendingSecretGatePayload) {
                 closeSecretCodeGateModal();
                 return;
             }
+
+            const gateModal = document.getElementById('secretCodeGateModal');
+            const normalBtns = gateModal
+                ? Array.from(gateModal.querySelectorAll('button')).filter(btn =>
+                    String(btn.textContent || '').includes('일반예약')
+                )
+                : [];
+
+            const setNormalBusy = (busy) => {
+                __isSubmittingSecretNormal = busy;
+                normalBtns.forEach(btn => {
+                    btn.disabled = busy;
+                    btn.style.opacity = busy ? '0.6' : '';
+                    btn.style.pointerEvents = busy ? 'none' : '';
+                });
+            };
+
+            setNormalBusy(true);
+
             const payloadToRun = Object.assign({}, pendingSecretGatePayload, {
                 secretCode: '',
                 secretCodeValid: false
             });
             const isQuickFlag = pendingSecretGateIsQuick;
-            proceedAfterSecretGate(payloadToRun, isQuickFlag);
+
+            try {
+                proceedAfterSecretGate(payloadToRun, isQuickFlag);
+            } finally {
+                setTimeout(() => {
+                    setNormalBusy(false);
+                }, 800);
+            }
         }
 
+        let __isVerifyingSecretGate = false;
+
         async function handleSecretGateDrawSubmit() {
+            if (__isVerifyingSecretGate) return;
+
             if (!pendingSecretGatePayload) {
                 closeSecretCodeGateModal();
                 return;
@@ -6561,6 +6595,24 @@
                 return;
             }
 
+            const gateModal = document.getElementById('secretCodeGateModal');
+            const drawBtns = gateModal
+                ? Array.from(gateModal.querySelectorAll('button')).filter(btn =>
+                    String(btn.textContent || '').includes('추첨')
+                )
+                : [];
+
+            const setGateBusy = (busy) => {
+                __isVerifyingSecretGate = busy;
+                drawBtns.forEach(btn => {
+                    btn.disabled = busy;
+                    btn.style.opacity = busy ? '0.6' : '';
+                    btn.style.pointerEvents = busy ? 'none' : '';
+                });
+            };
+
+            setGateBusy(true);
+
             // [보안 패치] 시크릿코드 값을 클라이언트로 내려받지 않고, 서버에서 직접 대조한다.
             let isValid = false;
             try {
@@ -6572,11 +6624,13 @@
                 const resData = JSON.parse(await res.text());
                 isValid = Boolean(resData && resData.valid);
             } catch (e) {
+                setGateBusy(false);
                 showSecretGateError('⚠️ 서버 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
                 return;
             }
 
             if (!isValid) {
+                setGateBusy(false);
                 showSecretGateError('⚠️ 시크릿 코드가 일치하지 않습니다! (코드가 변경되었을 수 있으니 아래 버튼으로 오픈채팅방 공지를 확인해 주세요)');
                 return;
             }
@@ -6588,7 +6642,12 @@
                 secretCodeValid: true
             });
             const isQuickFlag = pendingSecretGateIsQuick;
-            proceedAfterSecretGate(payloadToRun, isQuickFlag);
+
+            try {
+                proceedAfterSecretGate(payloadToRun, isQuickFlag);
+            } finally {
+                setGateBusy(false);
+            }
         }
 
         const RESERVED_LOCK_KEY = 'donkas_reserved_lock_v1';
@@ -6710,7 +6769,17 @@
                 menuEl.textContent = mStr + sStr;
             }
             if (timeEl) timeEl.textContent = (payload && payload.pickupTime) ? normalizeKoreanTimeLabel(payload.pickupTime) : '-';
-            if (priceEl) priceEl.textContent = (payload && payload.totalPrice) ? String(payload.totalPrice) : '0원';
+            if (priceEl) {
+                    const rawPrice = (payload && payload.totalPrice !== undefined && payload.totalPrice !== null)
+                        ? String(payload.totalPrice).trim()
+                        : '';
+                    const numOnly = rawPrice.replace(/[^0-9]/g, '');
+                    if (numOnly) {
+                        priceEl.textContent = `${Number(numOnly).toLocaleString('ko-KR')}원`;
+                    } else {
+                        priceEl.textContent = rawPrice || '0원';
+                    }
+                }
 
             function isCouponCodeString(str) {
                 const s = String(str || '').trim();
@@ -8279,7 +8348,24 @@
             const eventRow = document.getElementById('eventRowContainer');
             const eventPrizeEl = document.getElementById('displayEventPrize');
             const eventBanner = document.getElementById('eventSelectionBanner');
-            const prizeText = String(resData.eventPrize || '').trim();
+
+            let prizeText = String((resData && resData.eventPrize) || '').trim();
+            if (!prizeText) {
+                const existingPrizeText = eventPrizeEl ? String(eventPrizeEl.textContent || eventPrizeEl.innerText || '').trim() : '';
+                if (existingPrizeText && existingPrizeText !== '-') {
+                    prizeText = existingPrizeText;
+                } else {
+                    const fallbackOrd =
+                        window.currentReservationData ||
+                        window.lastReservationData ||
+                        window.activeReservation ||
+                        null;
+                    if (fallbackOrd && fallbackOrd.eventPrize) {
+                        prizeText = String(fallbackOrd.eventPrize).trim();
+                    }
+                }
+            }
+
             if (prizeText) {
                 if (eventRow) eventRow.style.display = 'flex';
                 if (eventPrizeEl) eventPrizeEl.innerText = prizeText;
@@ -11044,228 +11130,237 @@
             }
         })();
 
+        let __isSubmittingEventPrize = false;
+
         async function submitEventPrizeChoice() {
-            const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
-            const fallbackFromCache1 = (typeof cacheEventMenuList !== 'undefined' && Array.isArray(cacheEventMenuList) && cacheEventMenuList.length > 0)
-                ? String(cacheEventMenuList[0] || '').trim()
-                : '';
-            const fallbackFromCache2 = (typeof cachedEventMenuList !== 'undefined' && Array.isArray(cachedEventMenuList) && cachedEventMenuList.length > 0)
-                ? String(cachedEventMenuList[0] || '').trim()
-                : '';
-            const fallbackPrize = fallbackFromCache1 || fallbackFromCache2;
+            if (__isSubmittingEventPrize) return;
+            __isSubmittingEventPrize = true;
 
-            const prize = selected ? String(selected.value || '').trim() : fallbackPrize;
-            const nick = (document.getElementById('nickname')?.value || globalUserNickname || '').trim();
-            const submitBtn = document.getElementById('eventSubmitBtn');
-
-            const fillSuccessModalSummary = (chosenPrize) => {
-                let savedSummary = {};
-                const readJsonSafe = (raw) => {
-                    if (!raw) return null;
-                    if (typeof raw === 'object') return raw;
-                    if (typeof raw === 'string') {
-                        try { return JSON.parse(raw); } catch (e) { return null; }
-                    }
-                    return null;
-                };
-
-                try {
-                    const rawSummary = (typeof TripleStorage !== 'undefined' && TripleStorage.load)
-                        ? TripleStorage.load('lastOrderSummary')
-                        : localStorage.getItem('lastOrderSummary');
-                    const parsed = readJsonSafe(rawSummary);
-                    if (parsed && typeof parsed === 'object') {
-                        savedSummary = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
-                    }
-                } catch (e) { }
-
-                let cachedStateOrd = {};
-                try {
-                    for (let i = 0; i < localStorage.length; i++) {
-                        const k = localStorage.key(i) || '';
-                        if (k.includes('customer_state')) {
-                            const parsedState = readJsonSafe(localStorage.getItem(k));
-                            const st = parsedState && (parsedState.state || (parsedState.data && parsedState.data.state) || parsedState);
-                            const r = st && (st.reservation || st.activeOrder || st.order);
-                            if (r && typeof r === 'object') {
-                                cachedStateOrd = r;
-                                break;
-                            }
-                        }
-                    }
-                } catch (e) { }
-
-                const activeOrd =
-                    window.currentReservationData ||
-                    window.lastReservationData ||
-                    window.activeReservation ||
-                    cachedStateOrd ||
-                    {};
-
-                const nicknameText = String(
-                    nick || savedSummary.nickname || activeOrd.nickname || ''
-                ).trim();
-
-                const cookTypeText = String(
-                    savedSummary.cookType || activeOrd.cookType || activeOrd.cookingType || ''
-                ).trim();
-
-                const menuText = String(
-                    savedSummary.menu || savedSummary.menuSummary || activeOrd.menu || activeOrd.menuSummary || ''
-                ).trim();
-
-                const pickupTimeText = String(
-                    savedSummary.pickupTime || activeOrd.pickupTime || ''
-                ).trim();
-
-                const rawPrice = savedSummary.totalPrice ?? activeOrd.totalPrice ?? '';
-                const cleanedPrice = String(rawPrice).trim();
-                const totalPriceText = cleanedPrice
-                    ? (cleanedPrice.endsWith('원') ? cleanedPrice : `${cleanedPrice}원`)
+            try {
+                const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
+                const fallbackFromCache1 = (typeof cacheEventMenuList !== 'undefined' && Array.isArray(cacheEventMenuList) && cacheEventMenuList.length > 0)
+                    ? String(cacheEventMenuList[0] || '').trim()
                     : '';
+                const fallbackFromCache2 = (typeof cachedEventMenuList !== 'undefined' && Array.isArray(cachedEventMenuList) && cachedEventMenuList.length > 0)
+                    ? String(cachedEventMenuList[0] || '').trim()
+                    : '';
+                const fallbackPrize = fallbackFromCache1 || fallbackFromCache2;
 
-                const fieldMap = [
-                    { label: '예약자', value: nicknameText },
-                    { label: '조리 방식', value: cookTypeText },
-                    { label: '예약 메뉴', value: menuText },
-                    { label: '픽업 시간', value: pickupTimeText },
-                    { label: '현장 결제 금액', value: totalPriceText }
-                ];
+                const prize = selected ? String(selected.value || '').trim() : fallbackPrize;
+                const nick = (document.getElementById('nickname')?.value || globalUserNickname || '').trim();
+                const submitBtn = document.getElementById('eventSubmitBtn');
 
-                const modalEl = document.getElementById('successModal');
-                if (!modalEl) return;
+                const fillSuccessModalSummary = (chosenPrize) => {
+                    let savedSummary = {};
+                    const readJsonSafe = (raw) => {
+                        if (!raw) return null;
+                        if (typeof raw === 'object') return raw;
+                        if (typeof raw === 'string') {
+                            try { return JSON.parse(raw); } catch (e) { return null; }
+                        }
+                        return null;
+                    };
 
-                fieldMap.forEach(({ label, value }) => {
-                    if (!value) return;
+                    try {
+                        const rawSummary = (typeof TripleStorage !== 'undefined' && TripleStorage.load)
+                            ? TripleStorage.load('lastOrderSummary')
+                            : localStorage.getItem('lastOrderSummary');
+                        const parsed = readJsonSafe(rawSummary);
+                        if (parsed && typeof parsed === 'object') {
+                            savedSummary = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+                        }
+                    } catch (e) { }
 
-                    const candidates = modalEl.querySelectorAll('span, div, td, th, label, strong, b, p');
-                    for (const el of candidates) {
-                        if (el.children.length === 0 && String(el.textContent || '').trim() === label) {
-                            const row = el.closest('tr, .order-info-row, .summary-row, .info-row, li, div');
-                            if (!row) continue;
-
-                            const valueEl =
-                                row.querySelector('[id*="Success"], [id*="Modal"], [id*="Confirm"], .order-info-value, .summary-value, .value, td:last-child, span:last-child') ||
-                                el.nextElementSibling;
-
-                            if (valueEl && valueEl !== el && valueEl.children.length === 0) {
-                                const cur = String(valueEl.textContent || '').trim();
-                                if (!cur || cur === '-' || cur === '동지니5333') {
-                                    valueEl.textContent = value;
+                    let cachedStateOrd = {};
+                    try {
+                        for (let i = 0; i < localStorage.length; i++) {
+                            const k = localStorage.key(i) || '';
+                            if (k.includes('customer_state')) {
+                                const parsedState = readJsonSafe(localStorage.getItem(k));
+                                const st = parsedState && (parsedState.state || (parsedState.data && parsedState.data.state) || parsedState);
+                                const r = st && (st.reservation || st.activeOrder || st.order);
+                                if (r && typeof r === 'object') {
+                                    cachedStateOrd = r;
+                                    break;
                                 }
-                                break;
                             }
                         }
-                    }
-                });
+                    } catch (e) { }
 
-                if (chosenPrize) {
-                    const prizeTargets = modalEl.querySelectorAll('[id*="EventPrize"], [id*="eventPrize"]');
-                    prizeTargets.forEach(el => {
-                        if (el.children.length === 0) {
-                            const cur = String(el.textContent || '').trim();
-                            if (!cur || cur === '-' || cur.includes('선택대기')) {
-                                el.textContent = chosenPrize;
+                    const activeOrd =
+                        window.currentReservationData ||
+                        window.lastReservationData ||
+                        window.activeReservation ||
+                        cachedStateOrd ||
+                        {};
+
+                    const nicknameText = String(
+                        nick || savedSummary.nickname || activeOrd.nickname || ''
+                    ).trim();
+
+                    const cookTypeText = String(
+                        savedSummary.cookType || activeOrd.cookType || activeOrd.cookingType || ''
+                    ).trim();
+
+                    const menuText = String(
+                        savedSummary.menu || savedSummary.menuSummary || activeOrd.menu || activeOrd.menuSummary || ''
+                    ).trim();
+
+                    const pickupTimeText = String(
+                        savedSummary.pickupTime || activeOrd.pickupTime || ''
+                    ).trim();
+
+                    const rawPrice = savedSummary.totalPrice ?? activeOrd.totalPrice ?? '';
+                    const numPrice = parseInt(String(rawPrice).replace(/[^0-9]/g, ''), 10);
+                    const totalPriceText = (!isNaN(numPrice) && numPrice > 0)
+                        ? `${numPrice.toLocaleString('ko-KR')}원`
+                        : (String(rawPrice).trim() || '');
+
+                    const fieldMap = [
+                        { label: '예약자', value: nicknameText },
+                        { label: '조리 방식', value: cookTypeText },
+                        { label: '예약 메뉴', value: menuText },
+                        { label: '픽업 시간', value: pickupTimeText },
+                        { label: '현장 결제 금액', value: totalPriceText }
+                    ];
+
+                    const modalEl = document.getElementById('successModal');
+                    if (!modalEl) return;
+
+                    fieldMap.forEach(({ label, value }) => {
+                        if (!value) return;
+
+                        const candidates = modalEl.querySelectorAll('span, div, td, th, label, strong, b, p');
+                        for (const el of candidates) {
+                            if (el.children.length === 0 && String(el.textContent || '').trim() === label) {
+                                const row = el.closest('tr, .order-info-row, .summary-row, .info-row, li, div');
+                                if (!row) continue;
+
+                                const valueEl =
+                                    row.querySelector('[id*="Success"], [id*="Modal"], [id*="Confirm"], .order-info-value, .summary-value, .value, td:last-child, span:last-child') ||
+                                    el.nextElementSibling;
+
+                                if (valueEl && valueEl !== el && valueEl.children.length === 0) {
+                                    const cur = String(valueEl.textContent || '').trim();
+                                    if (!cur || cur === '-' || cur === '동지니5333') {
+                                        valueEl.textContent = value;
+                                    }
+                                    break;
+                                }
                             }
                         }
                     });
-                }
-            };
 
-            if (!prize) {
+                    if (chosenPrize) {
+                        const prizeTargets = modalEl.querySelectorAll('[id*="EventPrize"], [id*="eventPrize"]');
+                        prizeTargets.forEach(el => {
+                            if (el.children.length === 0) {
+                                const cur = String(el.textContent || '').trim();
+                                if (!cur || cur === '-' || cur.includes('선택대기')) {
+                                    el.textContent = chosenPrize;
+                                }
+                            }
+                        });
+                    }
+                };
+
+                if (!prize) {
+                    hideModal('eventWinModal');
+                    lastLiveSnapshotSignature = "";
+                    fillSuccessModalSummary('');
+                    showModal('successModal');
+                    if (typeof syncCustomerScreenWithSheet === 'function') {
+                        syncCustomerScreenWithSheet(true);
+                    }
+                    return;
+                }
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                }
+
+                let parsedResult = null;
+                try {
+                    const res = await fetch(WEB_APP_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify({
+                            action: 'selectEventPrize',
+                            nickname: nick,
+                            clientId: clientId,
+                            prize: prize
+                        })
+                    });
+                    const rawText = await res.text();
+                    try {
+                        parsedResult = JSON.parse(rawText);
+                    } catch (parseErr) {
+                        parsedResult = null;
+                    }
+                } catch (e) {
+                    parsedResult = null;
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                    }
+                }
+
+                const issuedCoupon = parsedResult && (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
+                    ? (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
+                    : null;
+                const serverCoupons = parsedResult && (Array.isArray(parsedResult.availableCoupons) ? parsedResult.availableCoupons : (Array.isArray(parsedResult.myCoupons) ? parsedResult.myCoupons : null));
+
+                if (Array.isArray(serverCoupons)) {
+                    window.globalMyCoupons = serverCoupons;
+                    window.isLoadingCoupons = false;
+                } else if (issuedCoupon) {
+                    const currentList = Array.isArray(window.globalMyCoupons) ? window.globalMyCoupons.slice() : [];
+                    const newCode = String(issuedCoupon.couponId || issuedCoupon.code || '').trim().toUpperCase();
+                    const existsAlready = newCode && currentList.some(c => String((c && (c.couponId || c.code)) || '').trim().toUpperCase() === newCode);
+                    if (!existsAlready) {
+                        currentList.unshift(issuedCoupon);
+                    }
+                    window.globalMyCoupons = currentList;
+                    window.isLoadingCoupons = false;
+                }
+
+                if (serverCoupons || issuedCoupon) {
+                    if (typeof populateCouponSelectBox === 'function') {
+                        populateCouponSelectBox('quickCouponSelect', typeof appliedQuickCoupon !== 'undefined' && appliedQuickCoupon ? appliedQuickCoupon.code : '');
+                        populateCouponSelectBox('mainCouponSelect', typeof appliedMainCoupon !== 'undefined' && appliedMainCoupon ? appliedMainCoupon.code : '');
+                    }
+                    if (typeof refreshQuickCouponSummary === 'function') {
+                        refreshQuickCouponSummary();
+                    }
+                }
+
+                if (issuedCoupon) {
+                    __pendingSuccessRewardCoupon = issuedCoupon;
+                    const couponKey = String(
+                        issuedCoupon.couponId ||
+                        issuedCoupon.code ||
+                        `${issuedCoupon.couponName || issuedCoupon.name || ''}_${issuedCoupon.discountAmount || issuedCoupon.value || ''}`
+                    ).trim();
+                    if (couponKey && typeof __shownRewardCouponIds !== 'undefined' && __shownRewardCouponIds && typeof __shownRewardCouponIds.add === 'function') {
+                        __shownRewardCouponIds.add(couponKey);
+                    }
+                }
+
                 hideModal('eventWinModal');
                 lastLiveSnapshotSignature = "";
-                fillSuccessModalSummary('');
+                fillSuccessModalSummary(prize);
                 showModal('successModal');
                 if (typeof syncCustomerScreenWithSheet === 'function') {
                     syncCustomerScreenWithSheet(true);
                 }
-                return;
-            }
 
-            if (submitBtn) {
-                submitBtn.disabled = true;
-            }
-
-            let parsedResult = null;
-            try {
-                const res = await fetch(WEB_APP_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({
-                        action: 'selectEventPrize',
-                        nickname: nick,
-                        clientId: clientId,
-                        prize: prize
-                    })
-                });
-                const rawText = await res.text();
-                try {
-                    parsedResult = JSON.parse(rawText);
-                } catch (parseErr) {
-                    parsedResult = null;
+                if (issuedCoupon && typeof showCouponRewardPopup === 'function') {
+                    setTimeout(() => {
+                        showCouponRewardPopup(issuedCoupon);
+                    }, 150);
                 }
-            } catch (e) {
-                parsedResult = null;
             } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                }
-            }
-
-            const issuedCoupon = parsedResult && (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
-                ? (parsedResult.issuedCoupon || parsedResult.newCoupon || parsedResult.rewardCoupon)
-                : null;
-            const serverCoupons = parsedResult && (Array.isArray(parsedResult.availableCoupons) ? parsedResult.availableCoupons : (Array.isArray(parsedResult.myCoupons) ? parsedResult.myCoupons : null));
-
-            if (Array.isArray(serverCoupons)) {
-                window.globalMyCoupons = serverCoupons;
-                window.isLoadingCoupons = false;
-            } else if (issuedCoupon) {
-                const currentList = Array.isArray(window.globalMyCoupons) ? window.globalMyCoupons.slice() : [];
-                const newCode = String(issuedCoupon.couponId || issuedCoupon.code || '').trim().toUpperCase();
-                const existsAlready = newCode && currentList.some(c => String((c && (c.couponId || c.code)) || '').trim().toUpperCase() === newCode);
-                if (!existsAlready) {
-                    currentList.unshift(issuedCoupon);
-                }
-                window.globalMyCoupons = currentList;
-                window.isLoadingCoupons = false;
-            }
-
-            if (serverCoupons || issuedCoupon) {
-                if (typeof populateCouponSelectBox === 'function') {
-                    populateCouponSelectBox('quickCouponSelect', typeof appliedQuickCoupon !== 'undefined' && appliedQuickCoupon ? appliedQuickCoupon.code : '');
-                    populateCouponSelectBox('mainCouponSelect', typeof appliedMainCoupon !== 'undefined' && appliedMainCoupon ? appliedMainCoupon.code : '');
-                }
-                if (typeof refreshQuickCouponSummary === 'function') {
-                    refreshQuickCouponSummary();
-                }
-            }
-
-            if (issuedCoupon) {
-                __pendingSuccessRewardCoupon = issuedCoupon;
-                const couponKey = String(
-                    issuedCoupon.couponId ||
-                    issuedCoupon.code ||
-                    `${issuedCoupon.couponName || issuedCoupon.name || ''}_${issuedCoupon.discountAmount || issuedCoupon.value || ''}`
-                ).trim();
-                if (couponKey && typeof __shownRewardCouponIds !== 'undefined' && __shownRewardCouponIds && typeof __shownRewardCouponIds.add === 'function') {
-                    __shownRewardCouponIds.add(couponKey);
-                }
-            }
-
-            hideModal('eventWinModal');
-            lastLiveSnapshotSignature = "";
-            fillSuccessModalSummary(prize);
-            showModal('successModal');
-            if (typeof syncCustomerScreenWithSheet === 'function') {
-                syncCustomerScreenWithSheet(true);
-            }
-
-            if (issuedCoupon && typeof showCouponRewardPopup === 'function') {
-                setTimeout(() => {
-                    showCouponRewardPopup(issuedCoupon);
-                }, 150);
+                __isSubmittingEventPrize = false;
             }
         }
         
