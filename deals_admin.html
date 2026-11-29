@@ -281,6 +281,29 @@
       box-shadow: 0 0 0 2px rgba(242, 193, 68, 0.1);
     }
 
+    .quick-date-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    .btn-quick-date {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .btn-quick-date:hover {
+      color: var(--gold);
+      border-color: var(--border-accent);
+    }
+
     .txt {
       min-height: 92px;
       resize: vertical;
@@ -855,14 +878,16 @@
       </div>
 
       <div class="panel-body">
+        <div class="field">
+          <label class="field-label" for="dealDate">
+            <span>행사 / 공구 날짜 *</span>
+            <span id="dealDatePreview" class="field-hint">오늘 날짜 탭에 등록</span>
+          </label>
+          <input id="dealDate" class="inp" type="date" onchange="updateDateHint()" />
+          <div id="dealDateQuickRow" class="quick-date-row"></div>
+        </div>
+
         <div class="grid-2">
-          <div class="field">
-            <label class="field-label" for="dealDate">
-              <span>행사 / 공구 날짜 *</span>
-              <span class="field-hint">날짜탭 기준</span>
-            </label>
-            <input id="dealDate" class="inp" type="date" onchange="updateDateHint()" />
-          </div>
           <div class="field">
             <label class="field-label" for="dealCategory">분류</label>
             <select id="dealCategory" class="sel">
@@ -872,9 +897,6 @@
               <option value="과일·간식·기타">과일·간식·기타</option>
             </select>
           </div>
-        </div>
-
-        <div class="grid-2">
           <div class="field">
             <label class="field-label" for="dealStatus">노출 상태</label>
             <select id="dealStatus" class="sel">
@@ -883,19 +905,20 @@
               <option value="숨김">숨김</option>
             </select>
           </div>
-          <div class="field">
-            <label class="field-label" for="dealPrice">
-              <span>공구가 / 안내가</span>
-              <span class="field-hint">6000 → 6,000원</span>
-            </label>
-            <input id="dealPrice" class="inp" type="text" placeholder="예: 6000 또는 4,900원" />
-          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="dealPrice">
+            <span>공구가 / 안내가</span>
+            <span class="field-hint">6000 → 6,000원</span>
+          </label>
+          <input id="dealPrice" class="inp" type="text" placeholder="예: 6000 또는 4,900원" />
         </div>
 
         <div class="field">
           <label class="field-label" for="dealTitle">
             <span>상품명 *</span>
-            <span id="dealDatePreview" class="field-hint">오늘 날짜 탭에 등록</span>
+            <span class="field-hint">예: 호랑이 해장냉면 680g</span>
           </label>
           <input id="dealTitle" class="inp" type="text" placeholder="상품명을 입력하세요" />
         </div>
@@ -913,6 +936,7 @@
               <input id="publishTimeRaw" class="inp" type="text" placeholder="9:00 / 17:00 / 오전 9시 / 오후 5시" oninput="updateSchedulePreview()" />
             </div>
           </div>
+          <div id="publishDateQuickRow" class="quick-date-row"></div>
           <div id="schedulePreview" class="schedule-preview">
             <span>즉시 공개 상태로 등록됩니다.</span>
           </div>
@@ -1041,12 +1065,17 @@
         .replace(/'/g, "&#39;");
     }
 
-    function getLocalTodayDateStr() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
+    function getOffsetDateStr(offsetDays) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + (offsetDays || 0));
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function getLocalTodayDateStr() {
+      return getOffsetDateStr(0);
     }
 
     function normalizeDealDate(item) {
@@ -1073,9 +1102,39 @@
       return `${parts[1]}/${parts[2]} (${dayName})`;
     }
 
+    function setDealDateQuick(dateStr) {
+      document.getElementById("dealDate").value = dateStr;
+      updateDateHint();
+    }
+
+    function setPublishDateQuick(dateStr) {
+      document.getElementById("publishDate").value = dateStr;
+      updateSchedulePreview();
+    }
+
+    function renderQuickDateButtons() {
+      const todayStr = getOffsetDateStr(0);
+      const tomorrowStr = getOffsetDateStr(1);
+      const twoDaysStr = getOffsetDateStr(2);
+      const selectedDealDate = (document.getElementById("dealDate").value || "").trim() || todayStr;
+
+      document.getElementById("dealDateQuickRow").innerHTML = [
+        `<button type="button" class="btn-quick-date" onclick="setDealDateQuick('${esc(todayStr)}')">오늘 ${esc(formatShortDateLabel(todayStr))}</button>`,
+        `<button type="button" class="btn-quick-date" onclick="setDealDateQuick('${esc(tomorrowStr)}')">내일 ${esc(formatShortDateLabel(tomorrowStr))}</button>`,
+        `<button type="button" class="btn-quick-date" onclick="setDealDateQuick('${esc(twoDaysStr)}')">모레 ${esc(formatShortDateLabel(twoDaysStr))}</button>`
+      ].join("");
+
+      document.getElementById("publishDateQuickRow").innerHTML = [
+        `<button type="button" class="btn-quick-date" onclick="setPublishDateQuick('${esc(selectedDealDate)}')">공구일(${esc(formatShortDateLabel(selectedDealDate))})과 같게</button>`,
+        `<button type="button" class="btn-quick-date" onclick="setPublishDateQuick('${esc(todayStr)}')">오늘</button>`,
+        `<button type="button" class="btn-quick-date" onclick="setPublishDateQuick('${esc(tomorrowStr)}')">내일</button>`
+      ].join("");
+    }
+
     function updateDateHint() {
       const dateVal = (document.getElementById("dealDate").value || "").trim() || getLocalTodayDateStr();
       document.getElementById("dealDatePreview").textContent = `${formatShortDateLabel(dateVal)} 탭에 등록`;
+      renderQuickDateButtons();
     }
 
     function formatPriceText(rawPrice) {
@@ -1146,7 +1205,7 @@
       }
 
       if (!dateStr && timeRaw) {
-        return { ok: false, message: "날짜를 달력에서 먼저 선택해 주세요." };
+        return { ok: false, message: "예약 날짜를 달력이나 빠른 버튼에서 선택해 주세요." };
       }
 
       const timeRes = parseTimeInput(timeRaw);
@@ -1457,7 +1516,8 @@
       }).join("");
     }
 
-    function resetForm() {
+    function resetForm(keepCurrentDate = true) {
+      const prevDate = (document.getElementById("dealDate").value || "").trim();
       state.editingId = null;
       state.existingImages = [];
       state.pendingFiles = [];
@@ -1468,9 +1528,13 @@
       document.getElementById("cancelEditBtn").style.display = "none";
       document.getElementById("submitBtn").textContent = "피드에 등록하기";
 
-      document.getElementById("dealDate").value = state.selectedAdminDate !== "ALL"
-        ? state.selectedAdminDate
-        : getLocalTodayDateStr();
+      if (keepCurrentDate && prevDate) {
+        document.getElementById("dealDate").value = prevDate;
+      } else {
+        document.getElementById("dealDate").value = state.selectedAdminDate !== "ALL"
+          ? state.selectedAdminDate
+          : getLocalTodayDateStr();
+      }
       document.getElementById("dealCategory").value = "정육·밀키트";
       document.getElementById("dealStatus").value = "판매중";
       document.getElementById("dealTitle").value = "";
@@ -1615,7 +1679,7 @@
       document.getElementById("submitBtn").disabled = false;
 
       if (savedOk) {
-        resetForm();
+        resetForm(true);
         await loadDeals(false);
       } else {
         state.deals = prevDeals;
@@ -1645,7 +1709,7 @@
       if (!confirm(`"${target.title}" 상품을 피드에서 삭제할까요?`)) return;
 
       state.deals = state.deals.filter(d => d.id !== id);
-      if (state.editingId === id) resetForm();
+      if (state.editingId === id) resetForm(true);
       const ok = await persistDealsToServer();
       renderDealsList();
       if (ok) showToast("상품이 삭제되었습니다.");
