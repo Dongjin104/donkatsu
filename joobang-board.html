@@ -124,6 +124,67 @@
             font-size: 0.92rem;
             font-weight: 800;
             letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        /* 상단 주방뷰 / 고객검색 탭 바 */
+        .view-tab-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 6px;
+        }
+
+        .view-tab-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .view-tab-btn:hover {
+            background: var(--surface-sub);
+            color: var(--text-main);
+        }
+
+        .view-tab-btn.active {
+            background: var(--accent-gold-bg);
+            border-color: rgba(197, 160, 89, 0.45);
+            color: var(--accent-gold);
+            font-weight: 800;
+        }
+
+        .vip-frame-wrap {
+            width: 100%;
+            height: calc(100vh - 102px);
+            min-height: 520px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .vip-frame-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: #0e1013;
         }
 
         .header-right {
@@ -142,6 +203,7 @@
             color: var(--accent-gold);
             font-weight: 700;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .key-btn:hover {
@@ -155,6 +217,7 @@
             border-radius: 5px;
             font-size: 0.7rem;
             color: var(--text-sub);
+            white-space: nowrap;
         }
 
         .net-status-badge {
@@ -169,6 +232,7 @@
             font-weight: 700;
             color: var(--text-sub);
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .net-dot {
@@ -222,6 +286,7 @@
             border-radius: 14px;
             cursor: pointer;
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .online-badge:hover {
@@ -645,30 +710,46 @@
         </div>
     </header>
 
-    <div id="custom-modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center;">
-        <div
-            style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 26px; width: 330px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); text-align: center; color: #fff;">
-            <h3 id="modal-title"
-                style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--accent-gold);">수령 완료 처리</h3>
-            <p id="modal-desc" style="margin: 0 0 22px 0; font-size: 14px; color: var(--text-sub); line-height: 1.5;">
-                고객에게 돈가스를 전달하고<br>수령 완료 처리하시겠습니까?</p>
-            <div style="display: flex; gap: 8px;">
-                <button id="modal-cancel-btn"
-                    style="flex: 1; padding: 11px; background: var(--surface-sub); color: var(--text-sub); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: 700;">취소</button>
-                <button id="modal-confirm-btn"
-                    style="flex: 1; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">확인</button>
+    <nav class="view-tab-bar" aria-label="화면 전환 탭">
+        <button type="button" id="tabKitchenBtn" class="view-tab-btn active" onclick="switchTopView('kitchen')">
+            🍳 실시간 주방뷰
+        </button>
+        <button type="button" id="tabVipBtn" class="view-tab-btn" onclick="switchTopView('vip')">
+            👑 고객검색
+        </button>
+    </nav>
+
+    <div id="kitchenViewSection">
+        <div id="custom-modal"
+            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center;">
+            <div
+                style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 26px; width: 330px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); text-align: center; color: #fff;">
+                <h3 id="modal-title"
+                    style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--accent-gold);">수령 완료 처리</h3>
+                <p id="modal-desc" style="margin: 0 0 22px 0; font-size: 14px; color: var(--text-sub); line-height: 1.5;">
+                    고객에게 돈가스를 전달하고<br>수령 완료 처리하시겠습니까?</p>
+                <div style="display: flex; gap: 8px;">
+                    <button id="modal-cancel-btn"
+                        style="flex: 1; padding: 11px; background: var(--surface-sub); color: var(--text-sub); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: 700;">취소</button>
+                    <button id="modal-confirm-btn"
+                        style="flex: 1; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">확인</button>
+                </div>
             </div>
+        </div>
+
+        <div id="orderContainer" class="order-list">
+            <div style="text-align:center; padding: 25px; color:var(--text-sub);">관리자 인증 후 주문 목록을 불러옵니다...</div>
         </div>
     </div>
 
-    <div id="orderContainer" class="order-list">
-        <div style="text-align:center; padding: 25px; color:var(--text-sub);">관리자 인증 후 주문 목록을 불러옵니다...</div>
-    </div>
+    <section id="vipViewSection" class="vip-frame-wrap" style="display: none;">
+        <iframe id="vipFrame" title="단골 인벤토리 및 고객검색"></iframe>
+    </section>
 
     <script>
         const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyKvuhElltd2F0V2SdH615cQr5Ax5qA0Dt5ShOpcjNstoCzfQydnUGrqZ9gX1DmlPRoNw/exec";
         const KAKAO_JS_KEY = "db06049bca3d739bbf1d8d9d0cad1b5b";
+        const VIP_PAGE_URL = "./vip.html";
         let isInitialLoad = true;
         let lastOrderSignature = "";
         let lastActiveUsersSignature = "";
@@ -678,6 +759,40 @@
         let prevKitchenOrderMap = null;
         let consecutivePollFailures = 0;
         let lastPollSuccessAt = 0;
+        let currentTopView = "kitchen";
+        let vipFrameLoadedOnce = false;
+
+        function switchTopView(viewName) {
+            currentTopView = (viewName === "vip") ? "vip" : "kitchen";
+            const kitchenSec = document.getElementById("kitchenViewSection");
+            const vipSec = document.getElementById("vipViewSection");
+            const tabKitchen = document.getElementById("tabKitchenBtn");
+            const tabVip = document.getElementById("tabVipBtn");
+            const vipFrame = document.getElementById("vipFrame");
+
+            if (currentTopView === "vip") {
+                if (tabKitchen) tabKitchen.classList.remove("active");
+                if (tabVip) tabVip.classList.add("active");
+                if (kitchenSec) kitchenSec.style.display = "none";
+                if (vipSec) vipSec.style.display = "block";
+                if (vipFrame) {
+                    if (!vipFrameLoadedOnce) {
+                        vipFrame.src = VIP_PAGE_URL;
+                        vipFrameLoadedOnce = true;
+                    } else if (vipFrame.contentWindow && typeof vipFrame.contentWindow.loadInventory === "function") {
+                        try { vipFrame.contentWindow.loadInventory(false); } catch (e) { }
+                    }
+                }
+            } else {
+                if (tabVip) tabVip.classList.remove("active");
+                if (tabKitchen) tabKitchen.classList.add("active");
+                if (vipSec) vipSec.style.display = "none";
+                if (kitchenSec) kitchenSec.style.display = "block";
+                if (isAdminAuthenticated) {
+                    fetchOrders();
+                }
+            }
+        }
 
         // ===== 주방 MP3 알림음 플레이어 (신규예약 / 변경예약) =====
         const KITCHEN_SOUND_MAP = {
