@@ -22,8 +22,6 @@
       --gold-soft: rgba(245, 194, 66, 0.14);
       --emerald: #34d399;
       --emerald-soft: rgba(52, 211, 153, 0.14);
-      --blue: #60a5fa;
-      --blue-soft: rgba(96, 165, 250, 0.14);
       --rose: #fb7185;
       --rose-soft: rgba(251, 113, 133, 0.14);
       --radius-lg: 14px;
@@ -50,10 +48,6 @@
     button, input {
       font-family: inherit;
       color: inherit;
-    }
-
-    .nowrap {
-      white-space: nowrap;
     }
 
     /* 상단 컴팩트 헤더 */
@@ -186,7 +180,7 @@
       background: var(--bg-canvas);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-sm);
-      padding: 8px 28px 8px 10px;
+      padding: 9px 28px 9px 11px;
       font-size: 12.5px;
       color: var(--text-main);
       outline: none;
@@ -207,44 +201,15 @@
       padding: 0 2px;
     }
 
-    .filter-bar {
-      display: flex;
-      gap: 5px;
-      margin-top: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .filter-bar::-webkit-scrollbar { display: none; }
-
-    .f-chip {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .f-chip.active {
-      background: var(--gold-soft);
-      border-color: var(--border-accent);
-      color: var(--gold);
-    }
-
     .customer-scroll {
-      max-height: calc(100vh - 165px);
+      max-height: calc(100vh - 135px);
       overflow-y: auto;
       padding: 6px;
     }
 
     @media (max-width: 860px) {
       .customer-scroll {
-        max-height: 196px;
+        max-height: 190px;
       }
     }
 
@@ -408,6 +373,7 @@
       border-bottom: 1px solid var(--border-hairline);
       padding: 0 10px;
       gap: 4px;
+      overflow-x: auto;
     }
 
     .subtab-btn {
@@ -602,11 +568,68 @@
 
     .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* 메모 & 주문내역 탭 */
-    .memo-box {
+    /* 메모 리스트 & 추가/수정/삭제 */
+    .memo-add-box {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .memo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .memo-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .memo-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mini:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-mini.del:hover {
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.4);
+      background: var(--rose-soft);
     }
 
     .order-row {
@@ -723,13 +746,8 @@
     <section class="card-surface">
       <div class="list-head">
         <div class="search-wrap">
-          <input id="searchInput" class="search-box" type="text" placeholder="닉네임 · 회원번호 · 등급 · 메모 검색" oninput="onSearchInput()" />
+          <input id="searchInput" class="search-box" type="text" placeholder="닉네임 · 휴대폰 뒷번호 · 회원번호 검색" oninput="onSearchInput()" />
           <button id="clearSearchBtn" type="button" class="search-x" onclick="clearSearch()">✕</button>
-        </div>
-        <div class="filter-bar">
-          <button type="button" class="f-chip active" onclick="setFilter('all', this)">전체</button>
-          <button type="button" class="f-chip" onclick="setFilter('no_coupon', this)">쿠폰 0장</button>
-          <button type="button" class="f-chip" onclick="setFilter('regular_up', this)">단골 이상</button>
         </div>
       </div>
       <div id="customerList" class="customer-scroll">
@@ -758,7 +776,6 @@
   <div id="toast" class="toast-msg"></div>
 
   <script>
-    // ★ 현재 사용 중인 Apps Script 웹앱 URL로 교체
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKvuhElltd2F0V2SdH615cQr5Ax5qA0Dt5ShOpcjNstoCzfQydnUGrqZ9gX1DmlPRoNw/exec";
     const STORAGE_KEY = "donkatsu_vip_admin_key_v1";
 
@@ -766,10 +783,10 @@
       customers: [],
       couponTemplates: [],
       defaultExpireDays: 14,
-      filter: "all",
       query: "",
       selectedKey: "",
-      activeTab: "inventory"
+      activeTab: "inventory",
+      editingMemoIndex: -1
     };
 
     function showToast(msg) {
@@ -789,6 +806,16 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function normalizeCustomerMemos(c) {
+      if (!c) return [];
+      if (Array.isArray(c.memos) && c.memos.length > 0) {
+        return c.memos.map(m => String(m || "").trim()).filter(Boolean);
+      }
+      const raw = String(c.memo || "").trim();
+      if (!raw) return [];
+      return raw.split(" || ").map(m => String(m || "").trim()).filter(Boolean);
     }
 
     function getAdminKey() {
@@ -825,8 +852,10 @@
           openAuthModal();
           return;
         }
-        badge.textContent = `단골 ${data.customers.length}명`;
-        state.customers = data.customers || [];
+        state.customers = (data.customers || []).map(c => Object.assign({}, c, {
+          memos: normalizeCustomerMemos(c)
+        }));
+        badge.textContent = `단골 ${state.customers.length}명`;
         state.couponTemplates = data.couponTemplates || [];
         state.defaultExpireDays = data.defaultExpireDays || 14;
         if (!state.selectedKey && state.customers.length > 0) {
@@ -855,22 +884,12 @@
       renderList();
     }
 
-    function setFilter(f, el) {
-      state.filter = f;
-      document.querySelectorAll(".f-chip").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      renderList();
-    }
-
     function getFiltered() {
+      if (!state.query) return state.customers;
       return state.customers.filter(c => {
-        if (state.filter === "no_coupon" && c.availableCouponCount > 0) return false;
-        if (state.filter === "regular_up" && c.tier.indexOf("새싹") !== -1) return false;
-        if (state.query) {
-          const hay = [c.key, c.nickname, c.kakaoId, c.tier, c.memo].join(" ").toLowerCase();
-          if (hay.indexOf(state.query) === -1) return false;
-        }
-        return true;
+        const memosJoined = normalizeCustomerMemos(c).join(" ");
+        const hay = [c.key, c.nickname, c.kakaoId, c.phone, c.tier, memosJoined].join(" ").toLowerCase();
+        return hay.indexOf(state.query) !== -1;
       });
     }
 
@@ -903,12 +922,14 @@
 
     function selectCustomer(key) {
       state.selectedKey = key;
+      state.editingMemoIndex = -1;
       renderList();
       renderDetail();
     }
 
     function switchSubTab(tab) {
       state.activeTab = tab;
+      state.editingMemoIndex = -1;
       renderDetail();
     }
 
@@ -919,6 +940,16 @@
       document.getElementById("giftDiscount").value = discount;
     }
 
+    function startEditMemo(idx) {
+      state.editingMemoIndex = idx;
+      renderDetail();
+    }
+
+    function cancelEditMemo() {
+      state.editingMemoIndex = -1;
+      renderDetail();
+    }
+
     function renderDetail() {
       const root = document.getElementById("detailRoot");
       const c = state.customers.find(x => x.key === state.selectedKey);
@@ -927,6 +958,7 @@
         return;
       }
 
+      const memos = normalizeCustomerMemos(c);
       const activeCoupons = c.coupons.filter(x => x.status === "사용가능");
       const pastCoupons = c.coupons.filter(x => x.status !== "사용가능");
       const orderedCoupons = [...activeCoupons, ...pastCoupons];
@@ -950,6 +982,31 @@
                 </div>
                 <div class="cp-name">${esc(cp.name)}</div>
                 <div class="cp-exp">만료 ${esc(cp.expiresAt || "-")}</div>
+              </div>
+            `;
+          }).join("");
+
+      const memosHtml = memos.length === 0
+        ? `<div class="empty-state" style="padding:14px 8px;">등록된 메모가 없습니다. 고객 성향이나 요청사항을 추가해 보세요.</div>`
+        : memos.map((m, idx) => {
+            if (state.editingMemoIndex === idx) {
+              return `
+                <div class="memo-item">
+                  <input id="editMemoInput" class="inp-dark" type="text" value="${esc(m)}" onkeydown="if(event.key==='Enter') commitEditMemo(${idx})" />
+                  <div class="memo-actions">
+                    <button type="button" class="btn-gold" style="padding:5px 9px;font-size:11px;" onclick="commitEditMemo(${idx})">완료</button>
+                    <button type="button" class="btn-mini" onclick="cancelEditMemo()">취소</button>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="memo-item">
+                <span class="memo-text">• ${esc(m)}</span>
+                <div class="memo-actions">
+                  <button type="button" class="btn-mini" onclick="startEditMemo(${idx})">수정</button>
+                  <button type="button" class="btn-mini del" onclick="deleteMemo(${idx})">삭제</button>
+                </div>
               </div>
             `;
           }).join("");
@@ -996,13 +1053,14 @@
         : `
           <div class="tab-pane">
             <div class="sec-label-row">
-              <span class="sec-label">단골 메모</span>
-              <span class="sec-hint">단골장부 K열 저장</span>
+              <span class="sec-label">고객 성향 메모 (${memos.length}개)</span>
+              <span class="sec-hint">단골장부 K열 동기화</span>
             </div>
-            <div class="memo-box">
-              <input id="memoInput" class="inp-dark" type="text" value="${esc(c.memo)}" placeholder="예: 비튀김, 소스 넉넉히" />
-              <button type="button" class="btn-gold" onclick="saveMemo()">저장</button>
+            <div class="memo-add-box">
+              <input id="newMemoInput" class="inp-dark" type="text" placeholder="예: 소스 좋아함, 깐깐함, 비튀김 선호" onkeydown="if(event.key==='Enter') addMemo()" />
+              <button type="button" class="btn-gold" onclick="addMemo()">추가</button>
             </div>
+            <div class="memo-list">${memosHtml}</div>
 
             <div class="sec-label-row">
               <span class="sec-label">최근 주문 (${c.recentOrders.length}건)</span>
@@ -1034,12 +1092,73 @@
             쿠폰 · 선물 <span class="c-badge has" style="margin:0;">${activeCoupons.length}</span>
           </button>
           <button type="button" class="subtab-btn ${state.activeTab === "history" ? "active" : ""}" onclick="switchSubTab('history')">
-            메모 · 주문내역 <span style="color:var(--text-dim);font-size:11px;">${c.recentOrders.length}</span>
+            메모 · 주문내역 <span style="color:var(--text-dim);font-size:11px;">메모 ${memos.length} · 주문 ${c.recentOrders.length}</span>
           </button>
         </div>
 
         ${bodyHtml}
       `;
+    }
+
+    async function syncMemosToServer(c, nextMemos, toastMsg) {
+      const cleaned = nextMemos.map(m => String(m || "").trim()).filter(Boolean);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveRegularMemo",
+            adminKey: getAdminKey(),
+            key: c.key,
+            memo: cleaned.join(" || "),
+            memos: cleaned
+          })
+        });
+        const data = await res.json();
+        if (data.result === "success") {
+          c.memos = Array.isArray(data.memos) ? data.memos : cleaned;
+          c.memo = data.memo !== undefined ? data.memo : c.memos.join(" || ");
+          state.editingMemoIndex = -1;
+          renderDetail();
+          showToast(toastMsg || "메모가 반영되었습니다.");
+        } else {
+          showToast(data.message || "메모 저장 실패");
+        }
+      } catch (e) {
+        showToast("메모 저장 중 오류가 발생했습니다.");
+      }
+    }
+
+    async function addMemo() {
+      const c = state.customers.find(x => x.key === state.selectedKey);
+      if (!c) return;
+      const inp = document.getElementById("newMemoInput");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return showToast("메모 내용을 입력해 주세요.");
+      const next = [...normalizeCustomerMemos(c), text];
+      await syncMemosToServer(c, next, "메모가 추가되었습니다.");
+    }
+
+    async function commitEditMemo(idx) {
+      const c = state.customers.find(x => x.key === state.selectedKey);
+      if (!c) return;
+      const inp = document.getElementById("editMemoInput");
+      const text = inp ? inp.value.trim() : "";
+      const next = [...normalizeCustomerMemos(c)];
+      if (!text) {
+        next.splice(idx, 1);
+      } else {
+        next[idx] = text;
+      }
+      await syncMemosToServer(c, next, "메모가 수정되었습니다.");
+    }
+
+    async function deleteMemo(idx) {
+      const c = state.customers.find(x => x.key === state.selectedKey);
+      if (!c) return;
+      const next = [...normalizeCustomerMemos(c)];
+      next.splice(idx, 1);
+      await syncMemosToServer(c, next, "메모가 삭제되었습니다.");
     }
 
     async function grantCoupon() {
@@ -1084,33 +1203,6 @@
           document.getElementById("grantBtn").disabled = false;
           document.getElementById("grantBtn").textContent = "지급";
         }
-      }
-    }
-
-    async function saveMemo() {
-      const c = state.customers.find(x => x.key === state.selectedKey);
-      if (!c) return;
-      const memo = document.getElementById("memoInput").value.trim();
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "saveRegularMemo",
-            adminKey: getAdminKey(),
-            key: c.key,
-            memo
-          })
-        });
-        const data = await res.json();
-        if (data.result === "success") {
-          c.memo = memo;
-          showToast("메모가 저장되었습니다.");
-        } else {
-          showToast(data.message || "저장 실패");
-        }
-      } catch (e) {
-        showToast("메모 저장 중 오류가 발생했습니다.");
       }
     }
 
