@@ -8348,12 +8348,26 @@
             const eventRow = document.getElementById('eventRowContainer');
             const eventPrizeEl = document.getElementById('displayEventPrize');
             const eventBanner = document.getElementById('eventSelectionBanner');
+            const prizeCacheKey = `donkatsu_event_prize_${cleanNick || 'nick'}`;
 
             let prizeText = String((resData && resData.eventPrize) || '').trim();
-            if (!prizeText) {
+            if (prizeText) {
+                window.__cachedEventPrize = prizeText;
+                try {
+                    if (prizeText.includes('선택대기')) {
+                        sessionStorage.setItem(prizeCacheKey, prizeText);
+                        localStorage.setItem(prizeCacheKey, prizeText);
+                    } else {
+                        sessionStorage.removeItem(prizeCacheKey);
+                        localStorage.removeItem(prizeCacheKey);
+                    }
+                } catch (e) { }
+            } else {
                 const existingPrizeText = eventPrizeEl ? String(eventPrizeEl.textContent || eventPrizeEl.innerText || '').trim() : '';
                 if (existingPrizeText && existingPrizeText !== '-') {
                     prizeText = existingPrizeText;
+                } else if (window.__cachedEventPrize) {
+                    prizeText = String(window.__cachedEventPrize).trim();
                 } else {
                     const fallbackOrd =
                         window.currentReservationData ||
@@ -8364,39 +8378,49 @@
                         prizeText = String(fallbackOrd.eventPrize).trim();
                     }
                 }
-            }
 
-            if (!prizeText) {
-                try {
-                    const storages = [sessionStorage, localStorage];
-                    for (let s = 0; s < storages.length && !prizeText; s++) {
-                        const st = storages[s];
-                        for (let i = 0; i < st.length; i++) {
-                            const k = st.key(i) || '';
-                            if (/reservation|order|customer_state|donkatsu/i.test(k)) {
-                                const raw = st.getItem(k);
-                                if (!raw || !raw.includes('선택대기')) continue;
-                                try {
-                                    const parsed = JSON.parse(raw);
-                                    const candidates = [
-                                        parsed,
-                                        parsed && parsed.data,
-                                        parsed && parsed.state,
-                                        parsed && parsed.reservation,
-                                        parsed && parsed.state && parsed.state.reservation
-                                    ];
-                                    for (const c of candidates) {
-                                        if (c && typeof c === 'object' && String(c.eventPrize || '').includes('선택대기')) {
-                                            prizeText = String(c.eventPrize).trim();
-                                            break;
+                if (!prizeText) {
+                    try {
+                        prizeText = String(
+                            sessionStorage.getItem(prizeCacheKey) ||
+                            localStorage.getItem(prizeCacheKey) ||
+                            ''
+                        ).trim();
+                    } catch (e) { }
+                }
+
+                if (!prizeText) {
+                    try {
+                        const storages = [sessionStorage, localStorage];
+                        for (let s = 0; s < storages.length && !prizeText; s++) {
+                            const st = storages[s];
+                            for (let i = 0; i < st.length; i++) {
+                                const k = st.key(i) || '';
+                                if (/reservation|order|customer_state|donkatsu/i.test(k)) {
+                                    const raw = st.getItem(k);
+                                    if (!raw || !raw.includes('선택대기')) continue;
+                                    try {
+                                        const parsed = JSON.parse(raw);
+                                        const candidates = [
+                                            parsed,
+                                            parsed && parsed.data,
+                                            parsed && parsed.state,
+                                            parsed && parsed.reservation,
+                                            parsed && parsed.state && parsed.state.reservation
+                                        ];
+                                        for (const c of candidates) {
+                                            if (c && typeof c === 'object' && String(c.eventPrize || '').includes('선택대기')) {
+                                                prizeText = String(c.eventPrize).trim();
+                                                break;
+                                            }
                                         }
-                                    }
-                                } catch (e) { }
+                                    } catch (e) { }
+                                }
+                                if (prizeText) break;
                             }
-                            if (prizeText) break;
                         }
-                    }
-                } catch (e) { }
+                    } catch (e) { }
+                }
             }
 
             if (prizeText) {
@@ -8467,25 +8491,6 @@
             document.getElementById('quickReorderBox').style.display = 'none';
             document.getElementById('closedNotice').style.display = 'none';
             preserveScrollPos(keptY);
-
-            try {
-                const bannerEl = document.getElementById('eventSelectionBanner');
-                const rowEl = document.getElementById('eventRowContainer');
-                const prizeValEl = document.getElementById('displayEventPrize');
-                const currentPrizeDisplay = String(
-                    (prizeValEl && (prizeValEl.textContent || prizeValEl.innerText)) ||
-                    prizeText ||
-                    ''
-                ).trim();
-
-                if (bannerEl && (currentPrizeDisplay.includes('선택대기') || String(resData.eventPrize || '').includes('선택대기'))) {
-                    if (rowEl) rowEl.style.setProperty('display', 'flex', 'important');
-                    if (prizeValEl && (!prizeValEl.textContent || prizeValEl.textContent.trim() === '-')) {
-                        prizeValEl.innerText = currentPrizeDisplay || String(resData.eventPrize || '').trim();
-                    }
-                    bannerEl.style.setProperty('display', 'block', 'important');
-                }
-            } catch (e) { }
 
             const newlyIssued = (resData && (resData.issuedCoupon || resData.newCoupon || resData.rewardCoupon)) || null;
             let rewardShown = false;
