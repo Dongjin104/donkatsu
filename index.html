@@ -11220,13 +11220,19 @@
             if (!prizeEl) return;
 
             const text = (prizeEl.textContent || '').trim();
-            const isWinner = text.includes('당첨') && !text.includes('꽝');
+            const isWinner = Boolean(text) && text.includes('당첨') && !text.includes('꽝');
+            const isPendingChoice = isWinner && (
+                text.includes('선택대기') ||
+                text.includes('선택 대기') ||
+                text.includes('미선택') ||
+                !/\([^)]+\)/.test(text)
+            );
 
             if (winContainer) {
                 winContainer.style.setProperty('display', isWinner ? 'flex' : 'none', 'important');
             }
             if (bannerEl) {
-                bannerEl.style.setProperty('display', isWinner ? 'block' : 'none', 'important');
+                bannerEl.style.setProperty('display', isPendingChoice ? 'block' : 'none', 'important');
             }
         }
 
