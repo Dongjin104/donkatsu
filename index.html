@@ -13689,29 +13689,29 @@
         </div>
     </div>
 
-    <!-- 1. 좌측 상단 고정 '내 쿠폰' 버튼 -->
+    <!-- 좌측 상단 영역 고정 '내 쿠폰' 버튼 (스크롤 시 화면을 따라다니지 않음) -->
     <button type="button" id="floatingMyCouponBtn" class="floating-coupon-btn" onclick="openMyCouponModal()"
         aria-label="내 쿠폰 보기">
         <span class="floating-coupon-icon">🎟</span>
         <span class="floating-coupon-label">내 쿠폰</span>
-        <span id="floatingCouponCountBadge" class="floating-coupon-badge" style="display:none;">0</span>
+        <span id="floatingCouponCountBadge" class="floating-coupon-badge is-loading">불러오는 중</span>
     </button>
 
-    <!-- 2. 보유 쿠폰 확인 모달 -->
+    <!-- 보유 쿠폰 확인 모달 (확인 전용 · 컴팩트) -->
     <div id="myCouponModal" class="my-coupon-modal-backdrop" onclick="handleCouponBackdropClick(event)">
         <div class="my-coupon-modal-card atelier-popup-card" role="dialog" aria-modal="true"
             aria-labelledby="myCouponModalTitle">
             <div class="my-coupon-modal-header">
                 <div>
-                    <div class="my-coupon-eyebrow">MY COUPONS</div>
-                    <h3 id="myCouponModalTitle" class="my-coupon-title">보유 쿠폰함</h3>
+                    <div class="my-coupon-eyebrow">COUPON WALLET</div>
+                    <h3 id="myCouponModalTitle" class="my-coupon-title">보유 쿠폰</h3>
                 </div>
                 <button type="button" class="my-coupon-close-btn" onclick="closeMyCouponModal()"
                     aria-label="닫기">✕</button>
             </div>
 
             <div id="myCouponModalSubtitle" class="my-coupon-subtitle">
-                사용 가능한 쿠폰과 유효기간을 확인하세요.
+                쿠폰 정보를 불러오는 중입니다...
             </div>
 
             <div id="myCouponListContainer" class="my-coupon-list"></div>
@@ -13720,56 +13720,56 @@
 
     <style>
         .floating-coupon-btn {
-            position: fixed;
+            position: absolute;
             top: 14px;
             left: 14px;
-            z-index: 999;
+            z-index: 20;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 13px;
+            padding: 7px 11px;
             border-radius: 999px;
             border: 1px solid rgba(54, 44, 34, 0.14);
-            background: rgba(255, 252, 246, 0.92);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            color: #26221e;
-            font-size: 12.5px;
+            background: #fffcf6;
+            color: #24201c;
+            font-size: 12px;
             font-weight: 700;
             letter-spacing: -0.01em;
-            box-shadow: 0 6px 18px rgba(34, 28, 22, 0.08);
+            box-shadow: 0 4px 12px rgba(34, 28, 22, 0.06);
             cursor: pointer;
-            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .floating-coupon-btn:hover {
-            transform: translateY(-1px);
-            background: #fffdf9;
-            box-shadow: 0 8px 22px rgba(34, 28, 22, 0.12);
-        }
-
-        .floating-coupon-btn:active {
-            transform: translateY(0);
+            background: #f7f1e6;
+            border-color: rgba(54, 44, 34, 0.24);
         }
 
         .floating-coupon-icon {
-            font-size: 13px;
+            font-size: 12.5px;
             line-height: 1;
         }
 
         .floating-coupon-badge {
             min-width: 18px;
             height: 18px;
-            padding: 0 5px;
+            padding: 0 6px;
             border-radius: 999px;
             background: #1f1c18;
             color: #fbf8f2;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             line-height: 1;
+            white-space: nowrap;
+        }
+
+        .floating-coupon-badge.is-loading {
+            background: #efe8da;
+            color: #6f6354;
+            font-weight: 600;
         }
 
         .my-coupon-modal-backdrop {
@@ -13777,8 +13777,8 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(24, 20, 16, 0.48);
-            backdrop-filter: blur(3px);
+            background: rgba(24, 20, 16, 0.45);
+            backdrop-filter: blur(2px);
             align-items: center;
             justify-content: center;
             padding: 16px;
@@ -13790,147 +13790,170 @@
 
         .my-coupon-modal-card {
             width: 100%;
-            max-width: 420px;
-            max-height: 82vh;
+            max-width: 390px;
+            max-height: 78vh;
             overflow-y: auto;
             background: #fbf8f2;
             border: 1px solid rgba(54, 44, 34, 0.14);
-            border-radius: 22px;
-            padding: 20px;
-            box-shadow: 0 20px 50px rgba(24, 20, 16, 0.22);
+            border-radius: 20px;
+            padding: 16px 16px 18px;
+            box-shadow: 0 18px 40px rgba(24, 20, 16, 0.2);
             color: #24201c;
         }
 
         .my-coupon-modal-header {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(54, 44, 34, 0.08);
         }
 
         .my-coupon-eyebrow {
-            font-size: 10.5px;
+            font-size: 9.5px;
             font-weight: 700;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.14em;
             color: #8c7a65;
-            margin-bottom: 3px;
+            line-height: 1.2;
         }
 
         .my-coupon-title {
-            margin: 0;
-            font-size: 18px;
+            margin: 2px 0 0;
+            font-size: 16.5px;
             font-weight: 800;
             color: #1f1c18;
+            line-height: 1.25;
         }
 
         .my-coupon-close-btn {
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             border-radius: 999px;
             border: 1px solid rgba(54, 44, 34, 0.12);
             background: #f3ede2;
             color: #2b2621;
-            font-size: 14px;
+            font-size: 13px;
             cursor: pointer;
             flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .my-coupon-subtitle {
-            margin-top: 8px;
-            font-size: 12.5px;
+            margin-top: 9px;
+            font-size: 12px;
             color: #6f655a;
         }
 
         .my-coupon-list {
-            margin-top: 14px;
+            margin-top: 10px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 6px;
         }
 
         .my-coupon-item {
             background: #ffffff;
-            border: 1px solid rgba(54, 44, 34, 0.12);
-            border-radius: 16px;
-            padding: 14px;
+            border: 1px solid rgba(54, 44, 34, 0.1);
+            border-radius: 12px;
+            padding: 9px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
 
         .my-coupon-item.is-expired {
-            opacity: 0.58;
+            opacity: 0.55;
             background: #f5f2ec;
         }
 
+        .my-coupon-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .my-coupon-top-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
         .my-coupon-name {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: #1f1c18;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .my-coupon-discount {
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 12.5px;
+            font-weight: 800;
             color: #8b5e2b;
-            margin-top: 2px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .my-coupon-expiry {
-            font-size: 11.5px;
-            color: #6f655a;
-            margin-top: 4px;
+            font-size: 11px;
+            color: #7c7165;
+            margin-top: 2px;
         }
 
-        .my-coupon-apply-btn {
-            padding: 8px 12px;
-            border-radius: 12px;
-            border: none;
-            background: #1f1c18;
-            color: #fbf8f2;
-            font-size: 12px;
+        .my-coupon-state-tag {
+            font-size: 10.5px;
             font-weight: 700;
-            cursor: pointer;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: #f3ede2;
+            color: #4f463c;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .my-coupon-apply-btn:disabled {
-            background: #c8c1b6;
-            color: #6f695f;
-            cursor: not-allowed;
+        .my-coupon-state-tag.is-expired {
+            background: #e9e4dc;
+            color: #8a8075;
         }
 
         .my-coupon-empty {
             text-align: center;
-            padding: 28px 14px;
-            border-radius: 16px;
+            padding: 20px 12px;
+            border-radius: 12px;
             background: #f5f0e6;
             color: #6f655a;
-            font-size: 13px;
+            font-size: 12.5px;
         }
     </style>
 
     <script>
-        function extractCouponExpiryText(item) {
-            if (!item || typeof item !== 'object') return { text: '만료기간 정보 없음', isExpired: false };
+        function isCouponDataStillLoading() {
+            if (window.isLoadingCoupons === true || window.couponLoading === true) {
+                return true;
+            }
+            const hasAnyArray =
+                Array.isArray(window.globalMyCoupons) ||
+                Array.isArray(window.globalCouponList) ||
+                Array.isArray(window.myAvailableCoupons) ||
+                Array.isArray(window.availableCoupons);
+            return !hasAnyArray;
+        }
 
-            const rawExpiry =
-                item.expiresAt ??
-                item.expireDate ??
-                item.expiryDate ??
-                item.validUntil ??
-                item.endDate ??
-                item.만료일 ??
-                item.유효기간 ??
-                '';
+        function formatCouponExpiryInfo(c) {
+            if (!c || typeof c !== 'object') return { text: '상시 사용가능', isExpired: false };
 
-            const str = String(rawExpiry || '').trim();
-            if (!str) {
-                return { text: '만료기간 정보 없음', isExpired: false };
+            const rawExp = String(c.expiresText || c.expiresAt || c.expireDate || c.만료일 || '').trim();
+            if (!rawExp || rawExp === '상시 사용가능') {
+                return { text: '상시 사용가능', isExpired: false };
             }
 
-            const parsed = new Date(str.replace(/\./g, '-'));
+            const cleanedDateStr = rawExp.replace(/\s*까지\s*$/, '').trim();
+            const parsed = new Date(cleanedDateStr.replace(/\./g, '-'));
             if (!isNaN(parsed.getTime())) {
                 const yyyy = parsed.getFullYear();
                 const mm = String(parsed.getMonth() + 1).padStart(2, '0');
@@ -13938,17 +13961,18 @@
                 const endOfDay = new Date(yyyy, parsed.getMonth(), parsed.getDate(), 23, 59, 59, 999);
                 const expired = Date.now() > endOfDay.getTime();
                 return {
-                    text: expired ? `만료됨 (${yyyy}.${mm}.${dd})` : `${yyyy}.${mm}.${dd}까지 사용 가능`,
+                    text: expired ? `만료됨 (${yyyy}.${mm}.${dd})` : `${yyyy}.${mm}.${dd}까지`,
                     isExpired: expired
                 };
             }
 
-            return { text: `${str}까지`, isExpired: false };
+            return { text: rawExp.endsWith('까지') ? rawExp : `${rawExp}까지`, isExpired: false };
         }
 
         function collectAllUserCouponsForModal() {
+            const list = typeof getAvailableCouponsList === 'function' ? getAvailableCouponsList() : [];
             const sources = [
-                typeof getAvailableCouponsList === 'function' ? getAvailableCouponsList() : [],
+                list,
                 window.globalMyCoupons,
                 window.globalCouponList,
                 window.myAvailableCoupons,
@@ -13962,14 +13986,15 @@
                 if (!Array.isArray(arr)) return;
                 arr.forEach((c, idx) => {
                     if (!c || typeof c !== 'object') return;
-                    const code = String(c.code || c.couponCode || c.couponId || c.id || `CPN_IDX_${idx}`).trim().toUpperCase();
-                    if (map.has(code)) return;
+                    const code = String(c.code || c.couponCode || c.couponId || c.id || '').trim().toUpperCase();
+                    const key = code || `CPN_IDX_${idx}`;
+                    if (map.has(key)) return;
 
                     const amount = Number(c.value ?? c.discountAmount ?? c.couponDiscount ?? c.discount ?? c.amount ?? 0) || 0;
                     const rawName = String(c.name || c.couponName || c.title || c.label || '').trim();
-                    const expiry = extractCouponExpiryText(c);
+                    const expiry = formatCouponExpiryInfo(c);
 
-                    map.set(code, {
+                    map.set(key, {
                         code,
                         name: rawName || (amount > 0 ? `${amount.toLocaleString()}원 할인쿠폰` : '할인쿠폰'),
                         value: amount,
@@ -13986,13 +14011,18 @@
         function updateFloatingCouponBadge() {
             const badge = document.getElementById('floatingCouponCountBadge');
             if (!badge) return;
-            const coupons = collectAllUserCouponsForModal().filter(c => !c.isExpired);
-            if (coupons.length > 0) {
-                badge.textContent = String(coupons.length);
+
+            if (isCouponDataStillLoading()) {
+                badge.textContent = '불러오는 중';
+                badge.classList.add('is-loading');
                 badge.style.display = 'inline-flex';
-            } else {
-                badge.style.display = 'none';
+                return;
             }
+
+            const coupons = collectAllUserCouponsForModal().filter(c => !c.isExpired);
+            badge.classList.remove('is-loading');
+            badge.textContent = String(coupons.length);
+            badge.style.display = 'inline-flex';
         }
 
         function openMyCouponModal() {
@@ -14001,12 +14031,19 @@
             const subtitle = document.getElementById('myCouponModalSubtitle');
             if (!modal || !container) return;
 
+            if (isCouponDataStillLoading()) {
+                if (subtitle) subtitle.textContent = '보유 쿠폰 내역을 불러오는 중입니다...';
+                container.innerHTML = `<div class="my-coupon-empty">쿠폰을 불러오는 중입니다. 잠시만 기다려 주세요.</div>`;
+                modal.classList.add('is-open');
+                return;
+            }
+
             const coupons = collectAllUserCouponsForModal();
             const usableCount = coupons.filter(c => !c.isExpired).length;
             if (subtitle) {
                 subtitle.textContent = coupons.length > 0
-                    ? `사용 가능 쿠폰 ${usableCount}장 / 전체 ${coupons.length}장`
-                    : '현재 보유 중인 쿠폰이 없습니다.';
+                    ? `사용 가능 ${usableCount}장 · 전체 ${coupons.length}장`
+                    : '보유 중인 쿠폰이 없습니다.';
             }
 
             if (coupons.length === 0) {
@@ -14014,26 +14051,22 @@
             } else {
                 container.innerHTML = coupons.map(c => {
                     const safeName = typeof escapeHtml === 'function' ? escapeHtml(c.name) : c.name;
-                    const safeCode = typeof escapeHtml === 'function' ? escapeHtml(c.code) : c.code;
                     const safeExpiry = typeof escapeHtml === 'function' ? escapeHtml(c.expiryText) : c.expiryText;
-                    const discountText = c.value > 0 ? `${c.value.toLocaleString()}원 할인` : '혜택 적용';
-                    const minOrderText = c.minOrder > 0 ? ` · ${c.minOrder.toLocaleString()}원 이상 주문 시` : '';
+                    const discountText = c.value > 0 ? `${c.value.toLocaleString()}원` : '혜택';
+                    const minOrderText = c.minOrder > 0 ? ` · ${c.minOrder.toLocaleString()}원 이상` : '';
 
                     return `
           <div class="my-coupon-item ${c.isExpired ? 'is-expired' : ''}">
-            <div>
-              <div class="my-coupon-name">${safeName}</div>
-              <div class="my-coupon-discount">${discountText}${minOrderText}</div>
-              <div class="my-coupon-expiry">유효기간: ${safeExpiry}</div>
+            <div class="my-coupon-main">
+              <div class="my-coupon-top-row">
+                <span class="my-coupon-name">${safeName}</span>
+                <span class="my-coupon-discount">${discountText}</span>
+              </div>
+              <div class="my-coupon-expiry">${safeExpiry}${minOrderText}</div>
             </div>
-            <button
-              type="button"
-              class="my-coupon-apply-btn"
-              ${c.isExpired ? 'disabled' : ''}
-              onclick="applyCouponFromModal('${safeCode}')"
-            >
-              ${c.isExpired ? '만료' : '적용하기'}
-            </button>
+            <span class="my-coupon-state-tag ${c.isExpired ? 'is-expired' : ''}">
+              ${c.isExpired ? '만료' : '사용가능'}
+            </span>
           </div>
         `;
                 }).join('');
@@ -14053,33 +14086,8 @@
             }
         }
 
-        function applyCouponFromModal(code) {
-            const targetSelectIds = ['couponSelect', 'editCouponSelect'];
-            let applied = false;
-
-            targetSelectIds.forEach(id => {
-                const sel = document.getElementById(id);
-                if (sel && Array.from(sel.options).some(opt => opt.value === code)) {
-                    sel.value = code;
-                    sel.dispatchEvent(new Event('change', { bubbles: true }));
-                    applied = true;
-                }
-            });
-
-            const toggle = document.getElementById('useCouponToggle') || document.getElementById('couponToggle');
-            if (toggle && !toggle.checked) {
-                toggle.checked = true;
-                toggle.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-
-            closeMyCouponModal();
-            if (!applied && typeof populateCouponSelectBox === 'function') {
-                populateCouponSelectBox('couponSelect', code);
-            }
-        }
-
         document.addEventListener('DOMContentLoaded', updateFloatingCouponBadge);
-        setInterval(updateFloatingCouponBadge, 1500);
+        setInterval(updateFloatingCouponBadge, 600);
     </script>
 
 
