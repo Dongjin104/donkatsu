@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>장날동천 오늘의 공구 안내</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #090b0e;
+      --bg-surface: #11141a;
+      --bg-elevated: #171b23;
+      --border-hairline: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-accent: rgba(242, 193, 68, 0.36);
+      --text-main: #f4f6f9;
+      --text-sub: #9aa3b2;
+      --text-dim: #667085;
+      --gold: #f2c144;
+      --gold-soft: rgba(242, 193, 68, 0.12);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.13);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.13);
+      --sky: #38bdf8;
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sticky-booking-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 11, 14, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-accent);
+      padding: 8px 12px;
+    }
+
+    .sticky-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-link-text {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-link-text strong {
+      color: var(--gold);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .nav-link-url {
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .btn-reserve-now {
+      flex-shrink: 0;
+      background: var(--gold);
+      color: #0e1014;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn-reserve-now:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-reserve-now:active {
+      transform: scale(0.98);
+    }
+
+    .feed-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 48px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(155deg, #171b24 0%, #11141a 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 14px 15px;
+      margin-bottom: 10px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 3px;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 0;
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+      margin-bottom: 10px;
+    }
+
+    .cat-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--border-accent);
+      color: var(--gold);
+    }
+
+    .product-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .prod-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .prod-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1.5px 6.5px;
+      border-radius: 5px;
+    }
+
+    .badge-cat {
+      background: rgba(56, 189, 248, 0.13);
+      color: var(--sky);
+    }
+
+    .badge-ok {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .badge-sold {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .prod-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .prod-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .gallery-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      aspect-ratio: 1;
+      cursor: zoom-in;
+    }
+
+    .gallery-grid.single .gallery-item {
+      aspect-ratio: 4 / 3;
+      max-height: 320px;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.18s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.025);
+    }
+
+    .zoom-pill {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      background: rgba(9, 11, 14, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .prod-desc {
+      font-size: 12.5px;
+      color: var(--text-main);
+      white-space: pre-line;
+      line-height: 1.56;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .prod-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-item-link {
+      text-decoration: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-accent);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6.5px 11px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .empty-feed {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(6, 8, 11, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lb-top {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 92;
+    }
+
+    .lb-counter {
+      background: rgba(18, 22, 30, 0.92);
+      border: 1px solid var(--border-hairline);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .lb-close {
+      background: rgba(18, 22, 30, 0.92);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lb-stage {
+      width: min(92vw, 660px);
+      height: min(70vh, 580px);
+      background: #10141c;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+    }
+
+    .lb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      display: block;
+    }
+
+    .lb-nav {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .lb-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="sticky-booking-nav" aria-label="예약 바로가기">
+    <div class="sticky-nav-inner">
+      <div class="nav-link-text">
+        <strong>예약하러 가기 :</strong>
+        <span class="nav-link-url">https://donkatsu-booking.onrender.com/</span>
+      </div>
+      <a href="https://donkatsu-booking.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn-reserve-now">
+        예약 페이지 ↗
+      </a>
+    </div>
+  </nav>
+
+  <main class="feed-wrap">
+    <section class="hero-banner">
+      <div class="hero-eyebrow">장날동천점 · 공구 상품 안내</div>
+      <h1 class="hero-title">오늘의 공구 상품 정보</h1>
+      <p class="hero-sub">상품 정보를 확인하신 뒤 예약 링크로 이동해 주문·예약해 주세요. 사진 탭으로 확대 가능.</p>
+    </section>
+
+    <div id="categoryBar" class="cat-bar"></div>
+    <div id="feedContainer"></div>
+  </main>
+
+  <div id="lightbox" class="lightbox" onclick="if(event.target.id==='lightbox') closeLightbox()">
+    <div class="lb-top">
+      <div id="lbCounter" class="lb-counter">1 / 1</div>
+      <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="닫기">✕</button>
+    </div>
+    <div class="lb-stage" onclick="event.stopPropagation()">
+      <img id="lbImg" class="lb-img" src="" alt="확대 사진" />
+    </div>
+    <div id="lbNav" class="lb-nav" style="display:none;" onclick="event.stopPropagation()">
+      <button type="button" class="lb-btn" onclick="stepLightbox(-1)">‹ 이전 사진</button>
+      <button type="button" class="lb-btn" onclick="stepLightbox(1)">다음 사진 ›</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbygp5P74ZPUmOW3Zlq-nH2EdebjdcHNXGpbHmkNq0drpBcEAGGfx3R8zosk6CqpYOLx/exec";
+    const STORAGE_DEALS = "jnal_today_deals_v1";
+    const STORAGE_GAS_URL = "jnal_deals_gas_url_v1";
+
+    const state = {
+      rawDeals: [],
+      deals: [],
+      category: "전체",
+      lbImages: [],
+      lbIndex: 0
+    };
+
+    function esc(str) {
+      return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatPriceText(rawPrice) {
+      const str = String(rawPrice === null || rawPrice === undefined ? "" : rawPrice).trim();
+      if (!str) return "가격 문의";
+      const numOnly = str.replace(/[^0-9]/g, "");
+      if (numOnly && /^[0-9,\s]+원?$/.test(str)) {
+        return Number(numOnly).toLocaleString("ko-KR") + "원";
+      }
+      return str;
+    }
+
+    function isPublishedNow(item) {
+      if (!item || item.status === "숨김") return false;
+      if (!item.publishAt) return true;
+      const targetMs = new Date(item.publishAt).getTime();
+      if (Number.isNaN(targetMs)) return true;
+      return Date.now() >= targetMs;
+    }
+
+    function recomputeVisibleDeals() {
+      state.deals = state.rawDeals.filter(isPublishedNow);
+      if (state.category !== "전체" && !state.deals.some(d => d.category === state.category)) {
+        state.category = "전체";
+      }
+      renderCategories();
+      renderFeed();
+    }
+
+    function loadLocalDeals() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DEALS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function loadPublicDeals() {
+      const gasUrl = (localStorage.getItem(STORAGE_GAS_URL) || DEFAULT_GAS_URL).trim();
+      if (gasUrl) {
+        try {
+          const res = await fetch(`${gasUrl}?action=getPublicDeals&_t=${Date.now()}`);
+          const data = await res.json();
+          if (data && data.result === "success" && Array.isArray(data.deals)) {
+            state.rawDeals = data.deals;
+            recomputeVisibleDeals();
+            return;
+          }
+        } catch (e) {}
+      }
+      state.rawDeals = loadLocalDeals();
+      recomputeVisibleDeals();
+    }
+
+    function renderCategories() {
+      const cats = ["전체", ...Array.from(new Set(state.deals.map(d => d.category).filter(Boolean)))];
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = cats.map(c => `
+        <button type="button" class="cat-chip ${state.category === c ? "active" : ""}" onclick="selectCategory('${esc(c)}')">${esc(c)}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      renderCategories();
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const box = document.getElementById("feedContainer");
+      const items = state.category === "전체"
+        ? state.deals
+        : state.deals.filter(d => d.category === state.category);
+
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-feed">현재 공개된 공구 상품 정보가 없습니다.</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map(item => {
+        const imgs = Array.isArray(item.images) ? item.images : [];
+        const isSoldout = item.status === "품절";
+        const gridClass = imgs.length === 1 ? "gallery-grid single" : "gallery-grid";
+        const galleryHtml = imgs.length
+          ? `<div class="${gridClass}">${imgs.map((src, idx) => `
+              <div class="gallery-item" onclick='openLightbox(${JSON.stringify(imgs)}, ${idx})'>
+                <img src="${esc(src)}" alt="${esc(item.title)} 사진 ${idx + 1}" loading="lazy" />
+                <span class="zoom-pill">확대</span>
+              </div>
+            `).join("")}</div>`
+          : "";
+
+        const customLinkHtml = item.orderUrl
+          ? `<a href="${esc(item.orderUrl)}" target="_blank" rel="noopener noreferrer" class="btn-item-link">해당 상품 예약 링크 ↗</a>`
+          : `<span style="font-size:11px;color:var(--text-dim);">상단 [예약 페이지]에서 예약</span>`;
+
+        return `
+          <article class="product-card">
+            <div class="prod-head">
+              <div>
+                <div class="prod-badges">
+                  <span class="badge badge-cat">${esc(item.category || "공구")}</span>
+                  <span class="badge ${isSoldout ? "badge-sold" : "badge-ok"}">${esc(item.status || "판매중")}</span>
+                </div>
+                <h2 class="prod-title">${esc(item.title)}</h2>
+              </div>
+              <div class="prod-price">${esc(formatPriceText(item.price))}</div>
+            </div>
+            ${galleryHtml}
+            ${item.description ? `<div class="prod-desc">${esc(item.description)}</div>` : ""}
+            <div class="prod-footer">
+              ${customLinkHtml}
+              <a href="https://donkatsu-booking.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn-reserve-now">예약하러 가기 ↗</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openLightbox(images, index) {
+      if (!Array.isArray(images) || !images.length) return;
+      state.lbImages = images;
+      state.lbIndex = Math.max(0, Math.min(index || 0, images.length - 1));
+      updateLightbox();
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function updateLightbox() {
+      const total = state.lbImages.length;
+      document.getElementById("lbImg").src = state.lbImages[state.lbIndex];
+      document.getElementById("lbCounter").textContent = `${state.lbIndex + 1} / ${total}`;
+      document.getElementById("lbNav").style.display = total > 1 ? "flex" : "none";
+    }
+
+    function stepLightbox(delta) {
+      if (!state.lbImages.length) return;
+      state.lbIndex = (state.lbIndex + delta + state.lbImages.length) % state.lbImages.length;
+      updateLightbox();
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+      document.getElementById("lbImg").src = "";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPublicDeals();
+      setInterval(recomputeVisibleDeals, 10000);
+    });
+  </script>
+</body>
+</html>
