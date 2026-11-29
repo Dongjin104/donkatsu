@@ -328,12 +328,13 @@
         .order-list {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 4px;
         }
 
         .order-item {
             display: flex;
-            flex-direction: column;
+            align-items: stretch;
+            justify-content: space-between;
             background: var(--surface-color);
             border-radius: 6px;
             overflow: hidden;
@@ -351,31 +352,39 @@
             background: #182218;
         }
 
+        .order-info {
+            flex: 1;
+            min-width: 0;
+            padding: 5px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 3px;
+        }
+
         .top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 4px 6px;
-            padding: 4px 7px 2px 7px;
-            background: transparent;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
         }
 
         .meta-inline-group {
             display: flex;
             align-items: center;
-            gap: 3px 5px;
+            gap: 4px 6px;
             flex-wrap: wrap;
             flex: 1;
             min-width: 0;
         }
 
         .time-tag {
-            font-size: 0.72rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: var(--accent-gold);
-            letter-spacing: -0.03em;
-            line-height: 1.15;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
             white-space: nowrap;
         }
 
@@ -383,23 +392,23 @@
             background: rgba(236, 72, 153, 0.15);
             color: #f472b6;
             border: 1px solid rgba(236, 72, 153, 0.3);
-            font-size: 0.55rem;
-            padding: 1px 4px;
-            border-radius: 3px;
+            font-size: 0.62rem;
+            padding: 1px 5px;
+            border-radius: 4px;
             font-weight: 700;
             letter-spacing: -0.02em;
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
         }
 
         .nickname-inline {
-            font-size: 0.62rem;
+            font-size: 0.7rem;
             color: var(--text-main);
             font-weight: 700;
             letter-spacing: -0.02em;
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
@@ -410,12 +419,12 @@
             background: var(--surface-sub);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            font-size: 0.58rem;
+            font-size: 0.65rem;
             font-weight: 700;
-            padding: 1px 5px;
-            border-radius: 3px;
+            padding: 1px 6px;
+            border-radius: 4px;
             letter-spacing: -0.02em;
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -426,28 +435,11 @@
             color: #f87171;
         }
 
-        .order-lower-row {
-            display: flex;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 4px;
-        }
-
-        .order-info {
-            flex: 1;
-            min-width: 0;
-            padding: 1px 7px 4px 7px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 3px;
-        }
-
         .menu-text {
-            font-size: 0.78rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: var(--text-main);
-            line-height: 1.2;
+            line-height: 1.25;
             letter-spacing: -0.02em;
             white-space: normal;
             word-break: keep-all;
@@ -458,6 +450,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            margin-top: 1px;
             gap: 4px 6px;
             flex-wrap: wrap;
         }
@@ -474,27 +467,27 @@
         .coupon-badge {
             display: inline-flex;
             align-items: center;
-            gap: 2px;
+            gap: 3px;
             background: linear-gradient(135deg, rgba(197, 160, 89, 0.22) 0%, rgba(197, 160, 89, 0.08) 100%);
             color: #f3d79b;
             border: 1px solid rgba(197, 160, 89, 0.48);
             box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.12);
-            font-size: 0.56rem;
-            padding: 1px 5px;
-            border-radius: 3px;
+            font-size: 0.63rem;
+            padding: 1px 6px;
+            border-radius: 4px;
             font-weight: 700;
             letter-spacing: -0.02em;
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
         }
 
         .sauce-text {
-            font-size: 0.6rem;
+            font-size: 0.66rem;
             color: #fb923c;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: normal;
             word-break: break-word;
         }
@@ -502,22 +495,22 @@
         .price-group {
             display: flex;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
             margin-left: auto;
             flex-shrink: 0;
         }
 
         .price-tag {
-            font-size: 0.74rem;
+            font-size: 0.82rem;
             font-weight: 800;
             color: #4ade80;
             background: rgba(74, 222, 128, 0.12);
             border: 1px solid rgba(74, 222, 128, 0.25);
-            padding: 1px 5px;
-            border-radius: 4px;
+            padding: 2px 6px;
+            border-radius: 5px;
             white-space: nowrap;
             letter-spacing: -0.02em;
-            line-height: 1.15;
+            line-height: 1.2;
             display: inline-flex;
             align-items: center;
             gap: 3px;
@@ -531,7 +524,7 @@
         }
 
         .price-discount-sub {
-            font-size: 0.55rem;
+            font-size: 0.6rem;
             font-weight: 700;
             color: #4ade80;
             letter-spacing: -0.02em;
@@ -540,19 +533,18 @@
         .btn-group {
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            gap: 2px;
-            padding: 3px 4px;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 5px;
             background: rgba(0, 0, 0, 0.48);
             flex-shrink: 0;
             border-left: 1px solid var(--border-color);
-            border-top-left-radius: 5px;
         }
 
         .btn-status {
-            width: 52px;
-            height: 20px;
-            font-size: 0.58rem;
+            width: 58px;
+            height: 26px;
+            font-size: 0.66rem;
             font-weight: 700;
             border: none;
             border-radius: 4px;
@@ -577,9 +569,9 @@
         }
 
         .btn-done {
-            width: 52px;
-            height: 20px;
-            font-size: 0.58rem;
+            width: 58px;
+            height: 26px;
+            font-size: 0.66rem;
             font-weight: 700;
             border: none;
             border-radius: 4px;
@@ -1248,36 +1240,34 @@
 
                 html += `
                     <div class="order-item ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}">
-                        <div class="top-row">
-                            <div class="meta-inline-group">
-                                <span class="time-tag">⏰ ${escapeHtml(item.pickupTime || '')}</span>
-                                ${eventDetailHtml}
-                                ${nickInlineHtml}
+                        <div class="order-info">
+                            <div class="top-row">
+                                <div class="meta-inline-group">
+                                    <span class="time-tag">⏰ ${escapeHtml(item.pickupTime || '')}</span>
+                                    ${eventDetailHtml}
+                                    ${nickInlineHtml}
+                                </div>
+                                <span class="cooking-badge ${isSpecialCooking ? 'special' : ''}">조리: ${escapeHtml(cookingVal || '튀김')}</span>
                             </div>
-                            <span class="cooking-badge ${isSpecialCooking ? 'special' : ''}">조리: ${escapeHtml(cookingVal || '튀김')}</span>
-                        </div>
-                        <div class="order-lower-row">
-                            <div class="order-info">
-                                <div class="menu-text">${escapeHtml(item.menu || '')}</div>
-                                <div class="bottom-row">
-                                    <div class="sub-info-group">
-                                        ${couponBadgeHtml}
-                                        ${hasSauce ? '<span class="sauce-text">소스: ' + escapeHtml(item.extraSauce) + '</span>' : ''}
-                                    </div>
-                                    <div class="price-group">
-                                        ${priceHtml}
-                                    </div>
+                            <div class="menu-text">${escapeHtml(item.menu || '')}</div>
+                            <div class="bottom-row">
+                                <div class="sub-info-group">
+                                    ${couponBadgeHtml}
+                                    ${hasSauce ? '<span class="sauce-text">소스: ' + escapeHtml(item.extraSauce) + '</span>' : ''}
+                                </div>
+                                <div class="price-group">
+                                    ${priceHtml}
                                 </div>
                             </div>
-                            <div class="btn-group">
-                                <button class="btn-status ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}" 
-                                        onclick="toggleStatus(${safeRowIndex}, '${safeStatusJs}')">
-                                    ${isUnconfirmed ? '미확인🔴' : '확인완료🟢'}
-                                </button>
-                                <button class="btn-done" onclick="completeOrder(${safeRowIndex})">
-                                    수령완료🏁
-                                </button>
-                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-status ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}" 
+                                    onclick="toggleStatus(${safeRowIndex}, '${safeStatusJs}')">
+                                ${isUnconfirmed ? '미확인🔴' : '확인완료🟢'}
+                            </button>
+                            <button class="btn-done" onclick="completeOrder(${safeRowIndex})">
+                                수령완료🏁
+                            </button>
                         </div>
                     </div>
                 `;
@@ -1287,7 +1277,7 @@
             document.getElementById('unconfirmedCount').innerText = unconfirmedCnt;
             document.getElementById('totalCount').innerText = orders.length;
         }
-
+        
         function toggleStatus(rowIndex, currentStatus) {
             if (!isAdminAuthenticated) return;
             __preloadKitchenSounds();
