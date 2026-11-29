@@ -50,6 +50,11 @@
       color: inherit;
     }
 
+    button:disabled, input:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
     /* 상단 컴팩트 헤더 */
     .topbar {
       position: sticky;
@@ -566,8 +571,6 @@
       white-space: nowrap;
     }
 
-    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
-
     /* 메모 리스트 & 추가/수정/삭제 */
     .memo-add-box {
       display: flex;
@@ -621,12 +624,12 @@
       white-space: nowrap;
     }
 
-    .btn-mini:hover {
+    .btn-mini:hover:not(:disabled) {
       color: var(--text-main);
       border-color: rgba(255, 255, 255, 0.2);
     }
 
-    .btn-mini.del:hover {
+    .btn-mini.del:hover:not(:disabled) {
       color: var(--rose);
       border-color: rgba(251, 113, 133, 0.4);
       background: var(--rose-soft);
@@ -757,7 +760,7 @@
 
     <!-- 우측 선택 단골 상세 -->
     <section class="card-surface" id="detailRoot">
-      <div class="empty-state">단골을 선택해 주세요.</div>
+      <div class="empty-state">단골을 검색해 주세요.</div>
     </section>
   </main>
 
@@ -786,7 +789,9 @@
       query: "",
       selectedKey: "",
       activeTab: "inventory",
-      editingMemoIndex: -1
+      editingMemoIndex: -1,
+      memoBusy: false,
+      memoBusyAction: "" // "add" | "edit" | "delete" | ""
     };
 
     function showToast(msg) {
@@ -858,9 +863,20 @@
         badge.textContent = `단골 ${state.customers.length}명`;
         state.couponTemplates = data.couponTemplates || [];
         state.defaultExpireDays = data.defaultExpireDays || 14;
-        if (!state.selectedKey && state.customers.length > 0) {
-          state.selectedKey = state.customers[0].key;
+
+        if (state.query) {
+          const matched = getFiltered();
+          if (matched.length > 0) {
+            if (!matched.some(x => x.key === state.selectedKey)) {
+              state.selectedKey = matched[0].key;
+            }
+          } else {
+            state.selectedKey = "";
+          }
+        } else {
+          state.selectedKey = "";
         }
+
         renderList();
         renderDetail();
         if (notify) showToast("최신 단골 현황을 불러왔습니다.");
@@ -871,21 +887,37 @@
     }
 
     function onSearchInput() {
+      if (state.memoBusy) return;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       state.query = q;
       document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
+
+      if (!q) {
+        state.selectedKey = "";
+        state.editingMemoIndex = -1;
+      } else {
+        const matched = getFiltered();
+        state.selectedKey = matched.length > 0 ? matched[0].key : "";
+        state.editingMemoIndex = -1;
+      }
+
       renderList();
+      renderDetail();
     }
 
     function clearSearch() {
+      if (state.memoBusy) return;
       document.getElementById("searchInput").value = "";
       state.query = "";
+      state.selectedKey = "";
+      state.editingMemoIndex = -1;
       document.getElementById("clearSearchBtn").style.display = "none";
       renderList();
+      renderDetail();
     }
 
     function getFiltered() {
-      if (!state.query) return state.customers;
+      if (!state.query) return [];
       return state.customers.filter(c => {
         const memosJoined = normalizeCustomerMemos(c).join(" ");
         const hay = [c.key, c.nickname, c.kakaoId, c.phone, c.tier, memosJoined].join(" ").toLowerCase();
@@ -895,6 +927,10 @@
 
     function renderList() {
       const box = document.getElementById("customerList");
+      if (!state.query) {
+        box.innerHTML = `<div class="empty-state">닉네임이나 휴대폰 뒷번호를 검색해 주세요.</div>`;
+        return;
+      }
       const rows = getFiltered();
       if (!rows.length) {
         box.innerHTML = `<div class="empty-state">일치하는 단골이 없습니다.</div>`;
@@ -921,6 +957,7 @@
     }
 
     function selectCustomer(key) {
+      if (state.memoBusy) return;
       state.selectedKey = key;
       state.editingMemoIndex = -1;
       renderList();
@@ -928,6 +965,7 @@
     }
 
     function switchSubTab(tab) {
+      if (state.memoBusy) return;
       state.activeTab = tab;
       state.editingMemoIndex = -1;
       renderDetail();
@@ -941,20 +979,26 @@
     }
 
     function startEditMemo(idx) {
+      if (state.memoBusy) return;
       state.editingMemoIndex = idx;
       renderDetail();
     }
 
     function cancelEditMemo() {
+      if (state.memoBusy) return;
       state.editingMemoIndex = -1;
       renderDetail();
     }
 
     function renderDetail() {
       const root = document.getElementById("detailRoot");
+      if (!state.query) {
+        root.innerHTML = `<div class="empty-state">단골을 검색해 주세요.</div>`;
+        return;
+      }
       const c = state.customers.find(x => x.key === state.selectedKey);
       if (!c) {
-        root.innerHTML = `<div class="empty-state">단골을 선택해 주세요.</div>`;
+        root.innerHTML = `<div class="empty-state">검색된 단골 정보가 없습니다.</div>`;
         return;
       }
 
@@ -963,6 +1007,7 @@
       const pastCoupons = c.coupons.filter(x => x.status !== "사용가능");
       const orderedCoupons = [...activeCoupons, ...pastCoupons];
       const defTpl = state.couponTemplates[0] || { name: "단골 감사 쿠폰", discount: 2000 };
+      const busy = state.memoBusy;
 
       const presetsHtml = state.couponTemplates.map((t, idx) => `
         <button type="button" class="preset-btn ${idx === 0 ? "selected" : ""}" onclick="pickPreset('${esc(t.name)}', ${t.discount}, this)">
@@ -990,22 +1035,24 @@
         ? `<div class="empty-state" style="padding:14px 8px;">등록된 메모가 없습니다. 고객 성향이나 요청사항을 추가해 보세요.</div>`
         : memos.map((m, idx) => {
             if (state.editingMemoIndex === idx) {
+              const editLabel = (busy && state.memoBusyAction === "edit") ? "저장중..." : "완료";
               return `
                 <div class="memo-item">
-                  <input id="editMemoInput" class="inp-dark" type="text" value="${esc(m)}" onkeydown="if(event.key==='Enter') commitEditMemo(${idx})" />
+                  <input id="editMemoInput" class="inp-dark" type="text" value="${esc(m)}" ${busy ? "disabled" : ""} onkeydown="if(event.key==='Enter') commitEditMemo(${idx})" />
                   <div class="memo-actions">
-                    <button type="button" class="btn-gold" style="padding:5px 9px;font-size:11px;" onclick="commitEditMemo(${idx})">완료</button>
-                    <button type="button" class="btn-mini" onclick="cancelEditMemo()">취소</button>
+                    <button type="button" class="btn-gold" style="padding:5px 9px;font-size:11px;" ${busy ? "disabled" : ""} onclick="commitEditMemo(${idx})">${editLabel}</button>
+                    <button type="button" class="btn-mini" ${busy ? "disabled" : ""} onclick="cancelEditMemo()">취소</button>
                   </div>
                 </div>
               `;
             }
+            const delLabel = (busy && state.memoBusyAction === "delete") ? "삭제중..." : "삭제";
             return `
               <div class="memo-item">
                 <span class="memo-text">• ${esc(m)}</span>
                 <div class="memo-actions">
-                  <button type="button" class="btn-mini" onclick="startEditMemo(${idx})">수정</button>
-                  <button type="button" class="btn-mini del" onclick="deleteMemo(${idx})">삭제</button>
+                  <button type="button" class="btn-mini" ${busy ? "disabled" : ""} onclick="startEditMemo(${idx})">수정</button>
+                  <button type="button" class="btn-mini del" ${busy ? "disabled" : ""} onclick="deleteMemo(${idx})">${delLabel}</button>
                 </div>
               </div>
             `;
@@ -1025,6 +1072,9 @@
               </div>
             </div>
           `).join("");
+
+      const addLabel = (busy && state.memoBusyAction === "add") ? "추가중..." : "추가";
+      const memoHintText = busy ? "시트 반영 중..." : "최신순 · 단골장부 K열 동기화";
 
       const bodyHtml = state.activeTab === "inventory"
         ? `
@@ -1054,11 +1104,11 @@
           <div class="tab-pane">
             <div class="sec-label-row">
               <span class="sec-label">고객 성향 메모 (${memos.length}개)</span>
-              <span class="sec-hint">단골장부 K열 동기화</span>
+              <span class="sec-hint" style="${busy ? "color:var(--gold);font-weight:700;" : ""}">${memoHintText}</span>
             </div>
             <div class="memo-add-box">
-              <input id="newMemoInput" class="inp-dark" type="text" placeholder="예: 소스 좋아함, 깐깐함, 비튀김 선호" onkeydown="if(event.key==='Enter') addMemo()" />
-              <button type="button" class="btn-gold" onclick="addMemo()">추가</button>
+              <input id="newMemoInput" class="inp-dark" type="text" placeholder="예: 소스 좋아함, 깐깐함, 비튀김 선호" ${busy ? "disabled" : ""} onkeydown="if(event.key==='Enter') addMemo()" />
+              <button type="button" class="btn-gold" ${busy ? "disabled" : ""} onclick="addMemo()">${addLabel}</button>
             </div>
             <div class="memo-list">${memosHtml}</div>
 
@@ -1088,10 +1138,10 @@
         </div>
 
         <div class="subtabs">
-          <button type="button" class="subtab-btn ${state.activeTab === "inventory" ? "active" : ""}" onclick="switchSubTab('inventory')">
+          <button type="button" class="subtab-btn ${state.activeTab === "inventory" ? "active" : ""}" ${busy ? "disabled" : ""} onclick="switchSubTab('inventory')">
             쿠폰 · 선물 <span class="c-badge has" style="margin:0;">${activeCoupons.length}</span>
           </button>
-          <button type="button" class="subtab-btn ${state.activeTab === "history" ? "active" : ""}" onclick="switchSubTab('history')">
+          <button type="button" class="subtab-btn ${state.activeTab === "history" ? "active" : ""}" ${busy ? "disabled" : ""} onclick="switchSubTab('history')">
             메모 · 주문내역 <span style="color:var(--text-dim);font-size:11px;">메모 ${memos.length} · 주문 ${c.recentOrders.length}</span>
           </button>
         </div>
@@ -1100,7 +1150,12 @@
       `;
     }
 
-    async function syncMemosToServer(c, nextMemos, toastMsg) {
+    async function syncMemosToServer(c, nextMemos, toastMsg, actionKind) {
+      if (state.memoBusy) return;
+      state.memoBusy = true;
+      state.memoBusyAction = actionKind || "";
+      renderDetail();
+
       const cleaned = nextMemos.map(m => String(m || "").trim()).filter(Boolean);
       try {
         const res = await fetch(SCRIPT_URL, {
@@ -1119,27 +1174,32 @@
           c.memos = Array.isArray(data.memos) ? data.memos : cleaned;
           c.memo = data.memo !== undefined ? data.memo : c.memos.join(" || ");
           state.editingMemoIndex = -1;
-          renderDetail();
           showToast(toastMsg || "메모가 반영되었습니다.");
         } else {
           showToast(data.message || "메모 저장 실패");
         }
       } catch (e) {
         showToast("메모 저장 중 오류가 발생했습니다.");
+      } finally {
+        state.memoBusy = false;
+        state.memoBusyAction = "";
+        renderDetail();
       }
     }
 
     async function addMemo() {
+      if (state.memoBusy) return;
       const c = state.customers.find(x => x.key === state.selectedKey);
       if (!c) return;
       const inp = document.getElementById("newMemoInput");
       const text = inp ? inp.value.trim() : "";
       if (!text) return showToast("메모 내용을 입력해 주세요.");
-      const next = [...normalizeCustomerMemos(c), text];
-      await syncMemosToServer(c, next, "메모가 추가되었습니다.");
+      const next = [text, ...normalizeCustomerMemos(c)];
+      await syncMemosToServer(c, next, "메모가 최상단에 추가되었습니다.", "add");
     }
 
     async function commitEditMemo(idx) {
+      if (state.memoBusy) return;
       const c = state.customers.find(x => x.key === state.selectedKey);
       if (!c) return;
       const inp = document.getElementById("editMemoInput");
@@ -1150,15 +1210,16 @@
       } else {
         next[idx] = text;
       }
-      await syncMemosToServer(c, next, "메모가 수정되었습니다.");
+      await syncMemosToServer(c, next, "메모가 수정되었습니다.", "edit");
     }
 
     async function deleteMemo(idx) {
+      if (state.memoBusy) return;
       const c = state.customers.find(x => x.key === state.selectedKey);
       if (!c) return;
       const next = [...normalizeCustomerMemos(c)];
       next.splice(idx, 1);
-      await syncMemosToServer(c, next, "메모가 삭제되었습니다.");
+      await syncMemosToServer(c, next, "메모가 삭제되었습니다.", "delete");
     }
 
     async function grantCoupon() {
