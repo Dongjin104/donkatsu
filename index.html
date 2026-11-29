@@ -11131,6 +11131,35 @@
             showModal('eventWinModal');
         }
 
+        function syncEventPrizeUI() {
+            const prizeEl = document.getElementById('displayEventPrize');
+            const winContainer = document.getElementById('eventWinContainer');
+            const bannerEl = document.getElementById('eventSelectionBanner');
+            if (!prizeEl) return;
+
+            const text = (prizeEl.textContent || '').trim();
+            const isWinner = text.includes('당첨') && !text.includes('꽝');
+
+            if (winContainer) {
+                winContainer.style.setProperty('display', isWinner ? 'flex' : 'none', 'important');
+            }
+            if (bannerEl) {
+                bannerEl.style.setProperty('display', isWinner ? 'block' : 'none', 'important');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncEventPrizeUI();
+            const prizeEl = document.getElementById('displayEventPrize');
+            if (prizeEl) {
+                new MutationObserver(syncEventPrizeUI).observe(prizeEl, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+                });
+            }
+        });
+
         function applyEditCouponLockPolicy(orderObj) {
             const sel = document.getElementById('editCouponSelect');
             const badge = document.getElementById('editCouponDiscountPreview');
