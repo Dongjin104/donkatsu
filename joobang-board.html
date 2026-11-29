@@ -333,8 +333,7 @@
 
         .order-item {
             display: flex;
-            align-items: stretch;
-            justify-content: space-between;
+            flex-direction: column;
             background: var(--surface-color);
             border-radius: 6px;
             overflow: hidden;
@@ -352,22 +351,14 @@
             background: #141c14;
         }
 
-        .order-info {
-            flex: 1;
-            min-width: 0;
-            padding: 4px 7px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 2px;
-        }
-
         .top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 4px 6px;
-            flex-wrap: wrap;
+            padding: 4px 7px 2px 7px;
+            background: transparent;
+            flex-wrap: nowrap;
         }
 
         .meta-inline-group {
@@ -427,13 +418,29 @@
             line-height: 1.15;
             white-space: nowrap;
             flex-shrink: 0;
-            margin-left: auto;
         }
 
         .cooking-badge.special {
             background: rgba(239, 68, 68, 0.15);
             border-color: rgba(239, 68, 68, 0.3);
             color: #f87171;
+        }
+
+        .order-lower-row {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .order-info {
+            flex: 1;
+            min-width: 0;
+            padding: 1px 7px 4px 7px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 3px;
         }
 
         .menu-text {
@@ -451,7 +458,6 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 0;
             gap: 4px 6px;
             flex-wrap: wrap;
         }
@@ -536,15 +542,14 @@
             flex-direction: column;
             justify-content: flex-end;
             gap: 2px;
-            padding: 3px;
-            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 4px 4px 4px;
+            background: transparent;
             flex-shrink: 0;
-            border-left: 1px solid var(--border-color);
         }
 
         .btn-status {
             width: 52px;
-            height: 21px;
+            height: 20px;
             font-size: 0.58rem;
             font-weight: 700;
             border: none;
@@ -571,7 +576,7 @@
 
         .btn-done {
             width: 52px;
-            height: 21px;
+            height: 20px;
             font-size: 0.58rem;
             font-weight: 700;
             border: none;
@@ -1241,34 +1246,36 @@
 
                 html += `
                     <div class="order-item ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}">
-                        <div class="order-info">
-                            <div class="top-row">
-                                <div class="meta-inline-group">
-                                    <span class="time-tag">⏰ ${escapeHtml(item.pickupTime || '')}</span>
-                                    ${eventDetailHtml}
-                                    ${nickInlineHtml}
-                                </div>
-                                <span class="cooking-badge ${isSpecialCooking ? 'special' : ''}">조리: ${escapeHtml(cookingVal || '튀김')}</span>
+                        <div class="top-row">
+                            <div class="meta-inline-group">
+                                <span class="time-tag">⏰ ${escapeHtml(item.pickupTime || '')}</span>
+                                ${eventDetailHtml}
+                                ${nickInlineHtml}
                             </div>
-                            <div class="menu-text">${escapeHtml(item.menu || '')}</div>
-                            <div class="bottom-row">
-                                <div class="sub-info-group">
-                                    ${couponBadgeHtml}
-                                    ${hasSauce ? '<span class="sauce-text">소스: ' + escapeHtml(item.extraSauce) + '</span>' : ''}
-                                </div>
-                                <div class="price-group">
-                                    ${priceHtml}
-                                </div>
-                            </div>
+                            <span class="cooking-badge ${isSpecialCooking ? 'special' : ''}">조리: ${escapeHtml(cookingVal || '튀김')}</span>
                         </div>
-                        <div class="btn-group">
-                            <button class="btn-status ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}" 
-                                    onclick="toggleStatus(${safeRowIndex}, '${safeStatusJs}')">
-                                ${isUnconfirmed ? '미확인🔴' : '확인완료🟢'}
-                            </button>
-                            <button class="btn-done" onclick="completeOrder(${safeRowIndex})">
-                                수령완료🏁
-                            </button>
+                        <div class="order-lower-row">
+                            <div class="order-info">
+                                <div class="menu-text">${escapeHtml(item.menu || '')}</div>
+                                <div class="bottom-row">
+                                    <div class="sub-info-group">
+                                        ${couponBadgeHtml}
+                                        ${hasSauce ? '<span class="sauce-text">소스: ' + escapeHtml(item.extraSauce) + '</span>' : ''}
+                                    </div>
+                                    <div class="price-group">
+                                        ${priceHtml}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn-status ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}" 
+                                        onclick="toggleStatus(${safeRowIndex}, '${safeStatusJs}')">
+                                    ${isUnconfirmed ? '미확인🔴' : '확인완료🟢'}
+                                </button>
+                                <button class="btn-done" onclick="completeOrder(${safeRowIndex})">
+                                    수령완료🏁
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
