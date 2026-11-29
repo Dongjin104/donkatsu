@@ -7938,6 +7938,43 @@
             }
         }
 
+        function markPendingEventPrizeCache(nick) {
+            try {
+                const currentNick = String(
+                    nick ||
+                    (document.getElementById('nickname') && document.getElementById('nickname').value) ||
+                    (typeof globalUserNickname !== 'undefined' ? globalUserNickname : '') ||
+                    ''
+                ).trim();
+                const pendingText = '당첨 (선택대기)';
+                window.__cachedEventPrize = pendingText;
+                sessionStorage.setItem('donkatsu_pending_event_prize', pendingText);
+                localStorage.setItem('donkatsu_pending_event_prize', pendingText);
+                if (currentNick) {
+                    sessionStorage.setItem(`donkatsu_event_prize_${currentNick}`, pendingText);
+                    localStorage.setItem(`donkatsu_event_prize_${currentNick}`, pendingText);
+                }
+            } catch (e) { }
+        }
+
+        function clearPendingEventPrizeCache(nick) {
+            try {
+                const currentNick = String(
+                    nick ||
+                    (document.getElementById('nickname') && document.getElementById('nickname').value) ||
+                    (typeof globalUserNickname !== 'undefined' ? globalUserNickname : '') ||
+                    ''
+                ).trim();
+                window.__cachedEventPrize = '';
+                sessionStorage.removeItem('donkatsu_pending_event_prize');
+                localStorage.removeItem('donkatsu_pending_event_prize');
+                if (currentNick) {
+                    sessionStorage.removeItem(`donkatsu_event_prize_${currentNick}`);
+                    localStorage.removeItem(`donkatsu_event_prize_${currentNick}`);
+                }
+            } catch (e) { }
+        }
+
         const __shownRewardCouponIds = new Set();
         const __shownAppliedCouponKeys = new Set();
 
@@ -8352,16 +8389,17 @@
 
             let prizeText = String((resData && resData.eventPrize) || '').trim();
             if (prizeText) {
-                window.__cachedEventPrize = prizeText;
-                try {
-                    if (prizeText.includes('선택대기')) {
+                if (prizeText.includes('선택대기')) {
+                    window.__cachedEventPrize = prizeText;
+                    try {
+                        sessionStorage.setItem('donkatsu_pending_event_prize', prizeText);
+                        localStorage.setItem('donkatsu_pending_event_prize', prizeText);
                         sessionStorage.setItem(prizeCacheKey, prizeText);
                         localStorage.setItem(prizeCacheKey, prizeText);
-                    } else {
-                        sessionStorage.removeItem(prizeCacheKey);
-                        localStorage.removeItem(prizeCacheKey);
-                    }
-                } catch (e) { }
+                    } catch (e) { }
+                } else {
+                    clearPendingEventPrizeCache(cleanNick);
+                }
             } else {
                 const existingPrizeText = eventPrizeEl ? String(eventPrizeEl.textContent || eventPrizeEl.innerText || '').trim() : '';
                 if (existingPrizeText && existingPrizeText !== '-') {
@@ -8369,56 +8407,14 @@
                 } else if (window.__cachedEventPrize) {
                     prizeText = String(window.__cachedEventPrize).trim();
                 } else {
-                    const fallbackOrd =
-                        window.currentReservationData ||
-                        window.lastReservationData ||
-                        window.activeReservation ||
-                        null;
-                    if (fallbackOrd && fallbackOrd.eventPrize) {
-                        prizeText = String(fallbackOrd.eventPrize).trim();
-                    }
-                }
-
-                if (!prizeText) {
                     try {
                         prizeText = String(
                             sessionStorage.getItem(prizeCacheKey) ||
                             localStorage.getItem(prizeCacheKey) ||
+                            sessionStorage.getItem('donkatsu_pending_event_prize') ||
+                            localStorage.getItem('donkatsu_pending_event_prize') ||
                             ''
                         ).trim();
-                    } catch (e) { }
-                }
-
-                if (!prizeText) {
-                    try {
-                        const storages = [sessionStorage, localStorage];
-                        for (let s = 0; s < storages.length && !prizeText; s++) {
-                            const st = storages[s];
-                            for (let i = 0; i < st.length; i++) {
-                                const k = st.key(i) || '';
-                                if (/reservation|order|customer_state|donkatsu/i.test(k)) {
-                                    const raw = st.getItem(k);
-                                    if (!raw || !raw.includes('선택대기')) continue;
-                                    try {
-                                        const parsed = JSON.parse(raw);
-                                        const candidates = [
-                                            parsed,
-                                            parsed && parsed.data,
-                                            parsed && parsed.state,
-                                            parsed && parsed.reservation,
-                                            parsed && parsed.state && parsed.state.reservation
-                                        ];
-                                        for (const c of candidates) {
-                                            if (c && typeof c === 'object' && String(c.eventPrize || '').includes('선택대기')) {
-                                                prizeText = String(c.eventPrize).trim();
-                                                break;
-                                            }
-                                        }
-                                    } catch (e) { }
-                                }
-                                if (prizeText) break;
-                            }
-                        }
                     } catch (e) { }
                 }
             }
