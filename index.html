@@ -10824,30 +10824,29 @@
                 return [];
             };
 
-            let cacheFromGlobal = [];
-            try {
-                if (typeof cacheEventMenuList !== 'undefined' && typeof cacheEventMenuList !== 'function') {
-                    cacheFromGlobal = safeArray(cacheEventMenuList);
-                }
-            } catch (e) { }
-
-            if (cacheFromGlobal.length === 0) {
+            const readGlobalArray = (varName) => {
                 try {
-                    if (typeof cachedEventMenuList !== 'undefined' && typeof cachedEventMenuList !== 'function') {
-                        cacheFromGlobal = safeArray(cachedEventMenuList);
+                    const v = window[varName];
+                    if (typeof v !== 'undefined' && typeof v !== 'function') {
+                        return safeArray(v);
                     }
                 } catch (e) { }
-            }
+                return [];
+            };
 
-            const baseList = (Array.isArray(menuArr) && menuArr.length > 0)
-                ? menuArr
-                : cacheFromGlobal;
+            const fromArg = (typeof menuArr !== 'undefined' && typeof menuArr !== 'function')
+                ? safeArray(menuArr)
+                : [];
+
+            const fromCache1 = readGlobalArray('cacheEventMenuList');
+            const fromCache2 = readGlobalArray('cachedEventMenuList');
+            const baseList = fromArg.length > 0 ? fromArg : (fromCache1.length > 0 ? fromCache1 : fromCache2);
 
             const extraCouponSources = [
-                window.couponSettingList,
-                window.eventCouponList,
-                window.couponList
-            ].map(safeArray);
+                readGlobalArray('couponSettingList'),
+                readGlobalArray('eventCouponList'),
+                readGlobalArray('couponList')
+            ];
 
             const normalizeItemText = (item) => {
                 if (item && typeof item === 'object') {
@@ -10857,7 +10856,7 @@
             };
 
             const list = [...new Set(
-                safeArray(baseList)
+                baseList
                     .concat(...extraCouponSources)
                     .map(normalizeItemText)
                     .filter(Boolean)
