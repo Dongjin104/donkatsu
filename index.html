@@ -6808,95 +6808,94 @@
                     priceEl.textContent = rawPrice || '0원';
                 }
             }
-        }
 
-        function isCouponCodeString(str) {
-            const s = String(str || '').trim();
-            if (!s) return false;
-            return /^CPN(?=[-_A-Z0-9]*$)/i.test(s) || /^CPN[-_A-Z0-9]{2,}$/i.test(s);
-        }
-
-        function sanitizeSuccessCouponName(str) {
-            const s = String(str || '')
-                .replace(/\s*\(\s*-\s*[0-9,]+\s*원\s*\)\s*/g, '')
-                .replace(/\s*\(\s*적용\s*중\s*\)\s*/g, '')
-                .trim();
-            if (!s || s === '없음' || s === '미사용' || isCouponCodeString(s)) {
-                return '';
+            function isCouponCodeString(str) {
+                const s = String(str || '').trim();
+                if (!s) return false;
+                return /^CPN(?=[-_A-Z0-9]*$)/i.test(s) || /^CPN[-_A-Z0-9]{2,}$/i.test(s);
             }
-            return s;
-        }
 
-        const couponCode = String((payload && (payload.couponCode || payload.appliedCouponCode || payload.couponId)) || '').trim();
-        let rawCouponName = String((payload && (payload.couponName || payload.name || payload.usedCouponName)) || '').trim();
-        let discountNum = parseInt(String((payload && (payload.couponDiscount || payload.discountAmount)) || '0').replace(/[^0-9]/g, ''), 10) || 0;
-
-        if (!discountNum && rawCouponName) {
-            const mWon = rawCouponName.match(/([0-9,]+)\s*원/);
-            if (mWon) discountNum = parseInt(mWon[1].replace(/[^0-9]/g, ''), 10) || 0;
-        }
-
-        if (couponCode && typeof findCouponByCode === 'function') {
-            const matchedCpn = findCouponByCode(couponCode);
-            if (matchedCpn) {
-                if (!discountNum) {
-                    discountNum = parseInt(String(matchedCpn.value || matchedCpn.discountAmount || matchedCpn.discount || '0').replace(/[^0-9]/g, ''), 10) || 0;
+            function sanitizeSuccessCouponName(str) {
+                const s = String(str || '')
+                    .replace(/\s*\(\s*-\s*[0-9,]+\s*원\s*\)\s*/g, '')
+                    .replace(/\s*\(\s*적용\s*중\s*\)\s*/g, '')
+                    .trim();
+                if (!s || s === '없음' || s === '미사용' || isCouponCodeString(s)) {
+                    return '';
                 }
-                if (!sanitizeSuccessCouponName(rawCouponName) && matchedCpn.name) {
-                    rawCouponName = String(matchedCpn.name).trim();
+                return s;
+            }
+
+            const couponCode = String((payload && (payload.couponCode || payload.appliedCouponCode || payload.couponId)) || '').trim();
+            let rawCouponName = String((payload && (payload.couponName || payload.name || payload.usedCouponName)) || '').trim();
+            let discountNum = parseInt(String((payload && (payload.couponDiscount || payload.discountAmount)) || '0').replace(/[^0-9]/g, ''), 10) || 0;
+
+            if (!discountNum && rawCouponName) {
+                const mWon = rawCouponName.match(/([0-9,]+)\s*원/);
+                if (mWon) discountNum = parseInt(mWon[1].replace(/[^0-9]/g, ''), 10) || 0;
+            }
+
+            if (couponCode && typeof findCouponByCode === 'function') {
+                const matchedCpn = findCouponByCode(couponCode);
+                if (matchedCpn) {
+                    if (!discountNum) {
+                        discountNum = parseInt(String(matchedCpn.value || matchedCpn.discountAmount || matchedCpn.discount || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                    }
+                    if (!sanitizeSuccessCouponName(rawCouponName) && matchedCpn.name) {
+                        rawCouponName = String(matchedCpn.name).trim();
+                    }
+                }
+            }
+
+            const cleanedName = sanitizeSuccessCouponName(rawCouponName);
+            const cleanCouponName = cleanedName
+                ? cleanedName
+                : (discountNum > 0 ? `${discountNum.toLocaleString()}원 할인쿠폰` : '할인쿠폰');
+
+            const hasCouponInfo = Boolean(
+                (!isCouponCodeString(couponCode) && couponCode) ||
+                (couponCode && (cleanedName || discountNum > 0)) ||
+                cleanedName ||
+                discountNum > 0
+            );
+
+            const couponDisplayText = hasCouponInfo
+                ? (discountNum > 0
+                    ? `${cleanCouponName} (-${discountNum.toLocaleString()}원)`
+                    : cleanCouponName)
+                : '';
+
+            let couponRowEl = document.getElementById('successCouponRowItem');
+            let couponValEl = document.getElementById('successCouponVal');
+            if (!couponRowEl && priceEl && priceEl.parentElement) {
+                const priceRow = priceEl.closest('div, tr, li') || priceEl.parentElement;
+                couponRowEl = document.createElement('div');
+                couponRowEl.id = 'successCouponRowItem';
+                couponRowEl.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = '사용 쿠폰';
+                labelSpan.style.cssText = 'color:#8B6F47;font-weight:600;';
+
+                couponValEl = document.createElement('span');
+                couponValEl.id = 'successCouponVal';
+                couponValEl.style.cssText = 'color:#B45309;font-weight:700;text-align:right;';
+
+                couponRowEl.appendChild(labelSpan);
+                couponRowEl.appendChild(couponValEl);
+                priceRow.parentElement.insertBefore(couponRowEl, priceRow);
+            }
+
+            if (couponRowEl && couponValEl) {
+                if (couponDisplayText) {
+                    couponValEl.textContent = couponDisplayText;
+                    couponRowEl.style.display = 'flex';
+                } else {
+                    couponValEl.textContent = '';
+                    couponRowEl.style.display = 'none';
                 }
             }
         }
-
-        const cleanedName = sanitizeSuccessCouponName(rawCouponName);
-        const cleanCouponName = cleanedName
-            ? cleanedName
-            : (discountNum > 0 ? `${discountNum.toLocaleString()}원 할인쿠폰` : '할인쿠폰');
-
-        const hasCouponInfo = Boolean(
-            (!isCouponCodeString(couponCode) && couponCode) ||
-            (couponCode && (cleanedName || discountNum > 0)) ||
-            cleanedName ||
-            discountNum > 0
-        );
-
-        const couponDisplayText = hasCouponInfo
-            ? (discountNum > 0
-                ? `${cleanCouponName} (-${discountNum.toLocaleString()}원)`
-                : cleanCouponName)
-            : '';
-
-        let couponRowEl = document.getElementById('successCouponRowItem');
-        let couponValEl = document.getElementById('successCouponVal');
-        if (!couponRowEl && priceEl && priceEl.parentElement) {
-            const priceRow = priceEl.closest('div, tr, li') || priceEl.parentElement;
-            couponRowEl = document.createElement('div');
-            couponRowEl.id = 'successCouponRowItem';
-            couponRowEl.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;';
-
-            const labelSpan = document.createElement('span');
-            labelSpan.textContent = '사용 쿠폰';
-            labelSpan.style.cssText = 'color:#8B6F47;font-weight:600;';
-
-            couponValEl = document.createElement('span');
-            couponValEl.id = 'successCouponVal';
-            couponValEl.style.cssText = 'color:#B45309;font-weight:700;text-align:right;';
-
-            couponRowEl.appendChild(labelSpan);
-            couponRowEl.appendChild(couponValEl);
-            priceRow.parentElement.insertBefore(couponRowEl, priceRow);
-        }
-
-        if (couponRowEl && couponValEl) {
-            if (couponDisplayText) {
-                couponValEl.textContent = couponDisplayText;
-                couponRowEl.style.display = 'flex';
-            } else {
-                couponValEl.textContent = '';
-                couponRowEl.style.display = 'none';
-            }
-        }
-        
 
         function populateUpdateSuccessModalDetails(updatedObj) {
             const cookEl = document.getElementById('updateSuccessCookVal');
@@ -11620,7 +11619,7 @@
                 __isSubmittingEventPrize = false;
             }
         }
-
+        
         function getTodaySeoulDateKey_() {
             try {
                 const parts = new Intl.DateTimeFormat('en-CA', {
