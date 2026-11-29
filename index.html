@@ -11060,13 +11060,38 @@
 
             const fillSuccessModalSummary = (chosenPrize) => {
                 let savedSummary = {};
+                const readJsonSafe = (raw) => {
+                    if (!raw) return null;
+                    if (typeof raw === 'object') return raw;
+                    if (typeof raw === 'string') {
+                        try { return JSON.parse(raw); } catch (e) { return null; }
+                    }
+                    return null;
+                };
+
                 try {
                     const rawSummary = (typeof TripleStorage !== 'undefined' && TripleStorage.load)
                         ? TripleStorage.load('lastOrderSummary')
                         : localStorage.getItem('lastOrderSummary');
-                    if (rawSummary) {
-                        const parsed = typeof rawSummary === 'string' ? JSON.parse(rawSummary) : rawSummary;
-                        if (parsed && typeof parsed === 'object') savedSummary = parsed;
+                    const parsed = readJsonSafe(rawSummary);
+                    if (parsed && typeof parsed === 'object') {
+                        savedSummary = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+                    }
+                } catch (e) { }
+
+                let cachedStateOrd = {};
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i) || '';
+                        if (k.includes('customer_state')) {
+                            const parsedState = readJsonSafe(localStorage.getItem(k));
+                            const st = parsedState && (parsedState.state || (parsedState.data && parsedState.data.state) || parsedState);
+                            const r = st && (st.reservation || st.activeOrder || st.order);
+                            if (r && typeof r === 'object') {
+                                cachedStateOrd = r;
+                                break;
+                            }
+                        }
                     }
                 } catch (e) { }
 
@@ -11074,71 +11099,77 @@
                     window.currentReservationData ||
                     window.lastReservationData ||
                     window.activeReservation ||
+                    cachedStateOrd ||
                     {};
 
                 const nicknameText = String(
-                    nick || savedSummary.nickname || activeOrd.nickname || '-'
-                ).trim() || '-';
+                    nick || savedSummary.nickname || activeOrd.nickname || ''
+                ).trim();
 
                 const cookTypeText = String(
-                    savedSummary.cookType || activeOrd.cookType || '-'
-                ).trim() || '-';
+                    savedSummary.cookType || activeOrd.cookType || activeOrd.cookingType || ''
+                ).trim();
 
                 const menuText = String(
-                    savedSummary.menu || activeOrd.menu || activeOrd.menuSummary || '-'
-                ).trim() || '-';
+                    savedSummary.menu || savedSummary.menuSummary || activeOrd.menu || activeOrd.menuSummary || ''
+                ).trim();
 
                 const pickupTimeText = String(
-                    savedSummary.pickupTime || activeOrd.pickupTime || '-'
-                ).trim() || '-';
+                    savedSummary.pickupTime || activeOrd.pickupTime || ''
+                ).trim();
 
                 const rawPrice = savedSummary.totalPrice ?? activeOrd.totalPrice ?? '';
                 const cleanedPrice = String(rawPrice).trim();
                 const totalPriceText = cleanedPrice
                     ? (cleanedPrice.endsWith('원') ? cleanedPrice : `${cleanedPrice}원`)
-                    : '-';
+                    : '';
 
-                const setIfDashOrEmpty = (idList, val) => {
-                    if (!val || val === '-') return;
-                    idList.forEach(id => {
-                        const el = document.getElementById(id);
-                        if (!el) return;
-                        const cur = String(el.textContent || '').trim();
-                        if (!cur || cur === '-') {
-                            el.textContent = val;
+                const fieldMap = [
+                    { label: '예약자', value: nicknameText },
+                    { label: '조리 방식', value: cookTypeText },
+                    { label: '예약 메뉴', value: menuText },
+                    { label: '픽업 시간', value: pickupTimeText },
+                    { label: '현장 결제 금액', value: totalPriceText }
+                ];
+
+                const modalEl = document.getElementById('successModal');
+                if (!modalEl) return;
+
+                fieldMap.forEach(({ label, value }) => {
+                    if (!value) return;
+
+                    const candidates = modalEl.querySelectorAll('span, div, td, th, label, strong, b, p');
+                    for (const el of candidates) {
+                        if (el.children.length === 0 && String(el.textContent || '').trim() === label) {
+                            const row = el.closest('tr, .order-info-row, .summary-row, .info-row, li, div');
+                            if (!row) continue;
+
+                            const valueEl =
+                                row.querySelector('[id*="Success"], [id*="Modal"], [id*="Confirm"], .order-info-value, .summary-value, .value, td:last-child, span:last-child') ||
+                                el.nextElementSibling;
+
+                            if (valueEl && valueEl !== el && valueEl.children.length === 0) {
+                                const cur = String(valueEl.textContent || '').trim();
+                                if (!cur || cur === '-' || cur === '동지니5333') {
+                                    valueEl.textContent = value;
+                                }
+                                break;
+                            }
                         }
-                    });
-                };
-
-                setIfDashOrEmpty(['successNickname', 'modalNickname', 'confirmNickname', 'displaySuccessNickname'], nicknameText);
-                setIfDashOrEmpty(['successCookType', 'modalCookType', 'confirmCookType', 'displaySuccessCookType'], cookTypeText);
-                setIfDashOrEmpty(['successMenu', 'modalMenu', 'confirmMenu', 'displaySuccessMenu'], menuText);
-                setIfDashOrEmpty(['successPickupTime', 'modalPickupTime', 'confirmPickupTime', 'displaySuccessPickupTime'], pickupTimeText);
-                setIfDashOrEmpty(['successTotalPrice', 'modalTotalPrice', 'confirmTotalPrice', 'displaySuccessTotalPrice'], totalPriceText);
+                    }
+                });
 
                 if (chosenPrize) {
-                    setIfDashOrEmpty(['successEventPrize', 'modalEventPrize', 'confirmEventPrize', 'displayEventPrize'], chosenPrize);
+                    const prizeTargets = modalEl.querySelectorAll('[id*="EventPrize"], [id*="eventPrize"]');
+                    prizeTargets.forEach(el => {
+                        if (el.children.length === 0) {
+                            const cur = String(el.textContent || '').trim();
+                            if (!cur || cur === '-' || cur.includes('선택대기')) {
+                                el.textContent = chosenPrize;
+                            }
+                        }
+                    });
                 }
-
-                try {
-                    const modalEl = document.getElementById('successModal');
-                    if (modalEl) {
-                        const rows = modalEl.querySelectorAll('tr, .order-info-row, .summary-row, li, div');
-                        rows.forEach(row => {
-                            const txt = String(row.textContent || '');
-                            const valueTargets = row.querySelectorAll('span, strong, b, div, td');
-                            valueTargets.forEach(cell => {
-                                if (cell.children.length === 0 && String(cell.textContent || '').trim() === '-') {
-                                    if (txt.includes('예약자') && nicknameText !== '-') cell.textContent = nicknameText;
-                                    else if (txt.includes('조리 방식') && cookTypeText !== '-') cell.textContent = cookTypeText;
-                                    else if (txt.includes('예약 메뉴') && menuText !== '-') cell.textContent = menuText;
-                                    else if (txt.includes('픽업 시간') && pickupTimeText !== '-') cell.textContent = pickupTimeText;
-                                    else if (txt.includes('현장 결제 금액') && totalPriceText !== '-') cell.textContent = totalPriceText;
-                                }
-                            });
-                        });
-                    }
-                } catch (e) { }
             };
 
             if (!prize) {
