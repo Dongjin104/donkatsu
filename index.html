@@ -10963,7 +10963,7 @@
             }
             showModal('eventWinModal');
         }
-        
+
         function applyEditCouponLockPolicy(orderObj) {
             const sel = document.getElementById('editCouponSelect');
             const badge = document.getElementById('editCouponDiscountPreview');
@@ -11046,18 +11046,109 @@
 
         async function submitEventPrizeChoice() {
             const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
-            const fallbackPrize = (Array.isArray(cachedEventMenuList) && cachedEventMenuList.length > 0)
+            const fallbackFromCache1 = (typeof cacheEventMenuList !== 'undefined' && Array.isArray(cacheEventMenuList) && cacheEventMenuList.length > 0)
+                ? String(cacheEventMenuList[0] || '').trim()
+                : '';
+            const fallbackFromCache2 = (typeof cachedEventMenuList !== 'undefined' && Array.isArray(cachedEventMenuList) && cachedEventMenuList.length > 0)
                 ? String(cachedEventMenuList[0] || '').trim()
                 : '';
+            const fallbackPrize = fallbackFromCache1 || fallbackFromCache2;
+
             const prize = selected ? String(selected.value || '').trim() : fallbackPrize;
             const nick = (document.getElementById('nickname')?.value || globalUserNickname || '').trim();
             const submitBtn = document.getElementById('eventSubmitBtn');
 
+            const fillSuccessModalSummary = (chosenPrize) => {
+                let savedSummary = {};
+                try {
+                    const rawSummary = (typeof TripleStorage !== 'undefined' && TripleStorage.load)
+                        ? TripleStorage.load('lastOrderSummary')
+                        : localStorage.getItem('lastOrderSummary');
+                    if (rawSummary) {
+                        const parsed = typeof rawSummary === 'string' ? JSON.parse(rawSummary) : rawSummary;
+                        if (parsed && typeof parsed === 'object') savedSummary = parsed;
+                    }
+                } catch (e) { }
+
+                const activeOrd =
+                    window.currentReservationData ||
+                    window.lastReservationData ||
+                    window.activeReservation ||
+                    {};
+
+                const nicknameText = String(
+                    nick || savedSummary.nickname || activeOrd.nickname || '-'
+                ).trim() || '-';
+
+                const cookTypeText = String(
+                    savedSummary.cookType || activeOrd.cookType || '-'
+                ).trim() || '-';
+
+                const menuText = String(
+                    savedSummary.menu || activeOrd.menu || activeOrd.menuSummary || '-'
+                ).trim() || '-';
+
+                const pickupTimeText = String(
+                    savedSummary.pickupTime || activeOrd.pickupTime || '-'
+                ).trim() || '-';
+
+                const rawPrice = savedSummary.totalPrice ?? activeOrd.totalPrice ?? '';
+                const cleanedPrice = String(rawPrice).trim();
+                const totalPriceText = cleanedPrice
+                    ? (cleanedPrice.endsWith('원') ? cleanedPrice : `${cleanedPrice}원`)
+                    : '-';
+
+                const setIfDashOrEmpty = (idList, val) => {
+                    if (!val || val === '-') return;
+                    idList.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        const cur = String(el.textContent || '').trim();
+                        if (!cur || cur === '-') {
+                            el.textContent = val;
+                        }
+                    });
+                };
+
+                setIfDashOrEmpty(['successNickname', 'modalNickname', 'confirmNickname', 'displaySuccessNickname'], nicknameText);
+                setIfDashOrEmpty(['successCookType', 'modalCookType', 'confirmCookType', 'displaySuccessCookType'], cookTypeText);
+                setIfDashOrEmpty(['successMenu', 'modalMenu', 'confirmMenu', 'displaySuccessMenu'], menuText);
+                setIfDashOrEmpty(['successPickupTime', 'modalPickupTime', 'confirmPickupTime', 'displaySuccessPickupTime'], pickupTimeText);
+                setIfDashOrEmpty(['successTotalPrice', 'modalTotalPrice', 'confirmTotalPrice', 'displaySuccessTotalPrice'], totalPriceText);
+
+                if (chosenPrize) {
+                    setIfDashOrEmpty(['successEventPrize', 'modalEventPrize', 'confirmEventPrize', 'displayEventPrize'], chosenPrize);
+                }
+
+                try {
+                    const modalEl = document.getElementById('successModal');
+                    if (modalEl) {
+                        const rows = modalEl.querySelectorAll('tr, .order-info-row, .summary-row, li, div');
+                        rows.forEach(row => {
+                            const txt = String(row.textContent || '');
+                            const valueTargets = row.querySelectorAll('span, strong, b, div, td');
+                            valueTargets.forEach(cell => {
+                                if (cell.children.length === 0 && String(cell.textContent || '').trim() === '-') {
+                                    if (txt.includes('예약자') && nicknameText !== '-') cell.textContent = nicknameText;
+                                    else if (txt.includes('조리 방식') && cookTypeText !== '-') cell.textContent = cookTypeText;
+                                    else if (txt.includes('예약 메뉴') && menuText !== '-') cell.textContent = menuText;
+                                    else if (txt.includes('픽업 시간') && pickupTimeText !== '-') cell.textContent = pickupTimeText;
+                                    else if (txt.includes('현장 결제 금액') && totalPriceText !== '-') cell.textContent = totalPriceText;
+                                }
+                            });
+                        });
+                    }
+                } catch (e) { }
+            };
+
             if (!prize) {
                 hideModal('eventWinModal');
                 lastLiveSnapshotSignature = "";
+                fillSuccessModalSummary('');
                 showModal('successModal');
-                syncCustomerScreenWithSheet(true);
+                if (typeof syncCustomerScreenWithSheet === 'function') {
+                    syncCustomerScreenWithSheet(true);
+                }
                 return;
             }
 
@@ -11134,8 +11225,11 @@
 
             hideModal('eventWinModal');
             lastLiveSnapshotSignature = "";
+            fillSuccessModalSummary(prize);
             showModal('successModal');
-            syncCustomerScreenWithSheet(true);
+            if (typeof syncCustomerScreenWithSheet === 'function') {
+                syncCustomerScreenWithSheet(true);
+            }
 
             if (issuedCoupon && typeof showCouponRewardPopup === 'function') {
                 setTimeout(() => {
@@ -11143,7 +11237,7 @@
                 }, 150);
             }
         }
-
+        
         function getTodaySeoulDateKey_() {
             try {
                 const parts = new Intl.DateTimeFormat('en-CA', {
