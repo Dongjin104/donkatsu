@@ -364,10 +364,9 @@
 
         .top-row {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 4px 6px;
-            flex-wrap: wrap;
         }
 
         .meta-inline-group {
@@ -427,6 +426,8 @@
             line-height: 1.2;
             white-space: nowrap;
             flex-shrink: 0;
+            align-self: flex-start;
+            margin-left: auto;
         }
 
         .cooking-badge.special {
@@ -1277,7 +1278,7 @@
             document.getElementById('unconfirmedCount').innerText = unconfirmedCnt;
             document.getElementById('totalCount').innerText = orders.length;
         }
-        
+
         function toggleStatus(rowIndex, currentStatus) {
             if (!isAdminAuthenticated) return;
             __preloadKitchenSounds();
