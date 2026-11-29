@@ -200,6 +200,7 @@
             font-size: 12.5px;
             color: var(--text-main);
             outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .search-box::placeholder {
@@ -208,6 +209,7 @@
 
         .search-box:focus {
             border-color: var(--border-accent);
+            box-shadow: 0 0 0 2px rgba(245, 194, 66, 0.1);
         }
 
         .search-x {
@@ -222,15 +224,87 @@
             padding: 0 2px;
         }
 
+        /* 검색 결과 요약 & 접기/펼치기 바 */
+        .list-summary-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            background: linear-gradient(90deg, rgba(245, 194, 66, 0.08) 0%, rgba(30, 34, 42, 0.95) 100%);
+            border-bottom: 1px solid var(--border-hairline);
+            font-size: 11.5px;
+            color: var(--text-sub);
+        }
+
+        .list-summary-bar.is-visible {
+            display: flex;
+        }
+
+        .list-summary-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .list-summary-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            border: 1px solid var(--border-accent);
+            color: var(--gold);
+            font-size: 10.5px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .list-summary-selected {
+            color: var(--text-main);
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-toggle-list {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+
+        .btn-toggle-list:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-accent);
+            color: var(--gold);
+        }
+
         .customer-scroll {
-            max-height: calc(100vh - 135px);
+            max-height: calc(100vh - 165px);
             overflow-y: auto;
             padding: 6px;
         }
 
+        .customer-scroll.collapsed {
+            display: none;
+        }
+
         @media (max-width: 860px) {
             .customer-scroll {
-                max-height: 190px;
+                max-height: 200px;
             }
         }
 
@@ -244,7 +318,7 @@
             border: 1px solid transparent;
             cursor: pointer;
             margin-bottom: 3px;
-            transition: background 0.12s;
+            transition: background 0.12s, border-color 0.12s;
         }
 
         .c-item:hover {
@@ -898,6 +972,13 @@
                     <button id="clearSearchBtn" type="button" class="search-x" onclick="clearSearch()">✕</button>
                 </div>
             </div>
+            <div id="listSummaryBar" class="list-summary-bar" aria-live="polite">
+                <div class="list-summary-info">
+                    <span id="listSummaryBadge" class="list-summary-badge">0명</span>
+                    <span id="listSummaryText" class="list-summary-selected"></span>
+                </div>
+                <button id="toggleListBtn" type="button" class="btn-toggle-list" onclick="toggleCustomerList()">목록 접기</button>
+            </div>
             <div id="customerList" class="customer-scroll">
                 <div class="empty-state">불러오는 중...</div>
             </div>
@@ -949,6 +1030,7 @@
             defaultExpireDays: 14,
             query: "",
             selectedKey: "",
+            listCollapsed: false,
             activeTab: "inventory",
             editingMemoIndex: -1,
             memoBusy: false,
@@ -1116,10 +1198,16 @@
             }
         }
 
+        function toggleCustomerList() {
+            state.listCollapsed = !state.listCollapsed;
+            renderList();
+        }
+
         function onSearchInput() {
             if (state.memoBusy || state.couponBusy) return;
             const q = document.getElementById("searchInput").value.trim().toLowerCase();
             state.query = q;
+            state.listCollapsed = false;
             document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
 
             if (!q) {
@@ -1140,6 +1228,7 @@
             document.getElementById("searchInput").value = "";
             state.query = "";
             state.selectedKey = "";
+            state.listCollapsed = false;
             state.editingMemoIndex = -1;
             document.getElementById("clearSearchBtn").style.display = "none";
             renderList();
@@ -1148,24 +1237,57 @@
 
         function getFiltered() {
             if (!state.query) return [];
-            return state.customers.filter(c => {
+            const q = state.query;
+            const matched = state.customers.filter(c => {
                 const memosJoined = normalizeCustomerMemos(c).join(" ");
                 const hay = [c.key, c.nickname, c.kakaoId, c.phone, c.tier, memosJoined].join(" ").toLowerCase();
-                return hay.indexOf(state.query) !== -1;
+                return hay.indexOf(q) !== -1;
+            });
+
+            return matched.sort((a, b) => {
+                const score = (item) => {
+                    const phone = String(item.phone || "").replace(/[^0-9]/g, "").toLowerCase();
+                    const nick = String(item.nickname || "").toLowerCase();
+                    if (phone === q || nick === q) return 0;
+                    if (phone.endsWith(q)) return 1;
+                    if (nick.endsWith(q)) return 2;
+                    return 3;
+                };
+                return score(a) - score(b);
             });
         }
 
         function renderList() {
             const box = document.getElementById("customerList");
+            const summaryBar = document.getElementById("listSummaryBar");
+            const summaryBadge = document.getElementById("listSummaryBadge");
+            const summaryText = document.getElementById("listSummaryText");
+            const toggleBtn = document.getElementById("toggleListBtn");
+
             if (!state.query) {
+                summaryBar.classList.remove("is-visible");
+                box.classList.remove("collapsed");
                 box.innerHTML = `<div class="empty-state">닉네임이나 휴대폰 뒷번호를 검색해 주세요.</div>`;
                 return;
             }
+
             const rows = getFiltered();
             if (!rows.length) {
+                summaryBar.classList.remove("is-visible");
+                box.classList.remove("collapsed");
                 box.innerHTML = `<div class="empty-state">일치하는 단골이 없습니다.</div>`;
                 return;
             }
+
+            const selectedObj = rows.find(r => r.key === state.selectedKey) || rows[0];
+            summaryBar.classList.add("is-visible");
+            summaryBadge.textContent = `${rows.length}명 검색`;
+            summaryText.textContent = state.listCollapsed && selectedObj
+                ? `선택됨: ${selectedObj.nickname}`
+                : "후보를 누르면 목록이 접힙니다";
+            toggleBtn.textContent = state.listCollapsed ? `${rows.length}명 펼치기` : "목록 접기";
+            box.classList.toggle("collapsed", Boolean(state.listCollapsed));
+
             box.innerHTML = rows.map(c => {
                 const active = c.key === state.selectedKey ? "active" : "";
                 const cpTag = c.availableCouponCount > 0
@@ -1190,6 +1312,10 @@
             if (state.memoBusy || state.couponBusy) return;
             state.selectedKey = key;
             state.editingMemoIndex = -1;
+            const count = getFiltered().length;
+            if (count > 1) {
+                state.listCollapsed = true;
+            }
             renderList();
             renderDetail();
         }
