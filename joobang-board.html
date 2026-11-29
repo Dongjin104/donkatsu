@@ -542,9 +542,11 @@
             flex-direction: column;
             justify-content: flex-end;
             gap: 2px;
-            padding: 2px 4px 4px 4px;
-            background: transparent;
+            padding: 3px 4px;
+            background: rgba(0, 0, 0, 0.3);
             flex-shrink: 0;
+            border-left: 1px solid var(--border-color);
+            border-top-left-radius: 5px;
         }
 
         .btn-status {
@@ -1285,7 +1287,7 @@
             document.getElementById('unconfirmedCount').innerText = unconfirmedCnt;
             document.getElementById('totalCount').innerText = orders.length;
         }
-        
+
         function toggleStatus(rowIndex, currentStatus) {
             if (!isAdminAuthenticated) return;
             __preloadKitchenSounds();
