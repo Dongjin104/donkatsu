@@ -12025,6 +12025,15 @@
                     } else {
                         editCouponSel.value = '';
                     }
+
+                    // 예약 수정에서는 쿠폰 변경 불가: 드롭박스를 비활성화해 열리지 않게 처리
+                    editCouponSel.disabled = true;
+                    editCouponSel.setAttribute('aria-disabled', 'true');
+                    editCouponSel.style.opacity = '0.72';
+                    editCouponSel.style.backgroundColor = '#F3F4F6';
+                    editCouponSel.style.color = '#6B7280';
+                    editCouponSel.style.cursor = 'not-allowed';
+                    editCouponSel.style.pointerEvents = 'none';
                 }
                 syncCouponToOrderSummary(true);
 
@@ -12056,7 +12065,7 @@
                 scrollSearchViewToTop();
             }
         }
-
+        
         function closeSearchModal() {
             const keptY = captureScrollPos();
             hideModal('searchModal');
