@@ -13689,21 +13689,19 @@
         </div>
     </div>
 
-    <!-- 시그니처 플로팅 상단 바 (스크롤 시 따라다님 · 내 쿠폰 + PREMIUM TONKATSU) -->
+    <!-- 상단 고정 플로팅 네비 바 (스크롤 시 따라다님 · 뒤 비침 없음 · 문구 중앙 정렬) -->
     <header id="topStickyCouponNav" class="top-sticky-nav" aria-label="상단 메뉴">
         <div class="top-nav-capsule">
             <button type="button" id="floatingMyCouponBtn" class="top-nav-coupon-btn" onclick="openMyCouponModal()"
                 aria-label="내 쿠폰 보기">
                 <span class="top-nav-coupon-icon" aria-hidden="true">✦</span>
                 <span class="top-nav-coupon-label">내 쿠폰</span>
-                <span id="floatingCouponCountBadge" class="top-nav-coupon-badge is-loading">
-                    <span class="top-nav-loading-dot"></span>
-                </span>
+                <span id="floatingCouponCountBadge" class="top-nav-coupon-badge is-loading">로딩</span>
             </button>
 
             <span class="top-nav-divider" aria-hidden="true"></span>
 
-            <div class="top-nav-brand-mark" aria-label="프리미엄 돈가스">
+            <div class="top-nav-brand-mark">
                 <span class="top-nav-brand-dot" aria-hidden="true"></span>
                 <span class="top-nav-brand-text">PREMIUM TONKATSU</span>
             </div>
@@ -13742,50 +13740,53 @@
             left: 0;
             right: 0;
             z-index: 950;
-            display: flex;
-            justify-content: center;
-            padding: 0 14px;
+            height: 44px;
+            padding: 0 12px;
             pointer-events: none;
         }
 
+        /* 캡슐을 화면 전체 기준 중앙 정렬하되, 내부는 왼쪽 버튼 + 중앙 브랜드로 배치 */
         .top-nav-capsule {
             pointer-events: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
+            position: relative;
+            width: 100%;
+            max-width: 420px;
             height: 42px;
-            padding: 4px 14px 4px 6px;
+            margin: 0 auto;
+            padding: 4px 12px 4px 6px;
             border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255, 253, 249, 0.95) 0%, rgba(248, 242, 231, 0.93) 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(158, 123, 79, 0.25);
+            background: #fbf8f1;
+            border: 1px solid rgba(158, 123, 79, 0.28);
             box-shadow:
-                0 10px 26px rgba(28, 22, 16, 0.09),
-                0 1px 0 rgba(255, 255, 255, 0.85) inset;
+                0 10px 24px rgba(28, 22, 16, 0.1),
+                0 1px 0 rgba(255, 255, 255, 0.9) inset;
+            display: flex;
+            align-items: center;
         }
 
         .top-nav-coupon-btn {
+            position: relative;
+            z-index: 2;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             height: 32px;
-            padding: 0 11px;
+            padding: 0 10px;
             border-radius: 999px;
             border: 1px solid rgba(28, 24, 21, 0.08);
             background: #1d1916;
             color: #fbf7f0;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
             cursor: pointer;
+            flex-shrink: 0;
             box-shadow: 0 3px 10px rgba(29, 25, 22, 0.16);
-            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            transition: transform 0.15s ease, background-color 0.15s ease;
         }
 
         .top-nav-coupon-btn:hover {
             background: #2d2722;
-            box-shadow: 0 5px 14px rgba(29, 25, 22, 0.22);
         }
 
         .top-nav-coupon-btn:active {
@@ -13793,19 +13794,19 @@
         }
 
         .top-nav-coupon-icon {
-            font-size: 10.5px;
+            font-size: 10px;
             color: #dfb984;
             line-height: 1;
         }
 
         .top-nav-coupon-badge {
-            min-width: 18px;
-            height: 18px;
+            min-width: 17px;
+            height: 17px;
             padding: 0 5px;
             border-radius: 999px;
             background: linear-gradient(135deg, #e5c393 0%, #c69b63 100%);
             color: #1c1712;
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
@@ -13817,21 +13818,24 @@
         .top-nav-coupon-badge.is-loading {
             background: rgba(255, 255, 255, 0.16);
             color: #e7cfa8;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 600;
         }
 
         .top-nav-divider {
-            width: 1px;
-            height: 16px;
-            background: linear-gradient(180deg, transparent, rgba(158, 123, 79, 0.35), transparent);
+            display: none;
         }
 
+        /* 캡슐 가로 폭 기준 정확히 가운데 위치 */
         .top-nav-brand-mark {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
             display: inline-flex;
             align-items: center;
             gap: 6px;
             white-space: nowrap;
+            pointer-events: none;
         }
 
         .top-nav-brand-dot {
@@ -13844,19 +13848,25 @@
         .top-nav-brand-text {
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.16em;
+            letter-spacing: 0.14em;
             color: #7c6242;
         }
 
-        @media (max-width: 370px) {
-            .top-nav-capsule {
-                gap: 7px;
-                padding: 4px 10px 4px 5px;
+        @media (max-width: 390px) {
+            .top-nav-coupon-btn {
+                padding: 0 8px;
+                gap: 4px;
+            }
+
+            .top-nav-brand-mark {
+                left: auto;
+                right: 12px;
+                transform: none;
             }
 
             .top-nav-brand-text {
                 font-size: 9px;
-                letter-spacing: 0.11em;
+                letter-spacing: 0.1em;
             }
         }
 
