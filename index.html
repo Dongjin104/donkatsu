@@ -10835,33 +10835,87 @@
                 return [];
             };
 
+            const collectCouponSettingItems = () => {
+                const results = [];
+                const candidateObjects = [
+                    window.currentSettings,
+                    window.siteSettings,
+                    window.appSettings,
+                    window.configData,
+                    window.initData,
+                    window.latestSettingsData
+                ];
+
+                candidateObjects.forEach(obj => {
+                    if (!obj || typeof obj !== 'object') return;
+                    const possibleKeys = [
+                        'couponSettings', 'couponSettingList', 'eventCouponList',
+                        'eventCoupons', 'coupons', 'couponList', 'eventMenuList'
+                    ];
+                    possibleKeys.forEach(k => {
+                        if (Array.isArray(obj[k])) results.push(...obj[k]);
+                    });
+                });
+
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const key = localStorage.key(i) || '';
+                        if (/setting|coupon|event/i.test(key)) {
+                            const raw = localStorage.getItem(key);
+                            if (!raw) continue;
+                            try {
+                                const parsed = JSON.parse(raw);
+                                const target = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+                                if (target && typeof target === 'object') {
+                                    ['couponSettings', 'couponSettingList', 'eventCouponList', 'eventCoupons', 'coupons', 'couponList', 'eventMenuList'].forEach(k => {
+                                        if (Array.isArray(target[k])) results.push(...target[k]);
+                                    });
+                                }
+                            } catch (e) { }
+                        }
+                    }
+                } catch (e) { }
+
+                return results;
+            };
+
             const fromArg = (typeof menuArr !== 'undefined' && typeof menuArr !== 'function')
                 ? safeArray(menuArr)
                 : [];
 
             const fromCache1 = readGlobalArray('cacheEventMenuList');
             const fromCache2 = readGlobalArray('cachedEventMenuList');
-            const baseList = fromArg.length > 0 ? fromArg : (fromCache1.length > 0 ? fromCache1 : fromCache2);
+            const baseList = fromArg.length > 0
+                ? fromArg
+                : (fromCache1.length > 0 ? fromCache1 : fromCache2);
 
             const extraCouponSources = [
                 readGlobalArray('couponSettingList'),
                 readGlobalArray('eventCouponList'),
-                readGlobalArray('couponList')
+                readGlobalArray('couponList'),
+                collectCouponSettingItems()
             ];
 
             const normalizeItemText = (item) => {
                 if (item && typeof item === 'object') {
-                    return String(item.name || item.title || item.label || item.couponName || '').trim();
+                    return String(
+                        item.name || item.title || item.label ||
+                        item.couponName || item.prizeName || item.text || ''
+                    ).trim();
                 }
                 return String(item === null || item === undefined ? '' : item).trim();
             };
 
-            const list = [...new Set(
+            let list = [...new Set(
                 baseList
                     .concat(...extraCouponSources)
                     .map(normalizeItemText)
                     .filter(Boolean)
             )];
+
+            if (list.length === 0) {
+                list = ['돈까스 1개', '새우까스 1개', '안심까스 1개'];
+            }
 
             const isCouponLikePrize = (labelText) => {
                 const s = String(labelText || '').trim();
@@ -10909,7 +10963,7 @@
             }
             showModal('eventWinModal');
         }
-
+        
         function applyEditCouponLockPolicy(orderObj) {
             const sel = document.getElementById('editCouponSelect');
             const badge = document.getElementById('editCouponDiscountPreview');
