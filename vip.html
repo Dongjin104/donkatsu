@@ -54,6 +54,12 @@
             color: inherit;
         }
 
+        button:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--border-accent);
+            outline-offset: 1px;
+        }
+
         button:disabled,
         input:disabled {
             opacity: 0.48;
@@ -568,12 +574,15 @@
             cursor: pointer;
             line-height: 1.35;
             white-space: nowrap;
+            transition: color 0.14s, border-color 0.14s, background 0.14s;
         }
 
-        .btn-cp-del:hover:not(:disabled) {
-            color: var(--rose);
-            border-color: rgba(251, 113, 133, 0.45);
-            background: var(--rose-soft);
+        @media (hover: hover) {
+            .btn-cp-del:hover:not(:disabled) {
+                color: var(--rose);
+                border-color: rgba(251, 113, 133, 0.45);
+                background: var(--rose-soft);
+            }
         }
 
         .cp-name {
@@ -716,7 +725,8 @@
         .modal-bg {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.72);
+            background: rgba(8, 10, 13, 0.78);
+            backdrop-filter: blur(5px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -727,10 +737,113 @@
         .atelier-popup-card {
             width: 100%;
             max-width: 340px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-hairline);
+            background: linear-gradient(180deg, #1b1f27 0%, #14171d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: var(--radius-lg);
             padding: 18px;
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+        }
+
+        .confirm-card {
+            max-width: 356px;
+            border-color: var(--border-accent);
+        }
+
+        .confirm-card.is-danger {
+            border-color: rgba(251, 113, 133, 0.42);
+        }
+
+        .confirm-eyebrow {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: var(--gold);
+            margin-bottom: 3px;
+        }
+
+        .confirm-card.is-danger .confirm-eyebrow {
+            color: var(--rose);
+        }
+
+        .confirm-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .confirm-summary {
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .confirm-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .confirm-k {
+            color: var(--text-sub);
+            white-space: nowrap;
+        }
+
+        .confirm-v {
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .confirm-v.gold {
+            color: var(--gold);
+            font-weight: 800;
+        }
+
+        .confirm-v.rose {
+            color: var(--rose);
+            font-weight: 800;
+        }
+
+        .confirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-cancel-modal {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-sub);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-cancel-modal:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .btn-danger-confirm {
+            background: var(--rose);
+            color: #16090d;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
         }
 
         .toast-msg {
@@ -796,6 +909,21 @@
         </section>
     </main>
 
+    <!-- 커스텀 확인 모달 (지급 / 쿠폰 삭제 공용) -->
+    <div id="vipConfirmModal" class="modal-bg" onclick="handleVipConfirmBackdropClick(event)">
+        <div id="vipConfirmCard" class="atelier-popup-card confirm-card" role="dialog" aria-modal="true"
+            aria-labelledby="vipConfirmTitle">
+            <div id="vipConfirmEyebrow" class="confirm-eyebrow">COUPON CONFIRM</div>
+            <div id="vipConfirmTitle" class="confirm-title">확인</div>
+            <div id="vipConfirmRows" class="confirm-summary"></div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-cancel-modal" onclick="resolveVipConfirm(false)">취소</button>
+                <button id="vipConfirmOkBtn" type="button" class="btn-gold"
+                    onclick="resolveVipConfirm(true)">확인</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 인증 모달 -->
     <div id="authModal" class="modal-bg">
         <div class="atelier-popup-card">
@@ -827,6 +955,71 @@
             memoBusyAction: "", // "add" | "edit" | "delete" | ""
             couponBusy: false
         };
+
+        let __vipConfirmResolver = null;
+
+        function clearActiveElementFocus() {
+            if (document.activeElement && typeof document.activeElement.blur === "function") {
+                document.activeElement.blur();
+            }
+        }
+
+        function openVipConfirmModal(opts) {
+            clearActiveElementFocus();
+            return new Promise(resolve => {
+                if (__vipConfirmResolver) {
+                    const prev = __vipConfirmResolver;
+                    __vipConfirmResolver = null;
+                    prev(false);
+                }
+                __vipConfirmResolver = resolve;
+
+                const modal = document.getElementById("vipConfirmModal");
+                const card = document.getElementById("vipConfirmCard");
+                const eyebrow = document.getElementById("vipConfirmEyebrow");
+                const title = document.getElementById("vipConfirmTitle");
+                const rowsBox = document.getElementById("vipConfirmRows");
+                const okBtn = document.getElementById("vipConfirmOkBtn");
+
+                const isDanger = opts && opts.variant === "danger";
+                card.classList.toggle("is-danger", Boolean(isDanger));
+                eyebrow.textContent = (opts && opts.eyebrow) || (isDanger ? "DELETE COUPON" : "GRANT COUPON");
+                title.textContent = (opts && opts.title) || "진행하시겠습니까?";
+
+                const rows = Array.isArray(opts && opts.rows) ? opts.rows : [];
+                rowsBox.innerHTML = rows.map(r => {
+                    const vClass = r.valueClass ? ` ${r.valueClass}` : "";
+                    return `
+            <div class="confirm-row">
+              <span class="confirm-k">${esc(r.label)}</span>
+              <span class="confirm-v${vClass}">${esc(r.value)}</span>
+            </div>
+          `;
+                }).join("");
+
+                okBtn.className = isDanger ? "btn-danger-confirm" : "btn-gold";
+                okBtn.textContent = (opts && opts.confirmText) || "확인";
+
+                modal.style.display = "flex";
+            });
+        }
+
+        function resolveVipConfirm(approved) {
+            const modal = document.getElementById("vipConfirmModal");
+            if (modal) modal.style.display = "none";
+            clearActiveElementFocus();
+            const resolver = __vipConfirmResolver;
+            __vipConfirmResolver = null;
+            if (typeof resolver === "function") {
+                resolver(Boolean(approved));
+            }
+        }
+
+        function handleVipConfirmBackdropClick(event) {
+            if (event.target && event.target.id === "vipConfirmModal") {
+                resolveVipConfirm(false);
+            }
+        }
 
         function showToast(msg) {
             const el = document.getElementById("toast");
@@ -1276,12 +1469,18 @@
                 return showToast("쿠폰명과 할인금액을 확인해 주세요.");
             }
 
-            const confirmed = window.confirm(
-                `${c.nickname}님에게 쿠폰을 지급하시겠습니까?\n\n` +
-                `• 쿠폰명: ${couponName}\n` +
-                `• 할인금액: ${formatWon(discountAmount)}\n` +
-                `• 유효기간: ${expireDays}일`
-            );
+            const confirmed = await openVipConfirmModal({
+                variant: "grant",
+                eyebrow: "GRANT COUPON",
+                title: `${c.nickname}님에게 쿠폰을 지급할까요?`,
+                confirmText: "지급하기",
+                rows: [
+                    { label: "대상 단골", value: c.nickname },
+                    { label: "쿠폰명", value: couponName },
+                    { label: "할인금액", value: formatWon(discountAmount), valueClass: "gold" },
+                    { label: "유효기간", value: `${expireDays}일` }
+                ]
+            });
             if (!confirmed) return;
 
             state.couponBusy = true;
@@ -1326,12 +1525,18 @@
 
             const cpName = cp.name || "할인쿠폰";
             const cpDiscount = formatWon(cp.discount || 0);
-            const confirmed = window.confirm(
-                `${c.nickname}님의 아래 쿠폰을 삭제하시겠습니까?\n\n` +
-                `• 쿠폰: ${cpName} (-${cpDiscount})\n` +
-                `• 상태: ${cp.status || "-"}\n` +
-                `• 만료일: ${cp.expiresAt || "-"}`
-            );
+            const confirmed = await openVipConfirmModal({
+                variant: "danger",
+                eyebrow: "DELETE COUPON",
+                title: `${c.nickname}님의 쿠폰을 삭제할까요?`,
+                confirmText: "삭제하기",
+                rows: [
+                    { label: "대상 단골", value: c.nickname },
+                    { label: "쿠폰명", value: cpName },
+                    { label: "할인금액", value: `-${cpDiscount}`, valueClass: "rose" },
+                    { label: "상태 / 만료", value: `${cp.status || "-"} · ${cp.expiresAt || "-"}` }
+                ]
+            });
             if (!confirmed) return;
 
             state.couponBusy = true;
