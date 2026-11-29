@@ -1170,7 +1170,7 @@
                 p: o.totalPrice,
                 ep: o.eventPrize || o.eventWinner || '',
                 uc: o.usedCoupon || '',
-                cd: Number(order.couponDiscount) || 0,
+                cd: Number(o.couponDiscount) || 0,
                 k: normalizeKakaoId(o.kakaoId)
             })));
 
