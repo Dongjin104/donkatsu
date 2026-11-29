@@ -7820,7 +7820,7 @@
                 } catch (err) { }
             }
         }
-        
+
         function startLiveCustomerSync() {
             stopLiveCustomerSync();
             liveSyncStartedAt = Date.now();
@@ -9113,6 +9113,25 @@
         }
 
         function onSelectEditCouponDrop(code) {
+            const sel = document.getElementById('editCouponSelect');
+            const statusEl = document.getElementById('editCouponStatus');
+
+            if (typeof applyEditCouponLockPolicy === 'function' && applyEditCouponLockPolicy()) {
+                if (sel && typeof appliedEditCoupon !== 'undefined') {
+                    const lockedCode = appliedEditCoupon
+                        ? String(appliedEditCoupon.code || appliedEditCoupon.couponId || '').trim().toUpperCase()
+                        : '';
+                    if (typeof populateCouponSelectBox === 'function') {
+                        populateCouponSelectBox('editCouponSelect', lockedCode);
+                    }
+                }
+                if (statusEl) {
+                    statusEl.className = 'coupon-status-banner is-info';
+                    statusEl.textContent = '예약 수정에서는 쿠폰 변경이 불가능합니다.';
+                }
+                return;
+            }
+
             const clean = String(code || '').trim().toUpperCase();
             if (!clean) {
                 appliedEditCoupon = null;
@@ -9129,8 +9148,7 @@
 
             let fallbackDisc = 0;
             if (!matched) {
-                const selEl = document.getElementById('editCouponSelect');
-                const opt = selEl && Array.prototype.find.call(selEl.options || [], o => String(o.value || '').trim().toUpperCase() === clean);
+                const opt = sel && Array.prototype.find.call(sel.options || [], o => String(o.value || '').trim().toUpperCase() === clean);
                 const optTxt = opt ? String(opt.textContent || '') : '';
                 const mWon = optTxt.match(/([0-9,]+)\s*원/);
                 if (mWon) fallbackDisc = parseInt(mWon[1].replace(/[^0-9]/g, ''), 10) || 0;
@@ -10799,26 +10817,132 @@
                 .map(item => String(item === null || item === undefined ? '' : item).trim())
                 .filter(Boolean);
 
+            const isCouponLikePrize = (labelText) => {
+                const s = String(labelText || '').trim();
+                if (!s) return false;
+                if (/쿠폰|할인권|바우처|상품권/.test(s)) return true;
+                if (/\d[\d,]*\s*원\s*할인/.test(s)) return true;
+                return false;
+            };
+
             if (container) {
                 container.textContent = '';
                 list.forEach((item, idx) => {
+                    const isCouponItem = isCouponLikePrize(item);
+
                     const label = document.createElement('label');
-                    label.style.cssText = 'display:flex; align-items:center; gap:8px; padding:8px; margin-bottom:4px; border-radius:8px; cursor:pointer; background:#FAFAF9; border:1px solid var(--border-color);';
+                    label.style.cssText = 'display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:9px 10px; margin-bottom:6px; border-radius:10px; cursor:pointer; background:#FAFAF9; border:1px solid var(--border-color); text-align:left;';
+
+                    const topRow = document.createElement('div');
+                    topRow.style.cssText = 'display:flex; align-items:center; gap:8px;';
+
                     const radio = document.createElement('input');
                     radio.type = 'radio';
                     radio.name = 'eventPrizeRadio';
                     radio.value = item;
                     if (idx === 0) radio.checked = true;
+                    radio.style.cssText = 'margin:0; flex-shrink:0; cursor:pointer;';
+
                     const span = document.createElement('span');
-                    span.style.cssText = 'font-weight:700; color:var(--text-main);';
+                    span.style.cssText = 'font-weight:700; color:var(--text-main); font-size:13.5px; line-height:1.35;';
                     span.textContent = item;
-                    label.appendChild(radio);
-                    label.appendChild(span);
+
+                    topRow.appendChild(radio);
+                    topRow.appendChild(span);
+                    label.appendChild(topRow);
+
+                    if (isCouponItem) {
+                        const note = document.createElement('div');
+                        note.style.cssText = 'margin-left:22px; font-size:11.5px; font-weight:700; color:#8A5E12; line-height:1.35;';
+                        note.textContent = '다음 예약부터 사용 가능합니다.';
+                        label.appendChild(note);
+                    }
+
                     container.appendChild(label);
                 });
             }
             showModal('eventWinModal');
         }
+
+        function applyEditCouponLockPolicy(orderObj) {
+            const sel = document.getElementById('editCouponSelect');
+            const badge = document.getElementById('editCouponDiscountPreview');
+            const statusEl = document.getElementById('editCouponStatus');
+            if (!sel) return false;
+
+            const ord = orderObj || window.currentReservationData || window.lastReservationData || window.activeReservation || {};
+            const usedEl = document.getElementById('displayUsedCoupon');
+            const domUsedText = usedEl ? String(usedEl.textContent || '').replace(/^🎟\s*/, '').trim() : '';
+            const lockedText = String(window.__lockedCouponText || '').trim();
+
+            const hasUsedCouponOnOrder = Boolean(
+                String(ord.usedCoupon || ord.couponLabel || ord.couponName || ord.couponCode || '').trim() ||
+                (Number(ord.couponDiscount ?? ord.discountAmount ?? ord.discount ?? 0) > 0) ||
+                domUsedText ||
+                lockedText
+            );
+
+            const eventPrizeText = String(
+                ord.eventPrize ||
+                (document.getElementById('displayEventPrize') ? document.getElementById('displayEventPrize').textContent : '') ||
+                ''
+            ).trim();
+            const wonEventCoupon = Boolean(
+                ord.issuedCoupon ||
+                ord.newCoupon ||
+                ord.rewardCoupon ||
+                (eventPrizeText && !eventPrizeText.includes('선택대기') && /당첨/.test(eventPrizeText) && /쿠폰|할인/.test(eventPrizeText))
+            );
+
+            const shouldLockEditCoupon = Boolean(hasUsedCouponOnOrder || wonEventCoupon);
+
+            if (shouldLockEditCoupon) {
+                sel.disabled = true;
+                sel.dataset.editCouponLocked = '1';
+                if (statusEl) {
+                    statusEl.className = 'coupon-status-banner is-info';
+                    statusEl.textContent = '예약 수정에서는 쿠폰 변경이 불가능합니다.';
+                }
+                if (badge && !hasUsedCouponOnOrder) {
+                    badge.textContent = '변경 불가';
+                }
+                return true;
+            }
+
+            sel.disabled = false;
+            sel.dataset.editCouponLocked = '0';
+            return false;
+        }
+
+        (function bindEditCouponLockWatcher() {
+            if (window.__editCouponLockWatcherBound) return;
+            window.__editCouponLockWatcherBound = true;
+
+            const runLockCheck = () => {
+                const ord = window.currentReservationData || window.lastReservationData || window.activeReservation || {};
+                applyEditCouponLockPolicy(ord);
+            };
+
+            document.addEventListener('click', function (e) {
+                const btn = e.target && e.target.closest
+                    ? e.target.closest('#editReservationMainBtn, [onclick*="openEditModal"], [onclick*="openSearchModal"]')
+                    : null;
+                if (btn) {
+                    setTimeout(runLockCheck, 80);
+                    setTimeout(runLockCheck, 260);
+                }
+            }, true);
+
+            const searchModal = document.getElementById('searchModal');
+            if (searchModal && typeof MutationObserver !== 'undefined') {
+                const obs = new MutationObserver(() => {
+                    if (searchModal.classList.contains('active') || searchModal.style.display === 'flex') {
+                        runLockCheck();
+                    }
+                });
+                obs.observe(searchModal, { attributes: true, attributeFilter: ['class', 'style'] });
+            }
+        })();
 
         async function submitEventPrizeChoice() {
             const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
