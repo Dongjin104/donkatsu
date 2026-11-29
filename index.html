@@ -8468,6 +8468,25 @@
             document.getElementById('closedNotice').style.display = 'none';
             preserveScrollPos(keptY);
 
+            try {
+                const bannerEl = document.getElementById('eventSelectionBanner');
+                const rowEl = document.getElementById('eventRowContainer');
+                const prizeValEl = document.getElementById('displayEventPrize');
+                const currentPrizeDisplay = String(
+                    (prizeValEl && (prizeValEl.textContent || prizeValEl.innerText)) ||
+                    prizeText ||
+                    ''
+                ).trim();
+
+                if (bannerEl && (currentPrizeDisplay.includes('선택대기') || String(resData.eventPrize || '').includes('선택대기'))) {
+                    if (rowEl) rowEl.style.setProperty('display', 'flex', 'important');
+                    if (prizeValEl && (!prizeValEl.textContent || prizeValEl.textContent.trim() === '-')) {
+                        prizeValEl.innerText = currentPrizeDisplay || String(resData.eventPrize || '').trim();
+                    }
+                    bannerEl.style.setProperty('display', 'block', 'important');
+                }
+            } catch (e) { }
+
             const newlyIssued = (resData && (resData.issuedCoupon || resData.newCoupon || resData.rewardCoupon)) || null;
             let rewardShown = false;
             if (newlyIssued && typeof showCouponRewardPopup === 'function') {
@@ -8534,7 +8553,7 @@
                 }
             }
         }
-
+        
         const STORAGE_CACHE_KEYS = {
             SETTINGS: 'donkatsu_cached_settings_v2_kst',
             CUSTOMER_STATE: 'donkatsu_cached_customer_state_v2_kst'
