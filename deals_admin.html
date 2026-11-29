@@ -482,6 +482,43 @@
       transition: width 0.25s ease;
     }
 
+    .admin-date-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .admin-date-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .date-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .date-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .date-pill.active {
+      background: var(--gold-soft);
+      border-color: var(--border-accent);
+      color: var(--gold);
+    }
+
     .feed-toolbar {
       display: flex;
       align-items: center;
@@ -540,6 +577,12 @@
       padding: 1.5px 6px;
       border-radius: 5px;
       white-space: nowrap;
+    }
+
+    .tag-date {
+      background: rgba(242, 193, 68, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(242, 193, 68, 0.25);
     }
 
     .tag-cat {
@@ -608,13 +651,6 @@
       white-space: pre-line;
       max-height: 56px;
       overflow: hidden;
-    }
-
-    .deal-meta-line {
-      margin-top: 5px;
-      font-size: 10.5px;
-      color: var(--text-dim);
-      word-break: break-all;
     }
 
     .deal-foot {
@@ -813,13 +849,20 @@
       <div class="panel-head">
         <div>
           <div id="formModeTitle" class="panel-title">새 공구 상품 등록</div>
-          <div id="formModeSub" class="panel-sub">정보 공유용 피드 등록 · 예약 시간 지정 가능</div>
+          <div id="formModeSub" class="panel-sub">행사 날짜별 탭 자동 생성 · 예약 시간 지정 가능</div>
         </div>
         <button id="cancelEditBtn" type="button" class="btn-mini" style="display:none;" onclick="resetForm()">신규로 전환</button>
       </div>
 
       <div class="panel-body">
         <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="dealDate">
+              <span>행사 / 공구 날짜 *</span>
+              <span class="field-hint">날짜탭 기준</span>
+            </label>
+            <input id="dealDate" class="inp" type="date" onchange="updateDateHint()" />
+          </div>
           <div class="field">
             <label class="field-label" for="dealCategory">분류</label>
             <select id="dealCategory" class="sel">
@@ -829,6 +872,9 @@
               <option value="과일·간식·기타">과일·간식·기타</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid-2">
           <div class="field">
             <label class="field-label" for="dealStatus">노출 상태</label>
             <select id="dealStatus" class="sel">
@@ -837,17 +883,6 @@
               <option value="숨김">숨김</option>
             </select>
           </div>
-        </div>
-
-        <div class="field">
-          <label class="field-label" for="dealTitle">
-            <span>상품명 *</span>
-            <span class="field-hint">예: 호랑이 해장냉면 680g</span>
-          </label>
-          <input id="dealTitle" class="inp" type="text" placeholder="상품명을 입력하세요" />
-        </div>
-
-        <div class="grid-2">
           <div class="field">
             <label class="field-label" for="dealPrice">
               <span>공구가 / 안내가</span>
@@ -855,13 +890,14 @@
             </label>
             <input id="dealPrice" class="inp" type="text" placeholder="예: 6000 또는 4,900원" />
           </div>
-          <div class="field">
-            <label class="field-label" for="dealOrderUrl">
-              <span>주문서 이동 URL</span>
-              <span class="field-hint">선택사항</span>
-            </label>
-            <input id="dealOrderUrl" class="inp" type="url" placeholder="https://..." />
-          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="dealTitle">
+            <span>상품명 *</span>
+            <span id="dealDatePreview" class="field-hint">오늘 날짜 탭에 등록</span>
+          </label>
+          <input id="dealTitle" class="inp" type="text" placeholder="상품명을 입력하세요" />
         </div>
 
         <div class="schedule-box">
@@ -920,12 +956,13 @@
       <div class="panel-head">
         <div>
           <div class="panel-title">등록된 공구 피드 관리</div>
-          <div class="panel-sub">순서 이동 · 수정 · 삭제 관리</div>
+          <div class="panel-sub">날짜별 분류 · 순서 이동 · 수정 · 삭제 관리</div>
         </div>
         <button type="button" class="btn-ghost" onclick="loadDeals(true)">새로고침</button>
       </div>
 
       <div class="panel-body">
+        <div id="adminDateBar" class="admin-date-bar"></div>
         <div class="feed-toolbar">
           <div id="feedCountText" class="feed-stats">총 <strong>0개</strong> 상품</div>
           <input id="filterInput" class="inp" type="text" placeholder="상품 검색..." oninput="renderDealsList()" style="width:170px;padding:5.5px 9px;font-size:11.5px;" />
@@ -974,6 +1011,7 @@
     const MAIN_BOOKING_URL = "https://donkatsu-booking.onrender.com/";
     const STORAGE_DEALS = "jnal_today_deals_v1";
     const STORAGE_GAS_URL = "jnal_deals_gas_url_v1";
+    const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
 
     const state = {
       deals: [],
@@ -981,6 +1019,7 @@
       existingImages: [],
       pendingFiles: [],
       pendingPreviews: [],
+      selectedAdminDate: "ALL",
       isBusy: false,
       lbImages: [],
       lbIndex: 0
@@ -1000,6 +1039,43 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function getLocalTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizeDealDate(item) {
+      if (item && typeof item.dealDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.dealDate.trim())) {
+        return item.dealDate.trim();
+      }
+      const base = (item && (item.publishDate || item.createdAt || item.updatedAt)) || "";
+      const dt = base ? new Date(base) : new Date();
+      if (!Number.isNaN(dt.getTime())) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const d = String(dt.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      return getLocalTodayDateStr();
+    }
+
+    function formatShortDateLabel(dateStr) {
+      const parts = String(dateStr || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr || "날짜 미지정";
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (Number.isNaN(dt.getTime())) return dateStr;
+      const dayName = WEEKDAYS_KO[dt.getDay()];
+      return `${parts[1]}/${parts[2]} (${dayName})`;
+    }
+
+    function updateDateHint() {
+      const dateVal = (document.getElementById("dealDate").value || "").trim() || getLocalTodayDateStr();
+      document.getElementById("dealDatePreview").textContent = `${formatShortDateLabel(dateVal)} 탭에 등록`;
     }
 
     function formatPriceText(rawPrice) {
@@ -1195,7 +1271,9 @@
           const res = await fetch(`${gasUrl}?action=getTodayDeals&_t=${Date.now()}`);
           const data = await res.json();
           if (data && data.result === "success" && Array.isArray(data.deals)) {
-            state.deals = data.deals;
+            state.deals = data.deals.map(item => Object.assign({}, item, {
+              dealDate: normalizeDealDate(item)
+            }));
             saveLocalDeals(state.deals);
             badge.textContent = "시트 연동됨";
             badge.style.color = "var(--emerald)";
@@ -1206,7 +1284,9 @@
         } catch (e) {}
       }
 
-      state.deals = loadLocalDeals();
+      state.deals = loadLocalDeals().map(item => Object.assign({}, item, {
+        dealDate: normalizeDealDate(item)
+      }));
       badge.textContent = "브라우저 저장소";
       badge.style.color = "var(--gold)";
       renderDealsList();
@@ -1384,20 +1464,23 @@
       state.pendingPreviews = [];
 
       document.getElementById("formModeTitle").textContent = "새 공구 상품 등록";
-      document.getElementById("formModeSub").textContent = "정보 공유용 피드 등록 · 예약 시간 지정 가능";
+      document.getElementById("formModeSub").textContent = "행사 날짜별 탭 자동 생성 · 예약 시간 지정 가능";
       document.getElementById("cancelEditBtn").style.display = "none";
       document.getElementById("submitBtn").textContent = "피드에 등록하기";
 
+      document.getElementById("dealDate").value = state.selectedAdminDate !== "ALL"
+        ? state.selectedAdminDate
+        : getLocalTodayDateStr();
       document.getElementById("dealCategory").value = "정육·밀키트";
       document.getElementById("dealStatus").value = "판매중";
       document.getElementById("dealTitle").value = "";
       document.getElementById("dealPrice").value = "";
-      document.getElementById("dealOrderUrl").value = "";
       document.getElementById("publishDate").value = "";
       document.getElementById("publishTimeRaw").value = "";
       document.getElementById("dealDesc").value = "";
       document.getElementById("fileInput").value = "";
 
+      updateDateHint();
       updateSchedulePreview();
       renderMediaStack();
       renderDealsList();
@@ -1418,11 +1501,11 @@
       document.getElementById("cancelEditBtn").style.display = "inline-block";
       document.getElementById("submitBtn").textContent = "수정 내용 저장";
 
+      document.getElementById("dealDate").value = normalizeDealDate(target);
       document.getElementById("dealCategory").value = target.category || "정육·밀키트";
       document.getElementById("dealStatus").value = target.status || "판매중";
       document.getElementById("dealTitle").value = target.title || "";
       document.getElementById("dealPrice").value = target.price || "";
-      document.getElementById("dealOrderUrl").value = target.orderUrl || "";
       document.getElementById("dealDesc").value = target.description || "";
 
       if (target.publishAt) {
@@ -1441,6 +1524,7 @@
         document.getElementById("publishTimeRaw").value = "";
       }
 
+      updateDateHint();
       updateSchedulePreview();
       renderMediaStack();
       renderDealsList();
@@ -1456,6 +1540,7 @@
         return;
       }
 
+      const dealDate = (document.getElementById("dealDate").value || "").trim() || getLocalTodayDateStr();
       const scheduleRes = buildScheduleData();
       if (!scheduleRes.ok) {
         showToast(scheduleRes.message);
@@ -1467,7 +1552,6 @@
       const status = document.getElementById("dealStatus").value;
       const rawPriceInput = document.getElementById("dealPrice").value.trim();
       const price = rawPriceInput ? formatPriceText(rawPriceInput) : "";
-      const orderUrl = document.getElementById("dealOrderUrl").value.trim();
       const description = document.getElementById("dealDesc").value.trim();
 
       state.isBusy = true;
@@ -1491,11 +1575,11 @@
 
       const nowStr = new Date().toISOString();
       const payloadFields = {
+        dealDate,
         category,
         status,
         title,
         price,
-        orderUrl,
         description,
         images: uploadedUrls,
         publishAt: scheduleRes.publishAt,
@@ -1521,7 +1605,7 @@
         }, payloadFields));
         savedOk = await persistDealsToServer();
         if (savedOk) {
-          showToast(scheduleRes.isScheduled ? "예약 노출 상품으로 등록되었습니다." : "공구 피드에 등록되었습니다.");
+          showToast(`${formatShortDateLabel(dealDate)} 날짜로 등록되었습니다.`);
         }
       }
 
@@ -1567,23 +1651,64 @@
       if (ok) showToast("상품이 삭제되었습니다.");
     }
 
+    function selectAdminDate(dateKey) {
+      state.selectedAdminDate = dateKey;
+      if (dateKey !== "ALL" && !state.editingId) {
+        document.getElementById("dealDate").value = dateKey;
+        updateDateHint();
+      }
+      renderDealsList();
+    }
+
+    function renderAdminDateBar() {
+      const bar = document.getElementById("adminDateBar");
+      const dateCounts = new Map();
+      state.deals.forEach(d => {
+        const key = normalizeDealDate(d);
+        dateCounts.set(key, (dateCounts.get(key) || 0) + 1);
+      });
+
+      const sortedDates = Array.from(dateCounts.keys()).sort();
+      if (state.selectedAdminDate !== "ALL" && !dateCounts.has(state.selectedAdminDate)) {
+        state.selectedAdminDate = "ALL";
+      }
+
+      const pills = [
+        `<button type="button" class="date-pill ${state.selectedAdminDate === "ALL" ? "active" : ""}" onclick="selectAdminDate('ALL')">전체 (${state.deals.length})</button>`,
+        ...sortedDates.map(dt => {
+          const active = state.selectedAdminDate === dt ? "active" : "";
+          return `<button type="button" class="date-pill ${active}" onclick="selectAdminDate('${esc(dt)}')">${esc(formatShortDateLabel(dt))} · ${dateCounts.get(dt)}개</button>`;
+        })
+      ];
+
+      bar.innerHTML = pills.join("");
+    }
+
     function renderDealsList() {
+      renderAdminDateBar();
       const box = document.getElementById("dealsListContainer");
       const q = (document.getElementById("filterInput").value || "").trim().toLowerCase();
 
-      const filtered = q
-        ? state.deals.filter(d => [d.title, d.category, d.description, d.price].join(" ").toLowerCase().includes(q))
-        : state.deals;
+      const filtered = state.deals.filter(d => {
+        const dKey = normalizeDealDate(d);
+        if (state.selectedAdminDate !== "ALL" && dKey !== state.selectedAdminDate) return false;
+        if (!q) return true;
+        return [d.title, d.category, d.description, d.price, dKey, formatShortDateLabel(dKey)]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      });
 
       document.getElementById("feedCountText").innerHTML = `총 <strong>${filtered.length}개</strong> 상품`;
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="empty-box">등록된 공구 상품이 없습니다.<br>좌측에서 상품 정보를 입력해 등록해 보세요.</div>`;
+        box.innerHTML = `<div class="empty-box">선택한 조건의 공구 상품이 없습니다.<br>좌측에서 상품 정보를 입력해 등록해 보세요.</div>`;
         return;
       }
 
       box.innerHTML = filtered.map((d, idx) => {
         const imgs = Array.isArray(d.images) ? d.images : [];
+        const dKey = normalizeDealDate(d);
         const statusClass = d.status === "품절" ? "tag-soldout" : (d.status === "숨김" ? "tag-hidden" : "tag-active");
         const pubBadge = formatPublishBadgeText(d);
         const isWaiting = d.publishAt && new Date(d.publishAt).getTime() > Date.now();
@@ -1599,6 +1724,7 @@
             <div class="deal-top">
               <div>
                 <div class="deal-badges">
+                  <span class="tag tag-date">${esc(formatShortDateLabel(dKey))}</span>
                   <span class="tag tag-cat">${esc(d.category || "기타")}</span>
                   <span class="tag ${statusClass}">${esc(d.status || "판매중")}</span>
                   ${pubBadge ? `<span class="tag ${isWaiting ? "tag-scheduled" : "tag-active"}">${esc(pubBadge)}</span>` : ""}
@@ -1610,11 +1736,10 @@
             </div>
             ${thumbsHtml}
             ${d.description ? `<div class="deal-desc">${esc(d.description)}</div>` : ""}
-            ${d.orderUrl ? `<div class="deal-meta-line">주문 링크: ${esc(d.orderUrl)}</div>` : ""}
             <div class="deal-foot">
               <div style="display:flex;gap:4px;">
                 <button type="button" class="btn-mini" ${idx === 0 ? "disabled" : ""} onclick="moveDeal('${esc(d.id)}', -1)">▲</button>
-                <button type="button" class="btn-mini" ${idx === state.deals.length - 1 ? "disabled" : ""} onclick="moveDeal('${esc(d.id)}', 1)">▼</button>
+                <button type="button" class="btn-mini" ${idx === filtered.length - 1 ? "disabled" : ""} onclick="moveDeal('${esc(d.id)}', 1)">▼</button>
               </div>
               <div style="display:flex;gap:5px;">
                 <button type="button" class="btn-mini" onclick="startEditDeal('${esc(d.id)}')">수정</button>
@@ -1638,7 +1763,7 @@
       });
       const lines = [
         `[장날동천 오늘의 공구 안내 · ${visibleItems.length}품목]`,
-        `상품 구경 후 주문서 링크로 이동해 예약해 주세요!`,
+        `날짜별 탭에서 상품 확인 후 예약 페이지로 이동해 주세요!`,
         `👉 공구 피드: ${window.location.origin}/deals.html`,
         `👉 예약 주문서: ${MAIN_BOOKING_URL}`
       ];
@@ -1698,6 +1823,8 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("dealDate").value = getLocalTodayDateStr();
+      updateDateHint();
       updateSchedulePreview();
       loadDeals(false);
       setInterval(renderDealsList, 10000);

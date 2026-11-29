@@ -141,6 +141,59 @@
       margin: 0;
     }
 
+    .date-tabs-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .date-tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .date-tab {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 7px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: all 0.14s ease;
+    }
+
+    .date-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .date-tab.active {
+      background: var(--gold-soft);
+      border-color: var(--border-accent);
+    }
+
+    .date-tab-main {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .date-tab.active .date-tab-main {
+      color: var(--gold);
+    }
+
+    .date-tab-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
     .cat-bar {
       display: flex;
       gap: 6px;
@@ -209,6 +262,12 @@
       padding: 2px 7px;
       border-radius: 6px;
       white-space: nowrap;
+    }
+
+    .tag-date {
+      background: rgba(242, 193, 68, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(242, 193, 68, 0.25);
     }
 
     .tag-cat {
@@ -415,8 +474,8 @@
 <body>
   <header class="top-banner">
     <div class="top-banner-inner">
-      <div class="banner-text">예약하러 가기: <span>https://woori09.kr/m/dca/c/79179</span></div>
-      <a href="https://woori09.kr/m/dca/c/79179" target="_blank" rel="noopener noreferrer" class="btn-booking-top">예약 페이지 ↗</a>
+      <div class="banner-text">예약하러 가기: <span>https://donkatsu-booking.onrender.com</span></div>
+      <a href="https://donkatsu-booking.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn-booking-top">예약 페이지 ↗</a>
     </div>
   </header>
 
@@ -424,9 +483,10 @@
     <section class="hero-box">
       <div class="hero-eyebrow">장날동천 · 공구 상품 안내</div>
       <h1 class="hero-title">오늘의 공구 상품 정보</h1>
-      <p class="hero-sub">상품 정보를 확인하신 뒤 예약 링크로 이동해 주문·예약해 주세요. 사진 탭으로 확대 가능.</p>
+      <p class="hero-sub">날짜 탭을 눌러 해당일 공구 상품을 확인하고 예약 페이지로 이동해 주세요.</p>
     </section>
 
+    <div id="dateTabsBar" class="date-tabs-bar"></div>
     <div id="catBar" class="cat-bar"></div>
     <div id="dealsFeed"></div>
   </main>
@@ -450,10 +510,12 @@
     const STORAGE_DEALS = "jnal_today_deals_v1";
     const STORAGE_GAS_URL = "jnal_deals_gas_url_v1";
     const CATEGORIES = ["전체", "정육·밀키트", "돈가스·튀김", "반찬·국·면", "과일·간식·기타"];
+    const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
 
     const state = {
       rawDeals: [],
       visibleDeals: [],
+      selectedDate: "ALL",
       selectedCategory: "전체",
       lbImages: [],
       lbIndex: 0
@@ -466,6 +528,30 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function normalizeDealDate(item) {
+      if (item && typeof item.dealDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.dealDate.trim())) {
+        return item.dealDate.trim();
+      }
+      const base = (item && (item.publishDate || item.createdAt || item.updatedAt)) || "";
+      const dt = base ? new Date(base) : new Date();
+      if (!Number.isNaN(dt.getTime())) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const d = String(dt.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatShortDateLabel(dateStr) {
+      const parts = String(dateStr || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr || "날짜 미지정";
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (Number.isNaN(dt.getTime())) return dateStr;
+      return `${parts[1]}/${parts[2]} (${WEEKDAYS_KO[dt.getDay()]})`;
     }
 
     function formatPriceText(rawPrice) {
@@ -501,6 +587,57 @@
       }
     }
 
+    function getAvailableDates(deals) {
+      const map = new Map();
+      deals.forEach(d => {
+        const key = normalizeDealDate(d);
+        map.set(key, (map.get(key) || 0) + 1);
+      });
+      return Array.from(map.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([dateStr, count]) => ({ dateStr, count }));
+    }
+
+    function renderDateTabs() {
+      const bar = document.getElementById("dateTabsBar");
+      const dateList = getAvailableDates(state.visibleDeals);
+
+      if (!dateList.length) {
+        state.selectedDate = "ALL";
+        bar.innerHTML = "";
+        return;
+      }
+
+      if (state.selectedDate !== "ALL" && !dateList.some(item => item.dateStr === state.selectedDate)) {
+        state.selectedDate = dateList[0].dateStr;
+      }
+
+      const allTabHtml = `
+        <button type="button" class="date-tab ${state.selectedDate === "ALL" ? "active" : ""}" onclick="selectDateTab('ALL')">
+          <span class="date-tab-main">전체 날짜</span>
+          <span class="date-tab-sub">${state.visibleDeals.length}개 상품</span>
+        </button>
+      `;
+
+      const dayTabsHtml = dateList.map(item => {
+        const active = state.selectedDate === item.dateStr ? "active" : "";
+        return `
+          <button type="button" class="date-tab ${active}" onclick="selectDateTab('${esc(item.dateStr)}')">
+            <span class="date-tab-main">${esc(formatShortDateLabel(item.dateStr))}</span>
+            <span class="date-tab-sub">${item.count}개 상품</span>
+          </button>
+        `;
+      }).join("");
+
+      bar.innerHTML = allTabHtml + dayTabsHtml;
+    }
+
+    function selectDateTab(dateKey) {
+      state.selectedDate = dateKey;
+      renderDateTabs();
+      renderDealsFeed();
+    }
+
     function renderCategoryBar() {
       const bar = document.getElementById("catBar");
       bar.innerHTML = CATEGORIES.map(cat => {
@@ -517,14 +654,17 @@
 
     function recomputeVisibleDeals() {
       state.visibleDeals = (Array.isArray(state.rawDeals) ? state.rawDeals : []).filter(isPublishedNow);
+      renderDateTabs();
       renderDealsFeed();
     }
 
     function renderDealsFeed() {
       const container = document.getElementById("dealsFeed");
-      const list = state.selectedCategory === "전체"
-        ? state.visibleDeals
-        : state.visibleDeals.filter(d => (d.category || "과일·간식·기타") === state.selectedCategory);
+      const list = state.visibleDeals.filter(d => {
+        if (state.selectedDate !== "ALL" && normalizeDealDate(d) !== state.selectedDate) return false;
+        if (state.selectedCategory !== "전체" && (d.category || "과일·간식·기타") !== state.selectedCategory) return false;
+        return true;
+      });
 
       if (!list.length) {
         container.innerHTML = `<div class="empty-state">현재 공개된 공구 상품 정보가 없습니다.</div>`;
@@ -533,6 +673,7 @@
 
       container.innerHTML = list.map(d => {
         const imgs = Array.isArray(d.images) ? d.images.filter(Boolean) : [];
+        const dKey = normalizeDealDate(d);
         const gridClass = imgs.length === 1 ? "count-1" : (imgs.length === 2 ? "count-2" : "");
         const statusTag = d.status === "품절"
           ? `<span class="tag tag-soldout">품절</span>`
@@ -552,6 +693,7 @@
             <div class="deal-head">
               <div>
                 <div class="deal-badges">
+                  <span class="tag tag-date">${esc(formatShortDateLabel(dKey))}</span>
                   <span class="tag tag-cat">${esc(d.category || "기타")}</span>
                   ${statusTag}
                 </div>
@@ -625,6 +767,7 @@
       renderCategoryBar();
       loadPublicDeals();
       setInterval(recomputeVisibleDeals, 10000);
+      setInterval(loadPublicDeals, 10000);
     });
   </script>
 </body>
