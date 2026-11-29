@@ -11342,6 +11342,53 @@
                 submitBtn.textContent = busy ? '처리 중...' : originalBtnText;
             };
 
+            const formatConfirmedPrizeText = (rawPrize) => {
+                const p = String(rawPrize || '').trim();
+                if (!p) return '';
+                if (p.includes('선택대기')) return '';
+                if (p.includes('당첨')) return p;
+                return `당첨 (${p})`;
+            };
+
+            const applyConfirmedPrizeToPageUI = (userNick, chosenPrize) => {
+                const formatted = formatConfirmedPrizeText(chosenPrize);
+                const cleanN = String(userNick || '').trim();
+                const prizeCacheKey = `donkatsu_event_prize_${cleanN || 'nick'}`;
+
+                window.__cachedEventPrize = '';
+                try {
+                    sessionStorage.removeItem('donkatsu_pending_event_prize');
+                    localStorage.removeItem('donkatsu_pending_event_prize');
+                    if (formatted) {
+                        sessionStorage.setItem(prizeCacheKey, formatted);
+                        localStorage.setItem(prizeCacheKey, formatted);
+                    } else {
+                        sessionStorage.removeItem(prizeCacheKey);
+                        localStorage.removeItem(prizeCacheKey);
+                    }
+                } catch (e) { }
+
+                if (typeof clearPendingEventPrizeCache === 'function') {
+                    clearPendingEventPrizeCache(cleanN);
+                }
+
+                const eventRow = document.getElementById('eventRowContainer');
+                const eventPrizeEl = document.getElementById('displayEventPrize');
+                const eventBanner = document.getElementById('eventSelectionBanner');
+
+                if (formatted) {
+                    if (eventRow) eventRow.style.setProperty('display', 'flex', 'important');
+                    if (eventPrizeEl) eventPrizeEl.innerText = formatted;
+                } else {
+                    if (eventPrizeEl) eventPrizeEl.innerText = '';
+                    if (eventRow) eventRow.style.setProperty('display', 'none', 'important');
+                }
+
+                if (eventBanner) {
+                    eventBanner.style.setProperty('display', 'none', 'important');
+                }
+            };
+
             try {
                 const selected = document.querySelector('input[name="eventPrizeRadio"]:checked');
                 const fallbackFromCache1 = (typeof cacheEventMenuList !== 'undefined' && Array.isArray(cacheEventMenuList) && cacheEventMenuList.length > 0)
@@ -11421,10 +11468,13 @@
                         ? `${numPrice.toLocaleString('ko-KR')}원`
                         : (String(rawPrice).trim() || '');
 
+                    const formattedEventText = formatConfirmedPrizeText(chosenPrize);
+
                     const fieldMap = [
                         { label: '예약자', value: nicknameText },
                         { label: '조리 방식', value: cookTypeText },
                         { label: '예약 메뉴', value: menuText },
+                        { label: '이벤트 당첨', value: formattedEventText },
                         { label: '픽업 시간', value: pickupTimeText },
                         { label: '현장 결제 금액', value: totalPriceText }
                     ];
@@ -11432,22 +11482,38 @@
                     const modalEl = document.getElementById('successModal');
                     if (!modalEl) return;
 
+                    const successEventRow = document.getElementById('successEventRow');
+                    const successEventVal = document.getElementById('successEventVal');
+                    if (successEventRow && successEventVal) {
+                        if (formattedEventText) {
+                            successEventVal.textContent = formattedEventText;
+                            successEventRow.style.display = 'flex';
+                        } else {
+                            successEventVal.textContent = '';
+                            successEventRow.style.display = 'none';
+                        }
+                    }
+
                     fieldMap.forEach(({ label, value }) => {
                         if (!value) return;
 
                         const candidates = modalEl.querySelectorAll('span, div, td, th, label, strong, b, p');
                         for (const el of candidates) {
                             if (el.children.length === 0 && String(el.textContent || '').trim() === label) {
-                                const row = el.closest('tr, .order-info-row, .summary-row, .info-row, li, div');
+                                const row = el.closest('tr, .order-info-row, .atelier-receipt-row, .summary-row, .info-row, li, div');
                                 if (!row) continue;
 
+                                if (label === '이벤트 당첨') {
+                                    row.style.display = 'flex';
+                                }
+
                                 const valueEl =
-                                    row.querySelector('[id*="Success"], [id*="Modal"], [id*="Confirm"], .order-info-value, .summary-value, .value, td:last-child, span:last-child') ||
+                                    row.querySelector('[id*="EventVal"], [id*="Success"], [id*="Modal"], [id*="Confirm"], .atelier-receipt-val, .order-info-value, .summary-value, .value, td:last-child, span:last-child') ||
                                     el.nextElementSibling;
 
                                 if (valueEl && valueEl !== el && valueEl.children.length === 0) {
                                     const cur = String(valueEl.textContent || '').trim();
-                                    if (!cur || cur === '-' || cur === '동지니5333') {
+                                    if (!cur || cur === '-' || cur.includes('선택대기') || cur === '동지니5333' || label === '이벤트 당첨') {
                                         valueEl.textContent = value;
                                     }
                                     break;
@@ -11455,25 +11521,11 @@
                             }
                         }
                     });
-
-                    if (chosenPrize) {
-                        const prizeTargets = modalEl.querySelectorAll('[id*="EventPrize"], [id*="eventPrize"]');
-                        prizeTargets.forEach(el => {
-                            if (el.children.length === 0) {
-                                const cur = String(el.textContent || '').trim();
-                                if (!cur || cur === '-' || cur.includes('선택대기')) {
-                                    el.textContent = chosenPrize;
-                                }
-                            }
-                        });
-                    }
                 };
 
                 if (!prize) {
                     setPrizeSubmitBusy(true);
-                    if (typeof clearPendingEventPrizeCache === 'function') {
-                        clearPendingEventPrizeCache(nick);
-                    }
+                    applyConfirmedPrizeToPageUI(nick, '');
                     hideModal('eventWinModal');
                     lastLiveSnapshotSignature = "";
                     fillSuccessModalSummary('');
@@ -11549,9 +11601,7 @@
                     }
                 }
 
-                if (typeof clearPendingEventPrizeCache === 'function') {
-                    clearPendingEventPrizeCache(nick);
-                }
+                applyConfirmedPrizeToPageUI(nick, prize);
                 hideModal('eventWinModal');
                 lastLiveSnapshotSignature = "";
                 fillSuccessModalSummary(prize);
@@ -11570,7 +11620,7 @@
                 __isSubmittingEventPrize = false;
             }
         }
-
+        
         function getTodaySeoulDateKey_() {
             try {
                 const parts = new Intl.DateTimeFormat('en-CA', {
