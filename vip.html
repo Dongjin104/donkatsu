@@ -1,947 +1,954 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>장날동천 단골 인벤토리 · VIP</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-canvas: #0e1013;
-      --bg-surface: #16191f;
-      --bg-elevated: #1e222a;
-      --bg-hover: #252a34;
-      --border-hairline: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(234, 179, 8, 0.36);
-      --text-main: #f3f4f6;
-      --text-sub: #9ca3af;
-      --text-dim: #6b7280;
-      --gold: #f5c242;
-      --gold-soft: rgba(245, 194, 66, 0.14);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.14);
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.14);
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 8px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-canvas);
-      color: var(--text-main);
-      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13px;
-      line-height: 1.4;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button:disabled, input:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    /* 상단 컴팩트 헤더 */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(14, 16, 19, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 10px 14px;
-    }
-
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--gold-soft);
-      border: 1px solid var(--border-accent);
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 11px;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    .brand-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .brand-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--emerald);
-      background: var(--emerald-soft);
-      border: 1px solid rgba(52, 211, 153, 0.25);
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .topbar-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-top {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.14s, border-color 0.14s;
-    }
-
-    .btn-top:hover {
-      background: var(--bg-hover);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    /* 메인 그리드 */
-    .app-shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 14px 36px;
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 12px;
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .app-shell {
-        grid-template-columns: 1fr;
-        padding: 10px 10px 32px;
-        gap: 10px;
-      }
-    }
-
-    .card-surface {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-
-    /* 좌측 검색 & 단골 리스트 */
-    .list-head {
-      padding: 10px;
-      background: var(--bg-elevated);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-box {
-      width: 100%;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 9px 28px 9px 11px;
-      font-size: 12.5px;
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .search-box::placeholder { color: var(--text-dim); }
-    .search-box:focus { border-color: var(--border-accent); }
-
-    .search-x {
-      position: absolute;
-      right: 8px;
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      font-size: 13px;
-      cursor: pointer;
-      display: none;
-      padding: 0 2px;
-    }
-
-    .customer-scroll {
-      max-height: calc(100vh - 135px);
-      overflow-y: auto;
-      padding: 6px;
-    }
-
-    @media (max-width: 860px) {
-      .customer-scroll {
-        max-height: 190px;
-      }
-    }
-
-    .c-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      cursor: pointer;
-      margin-bottom: 3px;
-      transition: background 0.12s;
-    }
-
-    .c-item:hover { background: var(--bg-elevated); }
-    .c-item.active {
-      background: rgba(245, 194, 66, 0.09);
-      border-color: var(--border-accent);
-    }
-
-    .c-left { min-width: 0; }
-    .c-title-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .c-sub-line {
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .c-right {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .c-sum {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-
-    .c-badge {
-      display: inline-block;
-      margin-top: 2px;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .c-badge.has {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-    }
-
-    .c-badge.zero {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-dim);
-    }
-
-    /* 우측 프로필 요약 바 */
-    .hero-compact {
-      padding: 12px 14px;
-      background: linear-gradient(180deg, #1d2129 0%, #16191f 100%);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .hero-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .hero-identity {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .hero-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .tier-tag {
-      background: var(--gold-soft);
-      border: 1px solid var(--border-accent);
-      color: var(--gold);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .hero-meta {
-      font-size: 11px;
-      color: var(--text-sub);
-      white-space: nowrap;
-    }
-
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .kpi-box {
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 7px 9px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      color: var(--text-sub);
-      white-space: nowrap;
-    }
-
-    .kpi-val {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-
-    /* 우측 내부 탭 전환 */
-    .subtabs {
-      display: flex;
-      background: var(--bg-elevated);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 0 10px;
-      gap: 4px;
-      overflow-x: auto;
-    }
-
-    .subtab-btn {
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .subtab-btn.active {
-      color: var(--gold);
-      border-bottom-color: var(--gold);
-    }
-
-    .tab-pane {
-      padding: 12px 14px;
-    }
-
-    .sec-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .sec-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-
-    .sec-hint {
-      font-size: 11px;
-      color: var(--text-dim);
-      white-space: nowrap;
-    }
-
-    /* 컴팩트 티켓 그리드 */
-    .coupon-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-
-    .cp-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-accent);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-    }
-
-    .cp-card.used {
-      border-color: var(--border-hairline);
-      background: var(--bg-canvas);
-      opacity: 0.65;
-    }
-
-    .cp-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .cp-amt {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-
-    .cp-card.used .cp-amt { color: var(--text-sub); }
-
-    .cp-st {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      white-space: nowrap;
-    }
-
-    .cp-card.used .cp-st {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-dim);
-    }
-
-    .cp-name {
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cp-exp {
-      font-size: 10.5px;
-      color: var(--text-dim);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 쿠폰 선물 박스 */
-    .gift-panel {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 10px;
-    }
-
-    .preset-chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .preset-btn {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 5px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .preset-btn.selected {
-      background: var(--gold-soft);
-      border-color: var(--border-accent);
-      color: var(--gold);
-    }
-
-    .gift-inputs {
-      display: grid;
-      grid-template-columns: 1.5fr 0.9fr 0.7fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-
-    @media (max-width: 640px) {
-      .gift-inputs {
-        grid-template-columns: 1fr 1fr;
-      }
-      .gift-inputs .btn-gold {
-        grid-column: span 2;
-      }
-    }
-
-    .inp-dark {
-      width: 100%;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 7px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .inp-dark:focus { border-color: var(--border-accent); }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #111317;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* 메모 리스트 & 추가/수정/삭제 */
-    .memo-add-box {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .memo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 14px;
-    }
-
-    .memo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-    }
-
-    .memo-text {
-      flex: 1;
-      min-width: 0;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .memo-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .btn-mini {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 6px;
-      padding: 4px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-mini:hover:not(:disabled) {
-      color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-mini.del:hover:not(:disabled) {
-      color: var(--rose);
-      border-color: rgba(251, 113, 133, 0.4);
-      background: var(--rose-soft);
-    }
-
-    .order-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      margin-bottom: 5px;
-    }
-
-    .order-main { min-width: 0; }
-    .order-title {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .order-meta {
-      font-size: 10.5px;
-      color: var(--text-sub);
-      margin-top: 1px;
-    }
-    .order-right {
-      text-align: right;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .order-amt {
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .order-st {
-      font-size: 10.5px;
-      color: var(--emerald);
-      font-weight: 700;
-    }
-
-    .empty-state {
-      padding: 36px 16px;
-      text-align: center;
-      color: var(--text-dim);
-      font-size: 12px;
-    }
-
-    /* 모달 & 토스트 */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 80;
-    }
-
-    .atelier-popup-card {
-      width: 100%;
-      max-width: 340px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-    }
-
-    .toast-msg {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(12px);
-      background: #1f242d;
-      border: 1px solid var(--border-accent);
-      color: var(--text-main);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.2s ease;
-      z-index: 95;
-      white-space: nowrap;
-    }
-
-    .toast-msg.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>장날동천 단골 인벤토리 · VIP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg-canvas: #0e1013;
+            --bg-surface: #16191f;
+            --bg-elevated: #1e222a;
+            --bg-hover: #252a34;
+            --border-hairline: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(234, 179, 8, 0.36);
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+            --text-dim: #6b7280;
+            --gold: #f5c242;
+            --gold-soft: rgba(245, 194, 66, 0.14);
+            --emerald: #34d399;
+            --emerald-soft: rgba(52, 211, 153, 0.14);
+            --rose: #fb7185;
+            --rose-soft: rgba(251, 113, 133, 0.14);
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-canvas);
+            color: var(--text-main);
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button,
+        input {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button:disabled,
+        input:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        /* 상단 컴팩트 헤더 */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(14, 16, 19, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-hairline);
+            padding: 10px 14px;
+        }
+
+        .topbar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--gold-soft);
+            border: 1px solid var(--border-accent);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 11px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .brand-title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .brand-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--emerald);
+            background: var(--emerald-soft);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .topbar-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-top {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.14s, border-color 0.14s;
+        }
+
+        .btn-top:hover {
+            background: var(--bg-hover);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        /* 메인 그리드 */
+        .app-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 14px 36px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+                padding: 10px 10px 32px;
+                gap: 10px;
+            }
+        }
+
+        .card-surface {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        /* 좌측 검색 & 단골 리스트 */
+        .list-head {
+            padding: 10px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box {
+            width: 100%;
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 9px 28px 9px 11px;
+            font-size: 12.5px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .search-box::placeholder {
+            color: var(--text-dim);
+        }
+
+        .search-box:focus {
+            border-color: var(--border-accent);
+        }
+
+        .search-x {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 13px;
+            cursor: pointer;
+            display: none;
+            padding: 0 2px;
+        }
+
+        .customer-scroll {
+            max-height: calc(100vh - 135px);
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        @media (max-width: 860px) {
+            .customer-scroll {
+                max-height: 190px;
+            }
+        }
+
+        .c-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            margin-bottom: 3px;
+            transition: background 0.12s;
+        }
+
+        .c-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .c-item.active {
+            background: rgba(245, 194, 66, 0.09);
+            border-color: var(--border-accent);
+        }
+
+        .c-left {
+            min-width: 0;
+        }
+
+        .c-title-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .c-sub-line {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .c-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .c-sum {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .c-badge {
+            display: inline-block;
+            margin-top: 2px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .c-badge.has {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .c-badge.zero {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-dim);
+        }
+
+        /* 우측 프로필 요약 바 */
+        .hero-compact {
+            padding: 12px 14px;
+            background: linear-gradient(180deg, #1d2129 0%, #16191f 100%);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .hero-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-identity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-name {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .tier-tag {
+            background: var(--gold-soft);
+            border: 1px solid var(--border-accent);
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .hero-meta {
+            font-size: 11px;
+            color: var(--text-sub);
+            white-space: nowrap;
+        }
+
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .kpi-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-box {
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 7px 9px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-sub);
+            white-space: nowrap;
+        }
+
+        .kpi-val {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        /* 프로필과 탭 사이: 수동 쿠폰 즉시 지급 섹션 */
+        .quick-grant-bar {
+            padding: 10px 14px;
+            background: #191d24;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .sec-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+
+        .sec-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .sec-hint {
+            font-size: 11px;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .gift-inputs {
+            display: grid;
+            grid-template-columns: 1.5fr 0.9fr 0.7fr auto;
+            gap: 6px;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .gift-inputs {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .gift-inputs .btn-gold {
+                grid-column: span 2;
+            }
+        }
+
+        .inp-dark {
+            width: 100%;
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 7px 9px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .inp-dark:focus {
+            border-color: var(--border-accent);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #111317;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* 우측 내부 탭 전환 */
+        .subtabs {
+            display: flex;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-hairline);
+            padding: 0 10px;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .subtab-btn {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .subtab-btn.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+
+        .tab-pane {
+            padding: 12px 14px;
+        }
+
+        /* 컴팩트 티켓 그리드 */
+        .coupon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 7px;
+            margin-bottom: 4px;
+        }
+
+        .cp-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+        }
+
+        .cp-card.used {
+            border-color: var(--border-hairline);
+            background: var(--bg-canvas);
+            opacity: 0.65;
+        }
+
+        .cp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .cp-amt {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--gold);
+            white-space: nowrap;
+        }
+
+        .cp-card.used .cp-amt {
+            color: var(--text-sub);
+        }
+
+        .cp-st {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            white-space: nowrap;
+        }
+
+        .cp-card.used .cp-st {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-dim);
+        }
+
+        .cp-name {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cp-exp {
+            font-size: 10.5px;
+            color: var(--text-dim);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 메모 리스트 & 추가/수정/삭제 */
+        .memo-add-box {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .memo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 14px;
+        }
+
+        .memo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-hairline);
+        }
+
+        .memo-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .memo-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .btn-mini {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-sub);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-mini:hover:not(:disabled) {
+            color: var(--text-main);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-mini.del:hover:not(:disabled) {
+            color: var(--rose);
+            border-color: rgba(251, 113, 133, 0.4);
+            background: var(--rose-soft);
+        }
+
+        .order-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-hairline);
+            margin-bottom: 5px;
+        }
+
+        .order-main {
+            min-width: 0;
+        }
+
+        .order-title {
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .order-meta {
+            font-size: 10.5px;
+            color: var(--text-sub);
+            margin-top: 1px;
+        }
+
+        .order-right {
+            text-align: right;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .order-amt {
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .order-st {
+            font-size: 10.5px;
+            color: var(--emerald);
+            font-weight: 700;
+        }
+
+        .empty-state {
+            padding: 36px 16px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 12px;
+        }
+
+        /* 모달 & 토스트 */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 80;
+        }
+
+        .atelier-popup-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: #1f242d;
+            border: 1px solid var(--border-accent);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.2s ease;
+            z-index: 95;
+            white-space: nowrap;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
 </head>
+
 <body>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-icon">VIP</div>
-        <span class="brand-title">장날동천 단골 인벤토리</span>
-        <span id="connBadge" class="brand-pill">연결 대기</span>
-      </div>
-      <div class="topbar-btns">
-        <button type="button" class="btn-top" onclick="loadInventory(true)">새로고침</button>
-        <button type="button" class="btn-top" onclick="openAuthModal()">키 설정</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="app-shell">
-    <!-- 좌측 단골 검색 및 리스트 -->
-    <section class="card-surface">
-      <div class="list-head">
-        <div class="search-wrap">
-          <input id="searchInput" class="search-box" type="text" placeholder="닉네임 · 휴대폰 뒷번호 · 회원번호 검색" oninput="onSearchInput()" />
-          <button id="clearSearchBtn" type="button" class="search-x" onclick="clearSearch()">✕</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">VIP</div>
+                <span class="brand-title">장날동천 단골 인벤토리</span>
+                <span id="connBadge" class="brand-pill">연결 대기</span>
+            </div>
+            <div class="topbar-btns">
+                <button type="button" class="btn-top" onclick="loadInventory(true)">새로고침</button>
+                <button type="button" class="btn-top" onclick="openAuthModal()">키 설정</button>
+            </div>
         </div>
-      </div>
-      <div id="customerList" class="customer-scroll">
-        <div class="empty-state">불러오는 중...</div>
-      </div>
-    </section>
+    </header>
 
-    <!-- 우측 선택 단골 상세 -->
-    <section class="card-surface" id="detailRoot">
-      <div class="empty-state">단골을 검색해 주세요.</div>
-    </section>
-  </main>
+    <main class="app-shell">
+        <!-- 좌측 단골 검색 및 리스트 -->
+        <section class="card-surface">
+            <div class="list-head">
+                <div class="search-wrap">
+                    <input id="searchInput" class="search-box" type="text" placeholder="닉네임 · 휴대폰 뒷번호 · 회원번호 검색"
+                        oninput="onSearchInput()" />
+                    <button id="clearSearchBtn" type="button" class="search-x" onclick="clearSearch()">✕</button>
+                </div>
+            </div>
+            <div id="customerList" class="customer-scroll">
+                <div class="empty-state">불러오는 중...</div>
+            </div>
+        </section>
 
-  <!-- 인증 모달 -->
-  <div id="authModal" class="modal-bg">
-    <div class="atelier-popup-card">
-      <div style="font-size:14px;font-weight:800;margin-bottom:4px;">관리자 인증키</div>
-      <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:10px;">
-        주방 뷰에서 쓰는 관리자 키 또는 시크릿코드를 입력하세요.
-      </div>
-      <input id="adminKeyInput" type="password" class="inp-dark" placeholder="인증키 입력" style="margin-bottom:10px;" onkeydown="if(event.key==='Enter') saveAdminKey()" />
-      <button type="button" class="btn-gold" style="width:100%;" onclick="saveAdminKey()">저장 및 불러오기</button>
+        <!-- 우측 선택 단골 상세 -->
+        <section class="card-surface" id="detailRoot">
+            <div class="empty-state">단골을 검색해 주세요.</div>
+        </section>
+    </main>
+
+    <!-- 인증 모달 -->
+    <div id="authModal" class="modal-bg">
+        <div class="atelier-popup-card">
+            <div style="font-size:14px;font-weight:800;margin-bottom:4px;">관리자 인증키</div>
+            <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:10px;">
+                주방 뷰에서 쓰는 관리자 키 또는 시크릿코드를 입력하세요.
+            </div>
+            <input id="adminKeyInput" type="password" class="inp-dark" placeholder="인증키 입력" style="margin-bottom:10px;"
+                onkeydown="if(event.key==='Enter') saveAdminKey()" />
+            <button type="button" class="btn-gold" style="width:100%;" onclick="saveAdminKey()">저장 및 불러오기</button>
+        </div>
     </div>
-  </div>
 
-  <div id="toast" class="toast-msg"></div>
+    <div id="toast" class="toast-msg"></div>
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKvuhElltd2F0V2SdH615cQr5Ax5qA0Dt5ShOpcjNstoCzfQydnUGrqZ9gX1DmlPRoNw/exec";
-    const STORAGE_KEY = "donkatsu_vip_admin_key_v1";
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKvuhElltd2F0V2SdH615cQr5Ax5qA0Dt5ShOpcjNstoCzfQydnUGrqZ9gX1DmlPRoNw/exec";
+        const STORAGE_KEY = "donkatsu_vip_admin_key_v1";
 
-    const state = {
-      customers: [],
-      couponTemplates: [],
-      defaultExpireDays: 14,
-      query: "",
-      selectedKey: "",
-      activeTab: "inventory",
-      editingMemoIndex: -1,
-      memoBusy: false,
-      memoBusyAction: "" // "add" | "edit" | "delete" | ""
-    };
+        const state = {
+            customers: [],
+            couponTemplates: [],
+            defaultExpireDays: 14,
+            query: "",
+            selectedKey: "",
+            activeTab: "inventory",
+            editingMemoIndex: -1,
+            memoBusy: false,
+            memoBusyAction: "" // "add" | "edit" | "delete" | ""
+        };
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2400);
-    }
-
-    function formatWon(n) {
-      return (Number(n) || 0).toLocaleString("ko-KR") + "원";
-    }
-
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function normalizeCustomerMemos(c) {
-      if (!c) return [];
-      if (Array.isArray(c.memos) && c.memos.length > 0) {
-        return c.memos.map(m => String(m || "").trim()).filter(Boolean);
-      }
-      const raw = String(c.memo || "").trim();
-      if (!raw) return [];
-      return raw.split(" || ").map(m => String(m || "").trim()).filter(Boolean);
-    }
-
-    function getAdminKey() {
-      return localStorage.getItem(STORAGE_KEY) || "";
-    }
-
-    function openAuthModal() {
-      document.getElementById("adminKeyInput").value = getAdminKey();
-      document.getElementById("authModal").style.display = "flex";
-    }
-
-    function saveAdminKey() {
-      const v = document.getElementById("adminKeyInput").value.trim();
-      if (!v) return showToast("인증키를 입력해 주세요.");
-      localStorage.setItem(STORAGE_KEY, v);
-      document.getElementById("authModal").style.display = "none";
-      loadInventory(true);
-    }
-
-    async function loadInventory(notify = false) {
-      const key = getAdminKey();
-      if (!key) {
-        openAuthModal();
-        return;
-      }
-      const badge = document.getElementById("connBadge");
-      try {
-        const url = `${SCRIPT_URL}?action=getRegularInventory&adminKey=${encodeURIComponent(key)}&_t=${Date.now()}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.result !== "success") {
-          badge.textContent = "인증 필요";
-          showToast(data.message || "인증에 실패했습니다.");
-          openAuthModal();
-          return;
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 2400);
         }
-        state.customers = (data.customers || []).map(c => Object.assign({}, c, {
-          memos: normalizeCustomerMemos(c)
-        }));
-        badge.textContent = `단골 ${state.customers.length}명`;
-        state.couponTemplates = data.couponTemplates || [];
-        state.defaultExpireDays = data.defaultExpireDays || 14;
 
-        if (state.query) {
-          const matched = getFiltered();
-          if (matched.length > 0) {
-            if (!matched.some(x => x.key === state.selectedKey)) {
-              state.selectedKey = matched[0].key;
+        function formatWon(n) {
+            return (Number(n) || 0).toLocaleString("ko-KR") + "원";
+        }
+
+        function esc(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function normalizeCustomerMemos(c) {
+            if (!c) return [];
+            if (Array.isArray(c.memos) && c.memos.length > 0) {
+                return c.memos.map(m => String(m || "").trim()).filter(Boolean);
             }
-          } else {
-            state.selectedKey = "";
-          }
-        } else {
-          state.selectedKey = "";
+            const raw = String(c.memo || "").trim();
+            if (!raw) return [];
+            return raw.split(" || ").map(m => String(m || "").trim()).filter(Boolean);
         }
 
-        renderList();
-        renderDetail();
-        if (notify) showToast("최신 단골 현황을 불러왔습니다.");
-      } catch (e) {
-        badge.textContent = "오류";
-        showToast("서버 연결을 확인해 주세요.");
-      }
-    }
+        function getAdminKey() {
+            return localStorage.getItem(STORAGE_KEY) || "";
+        }
 
-    function onSearchInput() {
-      if (state.memoBusy) return;
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      state.query = q;
-      document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
+        function openAuthModal() {
+            document.getElementById("adminKeyInput").value = getAdminKey();
+            document.getElementById("authModal").style.display = "flex";
+        }
 
-      if (!q) {
-        state.selectedKey = "";
-        state.editingMemoIndex = -1;
-      } else {
-        const matched = getFiltered();
-        state.selectedKey = matched.length > 0 ? matched[0].key : "";
-        state.editingMemoIndex = -1;
-      }
+        function saveAdminKey() {
+            const v = document.getElementById("adminKeyInput").value.trim();
+            if (!v) return showToast("인증키를 입력해 주세요.");
+            localStorage.setItem(STORAGE_KEY, v);
+            document.getElementById("authModal").style.display = "none";
+            loadInventory(true);
+        }
 
-      renderList();
-      renderDetail();
-    }
+        async function loadInventory(notify = false) {
+            const key = getAdminKey();
+            if (!key) {
+                openAuthModal();
+                return;
+            }
+            const badge = document.getElementById("connBadge");
+            try {
+                const url = `${SCRIPT_URL}?action=getRegularInventory&adminKey=${encodeURIComponent(key)}&_t=${Date.now()}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.result !== "success") {
+                    badge.textContent = "인증 필요";
+                    showToast(data.message || "인증에 실패했습니다.");
+                    openAuthModal();
+                    return;
+                }
+                state.customers = (data.customers || []).map(c => Object.assign({}, c, {
+                    memos: normalizeCustomerMemos(c)
+                }));
+                badge.textContent = `단골 ${state.customers.length}명`;
+                state.couponTemplates = data.couponTemplates || [];
+                state.defaultExpireDays = data.defaultExpireDays || 14;
 
-    function clearSearch() {
-      if (state.memoBusy) return;
-      document.getElementById("searchInput").value = "";
-      state.query = "";
-      state.selectedKey = "";
-      state.editingMemoIndex = -1;
-      document.getElementById("clearSearchBtn").style.display = "none";
-      renderList();
-      renderDetail();
-    }
+                if (state.query) {
+                    const matched = getFiltered();
+                    if (matched.length > 0) {
+                        if (!matched.some(x => x.key === state.selectedKey)) {
+                            state.selectedKey = matched[0].key;
+                        }
+                    } else {
+                        state.selectedKey = "";
+                    }
+                } else {
+                    state.selectedKey = "";
+                }
 
-    function getFiltered() {
-      if (!state.query) return [];
-      return state.customers.filter(c => {
-        const memosJoined = normalizeCustomerMemos(c).join(" ");
-        const hay = [c.key, c.nickname, c.kakaoId, c.phone, c.tier, memosJoined].join(" ").toLowerCase();
-        return hay.indexOf(state.query) !== -1;
-      });
-    }
+                renderList();
+                renderDetail();
+                if (notify) showToast("최신 단골 현황을 불러왔습니다.");
+            } catch (e) {
+                badge.textContent = "오류";
+                showToast("서버 연결을 확인해 주세요.");
+            }
+        }
 
-    function renderList() {
-      const box = document.getElementById("customerList");
-      if (!state.query) {
-        box.innerHTML = `<div class="empty-state">닉네임이나 휴대폰 뒷번호를 검색해 주세요.</div>`;
-        return;
-      }
-      const rows = getFiltered();
-      if (!rows.length) {
-        box.innerHTML = `<div class="empty-state">일치하는 단골이 없습니다.</div>`;
-        return;
-      }
-      box.innerHTML = rows.map(c => {
-        const active = c.key === state.selectedKey ? "active" : "";
-        const cpTag = c.availableCouponCount > 0
-          ? `<span class="c-badge has">쿠폰 ${c.availableCouponCount}장</span>`
-          : `<span class="c-badge zero">쿠폰 0장</span>`;
-        return `
+        function onSearchInput() {
+            if (state.memoBusy) return;
+            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+            state.query = q;
+            document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
+
+            if (!q) {
+                state.selectedKey = "";
+                state.editingMemoIndex = -1;
+            } else {
+                const matched = getFiltered();
+                state.selectedKey = matched.length > 0 ? matched[0].key : "";
+                state.editingMemoIndex = -1;
+            }
+
+            renderList();
+            renderDetail();
+        }
+
+        function clearSearch() {
+            if (state.memoBusy) return;
+            document.getElementById("searchInput").value = "";
+            state.query = "";
+            state.selectedKey = "";
+            state.editingMemoIndex = -1;
+            document.getElementById("clearSearchBtn").style.display = "none";
+            renderList();
+            renderDetail();
+        }
+
+        function getFiltered() {
+            if (!state.query) return [];
+            return state.customers.filter(c => {
+                const memosJoined = normalizeCustomerMemos(c).join(" ");
+                const hay = [c.key, c.nickname, c.kakaoId, c.phone, c.tier, memosJoined].join(" ").toLowerCase();
+                return hay.indexOf(state.query) !== -1;
+            });
+        }
+
+        function renderList() {
+            const box = document.getElementById("customerList");
+            if (!state.query) {
+                box.innerHTML = `<div class="empty-state">닉네임이나 휴대폰 뒷번호를 검색해 주세요.</div>`;
+                return;
+            }
+            const rows = getFiltered();
+            if (!rows.length) {
+                box.innerHTML = `<div class="empty-state">일치하는 단골이 없습니다.</div>`;
+                return;
+            }
+            box.innerHTML = rows.map(c => {
+                const active = c.key === state.selectedKey ? "active" : "";
+                const cpTag = c.availableCouponCount > 0
+                    ? `<span class="c-badge has">쿠폰 ${c.availableCouponCount}장</span>`
+                    : `<span class="c-badge zero">쿠폰 0장</span>`;
+                return `
           <div class="c-item ${active}" onclick="selectCustomer('${esc(c.key)}')">
             <div class="c-left">
               <div class="c-title-line">${esc(c.nickname)}</div>
@@ -953,73 +960,59 @@
             </div>
           </div>
         `;
-      }).join("");
-    }
+            }).join("");
+        }
 
-    function selectCustomer(key) {
-      if (state.memoBusy) return;
-      state.selectedKey = key;
-      state.editingMemoIndex = -1;
-      renderList();
-      renderDetail();
-    }
+        function selectCustomer(key) {
+            if (state.memoBusy) return;
+            state.selectedKey = key;
+            state.editingMemoIndex = -1;
+            renderList();
+            renderDetail();
+        }
 
-    function switchSubTab(tab) {
-      if (state.memoBusy) return;
-      state.activeTab = tab;
-      state.editingMemoIndex = -1;
-      renderDetail();
-    }
+        function switchSubTab(tab) {
+            if (state.memoBusy) return;
+            state.activeTab = tab;
+            state.editingMemoIndex = -1;
+            renderDetail();
+        }
 
-    function pickPreset(name, discount, el) {
-      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("selected"));
-      if (el) el.classList.add("selected");
-      document.getElementById("giftName").value = name;
-      document.getElementById("giftDiscount").value = discount;
-    }
+        function startEditMemo(idx) {
+            if (state.memoBusy) return;
+            state.editingMemoIndex = idx;
+            renderDetail();
+        }
 
-    function startEditMemo(idx) {
-      if (state.memoBusy) return;
-      state.editingMemoIndex = idx;
-      renderDetail();
-    }
+        function cancelEditMemo() {
+            if (state.memoBusy) return;
+            state.editingMemoIndex = -1;
+            renderDetail();
+        }
 
-    function cancelEditMemo() {
-      if (state.memoBusy) return;
-      state.editingMemoIndex = -1;
-      renderDetail();
-    }
+        function renderDetail() {
+            const root = document.getElementById("detailRoot");
+            if (!state.query) {
+                root.innerHTML = `<div class="empty-state">단골을 검색해 주세요.</div>`;
+                return;
+            }
+            const c = state.customers.find(x => x.key === state.selectedKey);
+            if (!c) {
+                root.innerHTML = `<div class="empty-state">검색된 단골 정보가 없습니다.</div>`;
+                return;
+            }
 
-    function renderDetail() {
-      const root = document.getElementById("detailRoot");
-      if (!state.query) {
-        root.innerHTML = `<div class="empty-state">단골을 검색해 주세요.</div>`;
-        return;
-      }
-      const c = state.customers.find(x => x.key === state.selectedKey);
-      if (!c) {
-        root.innerHTML = `<div class="empty-state">검색된 단골 정보가 없습니다.</div>`;
-        return;
-      }
+            const memos = normalizeCustomerMemos(c);
+            const activeCoupons = c.coupons.filter(x => x.status === "사용가능");
+            const pastCoupons = c.coupons.filter(x => x.status !== "사용가능");
+            const orderedCoupons = [...activeCoupons, ...pastCoupons];
+            const busy = state.memoBusy;
 
-      const memos = normalizeCustomerMemos(c);
-      const activeCoupons = c.coupons.filter(x => x.status === "사용가능");
-      const pastCoupons = c.coupons.filter(x => x.status !== "사용가능");
-      const orderedCoupons = [...activeCoupons, ...pastCoupons];
-      const defTpl = state.couponTemplates[0] || { name: "단골 감사 쿠폰", discount: 2000 };
-      const busy = state.memoBusy;
-
-      const presetsHtml = state.couponTemplates.map((t, idx) => `
-        <button type="button" class="preset-btn ${idx === 0 ? "selected" : ""}" onclick="pickPreset('${esc(t.name)}', ${t.discount}, this)">
-          ${esc(t.name)} (-${formatWon(t.discount)})
-        </button>
-      `).join("");
-
-      const couponsHtml = orderedCoupons.length === 0
-        ? `<div class="empty-state" style="padding:18px 8px;">보유 쿠폰이 없습니다. 아래에서 바로 지급해 보세요.</div>`
-        : orderedCoupons.map(cp => {
-            const used = cp.status !== "사용가능";
-            return `
+            const couponsHtml = orderedCoupons.length === 0
+                ? `<div class="empty-state" style="padding:18px 8px;">보유 쿠폰이 없습니다. 위에서 바로 지급해 보세요.</div>`
+                : orderedCoupons.map(cp => {
+                    const used = cp.status !== "사용가능";
+                    return `
               <div class="cp-card ${used ? "used" : ""}">
                 <div class="cp-top">
                   <span class="cp-amt">-${formatWon(cp.discount)}</span>
@@ -1029,14 +1022,14 @@
                 <div class="cp-exp">만료 ${esc(cp.expiresAt || "-")}</div>
               </div>
             `;
-          }).join("");
+                }).join("");
 
-      const memosHtml = memos.length === 0
-        ? `<div class="empty-state" style="padding:14px 8px;">등록된 메모가 없습니다. 고객 성향이나 요청사항을 추가해 보세요.</div>`
-        : memos.map((m, idx) => {
-            if (state.editingMemoIndex === idx) {
-              const editLabel = (busy && state.memoBusyAction === "edit") ? "저장중..." : "완료";
-              return `
+            const memosHtml = memos.length === 0
+                ? `<div class="empty-state" style="padding:14px 8px;">등록된 메모가 없습니다. 고객 성향이나 요청사항을 추가해 보세요.</div>`
+                : memos.map((m, idx) => {
+                    if (state.editingMemoIndex === idx) {
+                        const editLabel = (busy && state.memoBusyAction === "edit") ? "저장중..." : "완료";
+                        return `
                 <div class="memo-item">
                   <input id="editMemoInput" class="inp-dark" type="text" value="${esc(m)}" ${busy ? "disabled" : ""} onkeydown="if(event.key==='Enter') commitEditMemo(${idx})" />
                   <div class="memo-actions">
@@ -1045,9 +1038,9 @@
                   </div>
                 </div>
               `;
-            }
-            const delLabel = (busy && state.memoBusyAction === "delete") ? "삭제중..." : "삭제";
-            return `
+                    }
+                    const delLabel = (busy && state.memoBusyAction === "delete") ? "삭제중..." : "삭제";
+                    return `
               <div class="memo-item">
                 <span class="memo-text">• ${esc(m)}</span>
                 <div class="memo-actions">
@@ -1056,11 +1049,11 @@
                 </div>
               </div>
             `;
-          }).join("");
+                }).join("");
 
-      const ordersHtml = c.recentOrders.length === 0
-        ? `<div class="empty-state" style="padding:18px 8px;">최근 주문 내역이 없습니다.</div>`
-        : c.recentOrders.map(o => `
+            const ordersHtml = c.recentOrders.length === 0
+                ? `<div class="empty-state" style="padding:18px 8px;">최근 주문 내역이 없습니다.</div>`
+                : c.recentOrders.map(o => `
             <div class="order-row">
               <div class="order-main">
                 <div class="order-title">${esc(o.menu)} · ${esc(o.cookType)}</div>
@@ -1073,34 +1066,20 @@
             </div>
           `).join("");
 
-      const addLabel = (busy && state.memoBusyAction === "add") ? "추가중..." : "추가";
-      const memoHintText = busy ? "시트 반영 중..." : "최신순 · 단골장부 K열 동기화";
+            const addLabel = (busy && state.memoBusyAction === "add") ? "추가중..." : "추가";
+            const memoHintText = busy ? "시트 반영 중..." : "최신순 · 단골장부 K열 동기화";
 
-      const bodyHtml = state.activeTab === "inventory"
-        ? `
+            const bodyHtml = state.activeTab === "inventory"
+                ? `
           <div class="tab-pane">
             <div class="sec-label-row">
               <span class="sec-label">쿠폰 인벤토리 (사용가능 ${activeCoupons.length}장)</span>
               <span class="sec-hint">최근 방문 ${esc(c.lastVisit || "-")}</span>
             </div>
             <div class="coupon-grid">${couponsHtml}</div>
-
-            <div class="sec-label-row" style="margin-top:4px;">
-              <span class="sec-label">쿠폰 즉시 지급</span>
-              <span class="sec-hint">발급 즉시 고객 적용</span>
-            </div>
-            <div class="gift-panel">
-              <div class="preset-chips">${presetsHtml}</div>
-              <div class="gift-inputs">
-                <input id="giftName" class="inp-dark" type="text" value="${esc(defTpl.name)}" placeholder="쿠폰명" />
-                <input id="giftDiscount" class="inp-dark" type="number" step="500" value="${defTpl.discount}" placeholder="할인금액" />
-                <input id="giftDays" class="inp-dark" type="number" value="${state.defaultExpireDays}" placeholder="유효일" />
-                <button id="grantBtn" type="button" class="btn-gold" onclick="grantCoupon()">지급</button>
-              </div>
-            </div>
           </div>
         `
-        : `
+                : `
           <div class="tab-pane">
             <div class="sec-label-row">
               <span class="sec-label">고객 성향 메모 (${memos.length}개)</span>
@@ -1120,7 +1099,7 @@
           </div>
         `;
 
-      root.innerHTML = `
+            root.innerHTML = `
         <div class="hero-compact">
           <div class="hero-row">
             <div class="hero-identity">
@@ -1137,6 +1116,19 @@
           </div>
         </div>
 
+        <div class="quick-grant-bar">
+          <div class="sec-label-row">
+            <span class="sec-label">쿠폰 즉시 지급</span>
+            <span class="sec-hint">쿠폰명 · 가격 · 만료일(일)</span>
+          </div>
+          <div class="gift-inputs">
+            <input id="giftName" class="inp-dark" type="text" value="" placeholder="쿠폰명 입력" />
+            <input id="giftDiscount" class="inp-dark" type="number" step="500" value="" placeholder="할인금액(원)" />
+            <input id="giftDays" class="inp-dark" type="number" value="${state.defaultExpireDays}" placeholder="유효일(일)" />
+            <button id="grantBtn" type="button" class="btn-gold" onclick="grantCoupon()">지급</button>
+          </div>
+        </div>
+
         <div class="subtabs">
           <button type="button" class="subtab-btn ${state.activeTab === "inventory" ? "active" : ""}" ${busy ? "disabled" : ""} onclick="switchSubTab('inventory')">
             쿠폰 · 선물 <span class="c-badge has" style="margin:0;">${activeCoupons.length}</span>
@@ -1148,128 +1140,129 @@
 
         ${bodyHtml}
       `;
-    }
+        }
 
-    async function syncMemosToServer(c, nextMemos, toastMsg, actionKind) {
-      if (state.memoBusy) return;
-      state.memoBusy = true;
-      state.memoBusyAction = actionKind || "";
-      renderDetail();
+        async function syncMemosToServer(c, nextMemos, toastMsg, actionKind) {
+            if (state.memoBusy) return;
+            state.memoBusy = true;
+            state.memoBusyAction = actionKind || "";
+            renderDetail();
 
-      const cleaned = nextMemos.map(m => String(m || "").trim()).filter(Boolean);
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "saveRegularMemo",
-            adminKey: getAdminKey(),
-            key: c.key,
-            memo: cleaned.join(" || "),
-            memos: cleaned
-          })
+            const cleaned = nextMemos.map(m => String(m || "").trim()).filter(Boolean);
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "saveRegularMemo",
+                        adminKey: getAdminKey(),
+                        key: c.key,
+                        memo: cleaned.join(" || "),
+                        memos: cleaned
+                    })
+                });
+                const data = await res.json();
+                if (data.result === "success") {
+                    c.memos = Array.isArray(data.memos) ? data.memos : cleaned;
+                    c.memo = data.memo !== undefined ? data.memo : c.memos.join(" || ");
+                    state.editingMemoIndex = -1;
+                    showToast(toastMsg || "메모가 반영되었습니다.");
+                } else {
+                    showToast(data.message || "메모 저장 실패");
+                }
+            } catch (e) {
+                showToast("메모 저장 중 오류가 발생했습니다.");
+            } finally {
+                state.memoBusy = false;
+                state.memoBusyAction = "";
+                renderDetail();
+            }
+        }
+
+        async function addMemo() {
+            if (state.memoBusy) return;
+            const c = state.customers.find(x => x.key === state.selectedKey);
+            if (!c) return;
+            const inp = document.getElementById("newMemoInput");
+            const text = inp ? inp.value.trim() : "";
+            if (!text) return showToast("메모 내용을 입력해 주세요.");
+            const next = [text, ...normalizeCustomerMemos(c)];
+            await syncMemosToServer(c, next, "메모가 최상단에 추가되었습니다.", "add");
+        }
+
+        async function commitEditMemo(idx) {
+            if (state.memoBusy) return;
+            const c = state.customers.find(x => x.key === state.selectedKey);
+            if (!c) return;
+            const inp = document.getElementById("editMemoInput");
+            const text = inp ? inp.value.trim() : "";
+            const next = [...normalizeCustomerMemos(c)];
+            if (!text) {
+                next.splice(idx, 1);
+            } else {
+                next[idx] = text;
+            }
+            await syncMemosToServer(c, next, "메모가 수정되었습니다.", "edit");
+        }
+
+        async function deleteMemo(idx) {
+            if (state.memoBusy) return;
+            const c = state.customers.find(x => x.key === state.selectedKey);
+            if (!c) return;
+            const next = [...normalizeCustomerMemos(c)];
+            next.splice(idx, 1);
+            await syncMemosToServer(c, next, "메모가 삭제되었습니다.", "delete");
+        }
+
+        async function grantCoupon() {
+            const c = state.customers.find(x => x.key === state.selectedKey);
+            if (!c) return;
+            const couponName = document.getElementById("giftName").value.trim();
+            const discountAmount = Number(document.getElementById("giftDiscount").value) || 0;
+            const expireDays = Number(document.getElementById("giftDays").value) || 14;
+            if (!couponName || discountAmount <= 0) {
+                return showToast("쿠폰명과 할인금액을 확인해 주세요.");
+            }
+            const btn = document.getElementById("grantBtn");
+            btn.disabled = true;
+            btn.textContent = "처리중";
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "grantRegularCoupon",
+                        adminKey: getAdminKey(),
+                        key: c.key,
+                        nickname: c.nickname,
+                        kakaoId: c.kakaoId,
+                        couponName,
+                        discountAmount,
+                        expireDays,
+                        issueType: "VIP_GIFT"
+                    })
+                });
+                const data = await res.json();
+                if (data.result === "success") {
+                    showToast(data.message || "쿠폰 지급 완료");
+                    await loadInventory(false);
+                } else {
+                    showToast(data.message || "지급 실패");
+                }
+            } catch (e) {
+                showToast("요청 중 오류가 발생했습니다.");
+            } finally {
+                if (document.getElementById("grantBtn")) {
+                    document.getElementById("grantBtn").disabled = false;
+                    document.getElementById("grantBtn").textContent = "지급";
+                }
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadInventory(false);
         });
-        const data = await res.json();
-        if (data.result === "success") {
-          c.memos = Array.isArray(data.memos) ? data.memos : cleaned;
-          c.memo = data.memo !== undefined ? data.memo : c.memos.join(" || ");
-          state.editingMemoIndex = -1;
-          showToast(toastMsg || "메모가 반영되었습니다.");
-        } else {
-          showToast(data.message || "메모 저장 실패");
-        }
-      } catch (e) {
-        showToast("메모 저장 중 오류가 발생했습니다.");
-      } finally {
-        state.memoBusy = false;
-        state.memoBusyAction = "";
-        renderDetail();
-      }
-    }
-
-    async function addMemo() {
-      if (state.memoBusy) return;
-      const c = state.customers.find(x => x.key === state.selectedKey);
-      if (!c) return;
-      const inp = document.getElementById("newMemoInput");
-      const text = inp ? inp.value.trim() : "";
-      if (!text) return showToast("메모 내용을 입력해 주세요.");
-      const next = [text, ...normalizeCustomerMemos(c)];
-      await syncMemosToServer(c, next, "메모가 최상단에 추가되었습니다.", "add");
-    }
-
-    async function commitEditMemo(idx) {
-      if (state.memoBusy) return;
-      const c = state.customers.find(x => x.key === state.selectedKey);
-      if (!c) return;
-      const inp = document.getElementById("editMemoInput");
-      const text = inp ? inp.value.trim() : "";
-      const next = [...normalizeCustomerMemos(c)];
-      if (!text) {
-        next.splice(idx, 1);
-      } else {
-        next[idx] = text;
-      }
-      await syncMemosToServer(c, next, "메모가 수정되었습니다.", "edit");
-    }
-
-    async function deleteMemo(idx) {
-      if (state.memoBusy) return;
-      const c = state.customers.find(x => x.key === state.selectedKey);
-      if (!c) return;
-      const next = [...normalizeCustomerMemos(c)];
-      next.splice(idx, 1);
-      await syncMemosToServer(c, next, "메모가 삭제되었습니다.", "delete");
-    }
-
-    async function grantCoupon() {
-      const c = state.customers.find(x => x.key === state.selectedKey);
-      if (!c) return;
-      const couponName = document.getElementById("giftName").value.trim();
-      const discountAmount = Number(document.getElementById("giftDiscount").value) || 0;
-      const expireDays = Number(document.getElementById("giftDays").value) || 14;
-      if (!couponName || discountAmount <= 0) {
-        return showToast("쿠폰명과 할인금액을 확인해 주세요.");
-      }
-      const btn = document.getElementById("grantBtn");
-      btn.disabled = true;
-      btn.textContent = "처리중";
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "grantRegularCoupon",
-            adminKey: getAdminKey(),
-            key: c.key,
-            nickname: c.nickname,
-            kakaoId: c.kakaoId,
-            couponName,
-            discountAmount,
-            expireDays,
-            issueType: "VIP_GIFT"
-          })
-        });
-        const data = await res.json();
-        if (data.result === "success") {
-          showToast(data.message || "쿠폰 지급 완료");
-          await loadInventory(false);
-        } else {
-          showToast(data.message || "지급 실패");
-        }
-      } catch (e) {
-        showToast("요청 중 오류가 발생했습니다.");
-      } finally {
-        if (document.getElementById("grantBtn")) {
-          document.getElementById("grantBtn").disabled = false;
-          document.getElementById("grantBtn").textContent = "지급";
-        }
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      loadInventory(false);
-    });
-  </script>
+    </script>
 </body>
+
 </html>
