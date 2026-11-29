@@ -67,8 +67,15 @@
         }
 
         @keyframes popupBounce {
-            0% { transform: scale(0.92); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            0% {
+                transform: scale(0.92);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
         .popup-badge {
@@ -232,9 +239,20 @@
         }
 
         @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-            70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 5px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
         }
 
         .badge-text {
@@ -307,10 +325,10 @@
             font-weight: bold;
         }
 
-.order-list {
+        .order-list {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
         }
 
         .order-item {
@@ -337,24 +355,24 @@
         .order-info {
             flex: 1;
             min-width: 0;
-            padding: 5px 8px;
+            padding: 4px 7px;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
         }
 
         .top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 4px 6px;
+            gap: 4px;
             flex-wrap: wrap;
         }
 
         .meta-inline-group {
             display: flex;
             align-items: center;
-            gap: 4px 6px;
+            gap: 3px 5px;
             flex-wrap: wrap;
             flex: 1;
             min-width: 0;
@@ -363,16 +381,16 @@
         .time-group {
             display: flex;
             align-items: center;
-            gap: 4px 6px;
+            gap: 3px 5px;
             flex-wrap: wrap;
         }
 
         .time-tag {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 800;
             color: var(--accent-gold);
-            letter-spacing: -0.02em;
-            line-height: 1.2;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
             white-space: nowrap;
         }
 
@@ -380,21 +398,23 @@
             background: rgba(236, 72, 153, 0.15);
             color: #f472b6;
             border: 1px solid rgba(236, 72, 153, 0.3);
-            font-size: 0.58rem;
-            padding: 1px 5px;
-            border-radius: 4px;
+            font-size: 0.55rem;
+            padding: 1px 4px;
+            border-radius: 3px;
             font-weight: 700;
-            line-height: 1.2;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
         }
 
         .nickname-inline {
-            font-size: 0.68rem;
+            font-size: 0.62rem;
             color: var(--text-main);
             font-weight: 700;
-            line-height: 1.2;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
@@ -410,17 +430,17 @@
         .coupon-badge {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
+            gap: 2px;
             background: linear-gradient(135deg, rgba(197, 160, 89, 0.22) 0%, rgba(197, 160, 89, 0.08) 100%);
             color: #f3d79b;
             border: 1px solid rgba(197, 160, 89, 0.48);
             box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.12);
-            font-size: 0.6rem;
-            padding: 1px 6px;
-            border-radius: 4px;
+            font-size: 0.56rem;
+            padding: 1px 5px;
+            border-radius: 3px;
             font-weight: 700;
             letter-spacing: -0.02em;
-            line-height: 1.2;
+            line-height: 1.15;
             white-space: normal;
             word-break: break-word;
         }
@@ -430,11 +450,12 @@
             background: var(--surface-sub);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            font-size: 0.62rem;
+            font-size: 0.58rem;
             font-weight: 700;
-            padding: 1px 5px;
-            border-radius: 4px;
-            line-height: 1.2;
+            padding: 1px 4px;
+            border-radius: 3px;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -446,10 +467,11 @@
         }
 
         .menu-text {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 800;
             color: var(--text-main);
-            line-height: 1.25;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
             white-space: normal;
             word-break: keep-all;
             overflow-wrap: anywhere;
@@ -459,32 +481,32 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 1px;
-            gap: 6px;
+            margin-top: 0;
+            gap: 4px;
             flex-wrap: wrap;
         }
 
         .sub-info-group {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
         }
 
         .sauce-text {
-            font-size: 0.66rem;
+            font-size: 0.62rem;
             color: #fb923c;
             font-weight: 700;
-            line-height: 1.2;
+            line-height: 1.15;
             white-space: normal;
             word-break: break-word;
         }
 
         .nickname-text {
-            font-size: 0.68rem;
+            font-size: 0.62rem;
             color: var(--text-sub);
             font-weight: 600;
-            line-height: 1.2;
+            line-height: 1.15;
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
@@ -493,22 +515,22 @@
         .price-group {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
             margin-left: auto;
             flex-shrink: 0;
         }
 
         .price-tag {
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 800;
             color: #4ade80;
             background: rgba(74, 222, 128, 0.12);
             border: 1px solid rgba(74, 222, 128, 0.25);
-            padding: 1px 6px;
-            border-radius: 5px;
+            padding: 1px 5px;
+            border-radius: 4px;
             white-space: nowrap;
             letter-spacing: -0.02em;
-            line-height: 1.2;
+            line-height: 1.15;
             display: inline-flex;
             align-items: center;
             gap: 3px;
@@ -522,7 +544,7 @@
         }
 
         .price-discount-sub {
-            font-size: 0.58rem;
+            font-size: 0.55rem;
             font-weight: 700;
             color: #4ade80;
             letter-spacing: -0.02em;
@@ -532,17 +554,17 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 3px;
-            padding: 3px 4px;
+            gap: 2px;
+            padding: 3px;
             background: rgba(0, 0, 0, 0.3);
             flex-shrink: 0;
             border-left: 1px solid var(--border-color);
         }
 
         .btn-status {
-            width: 54px;
-            height: 25px;
-            font-size: 0.62rem;
+            width: 52px;
+            height: 22px;
+            font-size: 0.58rem;
             font-weight: 700;
             border: none;
             border-radius: 4px;
@@ -567,9 +589,9 @@
         }
 
         .btn-done {
-            width: 54px;
-            height: 25px;
-            font-size: 0.62rem;
+            width: 52px;
+            height: 22px;
+            font-size: 0.58rem;
             font-weight: 700;
             border: none;
             border-radius: 4px;
@@ -629,10 +651,13 @@
                 </div>
             </div>
 
-            <div class="status-badge">대기: <span id="unconfirmedCount" style="color:#ef4444; font-weight:bold;">0</span> / 총
-                <span id="totalCount">0</span></div>
+            <div class="status-badge">대기: <span id="unconfirmedCount" style="color:#ef4444; font-weight:bold;">0</span>
+                / 총
+                <span id="totalCount">0</span>
+            </div>
 
-            <button type="button" id="netStatusBadge" class="net-status-badge" onclick="manualSyncNow()" title="누르면 즉시 동기화">
+            <button type="button" id="netStatusBadge" class="net-status-badge" onclick="manualSyncNow()"
+                title="누르면 즉시 동기화">
                 <span class="net-dot"></span>
                 <span id="netStatusText">대기 중</span>
             </button>
@@ -643,8 +668,10 @@
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center;">
         <div
             style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 26px; width: 330px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); text-align: center; color: #fff;">
-            <h3 id="modal-title" style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--accent-gold);">수령 완료 처리</h3>
-            <p id="modal-desc" style="margin: 0 0 22px 0; font-size: 14px; color: var(--text-sub); line-height: 1.5;">고객에게 돈가스를 전달하고<br>수령 완료 처리하시겠습니까?</p>
+            <h3 id="modal-title"
+                style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--accent-gold);">수령 완료 처리</h3>
+            <p id="modal-desc" style="margin: 0 0 22px 0; font-size: 14px; color: var(--text-sub); line-height: 1.5;">
+                고객에게 돈가스를 전달하고<br>수령 완료 처리하시겠습니까?</p>
             <div style="display: flex; gap: 8px;">
                 <button id="modal-cancel-btn"
                     style="flex: 1; padding: 11px; background: var(--surface-sub); color: var(--text-sub); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: 700;">취소</button>
@@ -689,7 +716,7 @@
                     const audio = new Audio(src);
                     audio.preload = 'auto';
                     audio.volume = 0.85;
-                    try { audio.load(); } catch (e) {}
+                    try { audio.load(); } catch (e) { }
                     pool.push(audio);
                 }
                 __kitchenSoundPools[key] = pool;
@@ -713,12 +740,12 @@
                 const audio = pool[idx];
                 audio.muted = false;
                 audio.volume = 0.85;
-                try { audio.currentTime = 0; } catch (e) {}
+                try { audio.currentTime = 0; } catch (e) { }
                 const p = audio.play();
                 if (p && typeof p.catch === 'function') {
-                    p.catch(() => {});
+                    p.catch(() => { });
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function playNewOrderSound() {
@@ -893,7 +920,7 @@
                         localStorage.setItem("jnal_kakao_id", normUrl);
                         sessionStorage.setItem("jnal_kakao_id", normUrl);
                         localStorage.setItem("donkatsu_kakao_id", normUrl);
-                    } catch (e) {}
+                    } catch (e) { }
                     return normUrl;
                 }
             }
@@ -1038,12 +1065,12 @@
             const script = document.createElement('script');
 
             const cleanup = () => {
-                window[callbackName] = function () {};
+                window[callbackName] = function () { };
                 if (script.parentNode) {
-                    try { script.parentNode.removeChild(script); } catch (e) {}
+                    try { script.parentNode.removeChild(script); } catch (e) { }
                 }
                 setTimeout(() => {
-                    try { delete window[callbackName]; } catch (e) {}
+                    try { delete window[callbackName]; } catch (e) { }
                 }, 60000);
             };
 
@@ -1274,6 +1301,7 @@
             document.getElementById('unconfirmedCount').innerText = unconfirmedCnt;
             document.getElementById('totalCount').innerText = orders.length;
         }
+        
         function toggleStatus(rowIndex, currentStatus) {
             if (!isAdminAuthenticated) return;
             __preloadKitchenSounds();
@@ -1332,7 +1360,7 @@
             }
         }
 
-        window.addEventListener('click', function(e) {
+        window.addEventListener('click', function (e) {
             const container = document.querySelector('.online-status-container');
             if (container && !container.contains(e.target)) {
                 const panel = document.getElementById('onlineDropdownPanel');
@@ -1345,7 +1373,7 @@
         function fetchActiveUsers() {
             if (!isAdminAuthenticated || isFetchingActiveUsers) return;
             isFetchingActiveUsers = true;
-            callGasAPI('getActiveUsers', {}, function(data) {
+            callGasAPI('getActiveUsers', {}, function (data) {
                 isFetchingActiveUsers = false;
                 if (!data || typeof data !== 'object') return;
                 if (data.result === 'error') {
