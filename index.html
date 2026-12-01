@@ -7502,29 +7502,30 @@
                     }
                 }
 
+                // 캐시에 'active_order'가 남아 있더라도 시트 삭제 여부를 먼저 확인하기 위해
+                // 오래된 예약완료 화면을 먼저 고정 표시하지 않고 로딩 스켈레톤을 유지합니다.
                 const cachedState = loadCustomerStateCache();
-                if (cachedSettings && cachedState) {
-                    if (cachedSettings.isClosed) {
-                        showClosedNoticeScreen();
-                        setLoadingSkeletonVisible(false);
-                    } else if (cachedState.type === 'active_order' && cachedState.reservation) {
-                        renderActiveReservationNotice(cachedState.reservation);
-                    } else if (cachedState.type === 'completed' && !isReservedSessionLocked() && !isDismissedCompletedForReorder()) {
-                        const pickupEl = document.getElementById('pickupCompletedNotice');
-                        const alreadyEl = document.getElementById('alreadyOrderedNotice');
-                        const topEl = document.getElementById('topNoticeBox');
-                        const formEl = document.getElementById('orderForm');
-                        const closedEl = document.getElementById('closedNotice');
-                        if (pickupEl) pickupEl.style.display = 'block';
-                        if (alreadyEl) alreadyEl.style.display = 'none';
-                        if (topEl) topEl.style.display = 'none';
-                        if (formEl) formEl.style.display = 'none';
-                        if (closedEl) closedEl.style.display = 'none';
-                        setLoadingSkeletonVisible(false);
-                    } else if (!isReservedSessionLocked() && !keepActiveMenuEditView()) {
-                        openNewOrderFormScreen();
-                        setLoadingSkeletonVisible(false);
-                    }
+                if (cachedSettings && cachedState && cachedSettings.isClosed) {
+                    showClosedNoticeScreen();
+                    setLoadingSkeletonVisible(false);
+                } else if (
+                    cachedSettings &&
+                    cachedState &&
+                    cachedState.type === 'completed' &&
+                    !isReservedSessionLocked() &&
+                    !isDismissedCompletedForReorder()
+                ) {
+                    const pickupEl = document.getElementById('pickupCompletedNotice');
+                    const alreadyEl = document.getElementById('alreadyOrderedNotice');
+                    const topEl = document.getElementById('topNoticeBox');
+                    const formEl = document.getElementById('orderForm');
+                    const closedEl = document.getElementById('closedNotice');
+                    if (pickupEl) pickupEl.style.display = 'block';
+                    if (alreadyEl) alreadyEl.style.display = 'none';
+                    if (topEl) topEl.style.display = 'none';
+                    if (formEl) formEl.style.display = 'none';
+                    if (closedEl) closedEl.style.display = 'none';
+                    setLoadingSkeletonVisible(false);
                 }
 
                 const savedNick = sess.identifier || localStorage.getItem('savedNickname') || (typeof TripleStorage !== 'undefined' && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('savedNickname') : '') || globalUserNickname || "";
@@ -7625,7 +7626,6 @@
                         renderActiveReservationNotice(reservationData);
                     }
                 } else {
-                    // 시트1에서 해당 예약건이 삭제되어 조회되지 않는 경우 -> 캐시/락 초기화 후 즉시 신규 예약 폼 표시
                     if (typeof clearReservedSessionLock === 'function') {
                         clearReservedSessionLock();
                     }
