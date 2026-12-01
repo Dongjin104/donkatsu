@@ -7467,6 +7467,13 @@
                 return true;
             };
 
+            // 네트워크가 느려도 로딩 화면이 너무 길어지지 않도록 안전 타이머 설정
+            const fastSkeletonTimer = setTimeout(() => {
+                if (typeof setLoadingSkeletonVisible === 'function') {
+                    setLoadingSkeletonVisible(false);
+                }
+            }, 1500);
+
             try {
                 purgeLegacyAdminKeyLocalStorage();
 
@@ -7477,6 +7484,7 @@
                 syncNicknameUI();
 
                 if (!sess || !sess.kakaoId) {
+                    clearTimeout(fastSkeletonTimer);
                     setLoadingSkeletonVisible(false);
                     hideAllMainContentSections();
                     showKakaoGateOverlay("login", "예약을 진행하려면 카카오톡 로그인이 필요합니다.");
@@ -7485,6 +7493,7 @@
                 }
 
                 if (enforcePhone4GateIfNeeded(sess)) {
+                    clearTimeout(fastSkeletonTimer);
                     setLoadingSkeletonVisible(false);
                     restoreScrollIfSafe();
                     return;
@@ -7496,36 +7505,37 @@
                 if (cachedSettings) {
                     applySettingsObject(cachedSettings);
                     if (cachedSettings.isBlocked) {
+                        clearTimeout(fastSkeletonTimer);
                         setLoadingSkeletonVisible(false);
                         restoreScrollIfSafe();
                         return;
                     }
                 }
 
-                // 캐시에 'active_order'가 남아 있더라도 시트 삭제 여부를 먼저 확인하기 위해
-                // 오래된 예약완료 화면을 먼저 고정 표시하지 않고 로딩 스켈레톤을 유지합니다.
                 const cachedState = loadCustomerStateCache();
-                if (cachedSettings && cachedState && cachedSettings.isClosed) {
-                    showClosedNoticeScreen();
-                    setLoadingSkeletonVisible(false);
-                } else if (
-                    cachedSettings &&
-                    cachedState &&
-                    cachedState.type === 'completed' &&
-                    !isReservedSessionLocked() &&
-                    !isDismissedCompletedForReorder()
-                ) {
-                    const pickupEl = document.getElementById('pickupCompletedNotice');
-                    const alreadyEl = document.getElementById('alreadyOrderedNotice');
-                    const topEl = document.getElementById('topNoticeBox');
-                    const formEl = document.getElementById('orderForm');
-                    const closedEl = document.getElementById('closedNotice');
-                    if (pickupEl) pickupEl.style.display = 'block';
-                    if (alreadyEl) alreadyEl.style.display = 'none';
-                    if (topEl) topEl.style.display = 'none';
-                    if (formEl) formEl.style.display = 'none';
-                    if (closedEl) closedEl.style.display = 'none';
-                    setLoadingSkeletonVisible(false);
+                if (cachedSettings && cachedState) {
+                    if (cachedSettings.isClosed) {
+                        showClosedNoticeScreen();
+                        setLoadingSkeletonVisible(false);
+                    } else if (cachedState.type === 'active_order' && cachedState.reservation) {
+                        renderActiveReservationNotice(cachedState.reservation);
+                        setLoadingSkeletonVisible(false);
+                    } else if (cachedState.type === 'completed' && !isReservedSessionLocked() && !isDismissedCompletedForReorder()) {
+                        const pickupEl = document.getElementById('pickupCompletedNotice');
+                        const alreadyEl = document.getElementById('alreadyOrderedNotice');
+                        const topEl = document.getElementById('topNoticeBox');
+                        const formEl = document.getElementById('orderForm');
+                        const closedEl = document.getElementById('closedNotice');
+                        if (pickupEl) pickupEl.style.display = 'block';
+                        if (alreadyEl) alreadyEl.style.display = 'none';
+                        if (topEl) topEl.style.display = 'none';
+                        if (formEl) formEl.style.display = 'none';
+                        if (closedEl) closedEl.style.display = 'none';
+                        setLoadingSkeletonVisible(false);
+                    } else if (!isReservedSessionLocked() && !keepActiveMenuEditView()) {
+                        openNewOrderFormScreen();
+                        setLoadingSkeletonVisible(false);
+                    }
                 }
 
                 const savedNick = sess.identifier || localStorage.getItem('savedNickname') || (typeof TripleStorage !== 'undefined' && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('savedNickname') : '') || globalUserNickname || "";
@@ -7548,6 +7558,7 @@
                 let data = null;
                 try { data = JSON.parse(text); } catch (e) { }
 
+                clearTimeout(fastSkeletonTimer);
                 setLoadingSkeletonVisible(false);
 
                 if (!data) {
@@ -7639,6 +7650,7 @@
                 startLiveCustomerSync();
                 restoreScrollIfSafe();
             } catch (err) {
+                clearTimeout(fastSkeletonTimer);
                 setLoadingSkeletonVisible(false);
                 if (!loadSettingsCache()) {
                     applySettingsObject({});
