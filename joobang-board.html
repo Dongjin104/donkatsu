@@ -35,71 +35,6 @@
             overflow-x: hidden;
         }
 
-        #blurOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100vh;
-            background: rgba(18, 18, 18, 0.45);
-            backdrop-filter: blur(2.5px);
-            -webkit-backdrop-filter: blur(2.5px);
-            z-index: 99999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            cursor: pointer;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-
-        .blur-popup-card {
-            background: var(--surface-color);
-            border: 1px solid rgba(197, 160, 89, 0.4);
-            border-radius: 20px;
-            padding: 44px 36px;
-            max-width: 380px;
-            width: 100%;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            text-align: center;
-            cursor: pointer;
-            animation: popupBounce 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes popupBounce {
-            0% { transform: scale(0.92); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .popup-badge {
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--accent-gold);
-            background: var(--accent-gold-bg);
-            padding: 5px 12px;
-            border-radius: 20px;
-            margin-bottom: 18px;
-            display: inline-block;
-            border: 1px solid rgba(197, 160, 89, 0.2);
-        }
-
-        .popup-title {
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 12px;
-            letter-spacing: -0.02em;
-        }
-
-        .popup-desc {
-            font-size: 14px;
-            color: var(--text-sub);
-            line-height: 1.6;
-            word-break: keep-all;
-        }
-
         header {
             display: flex;
             justify-content: space-between;
@@ -119,6 +54,12 @@
             letter-spacing: -0.02em;
         }
 
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .status-badge {
             background: var(--surface-sub);
             border: 1px solid var(--border-color);
@@ -126,6 +67,21 @@
             border-radius: 5px;
             font-size: 0.7rem;
             color: var(--text-sub);
+        }
+
+        .key-reset-btn {
+            background: var(--surface-sub);
+            border: 1px solid var(--border-color);
+            color: var(--text-sub);
+            padding: 3px 7px;
+            border-radius: 5px;
+            font-size: 0.68rem;
+            cursor: pointer;
+        }
+
+        .key-reset-btn:hover {
+            color: var(--text-main);
+            border-color: #555;
         }
 
         .online-status-container {
@@ -427,21 +383,68 @@
         .btn-done:active {
             background: #1d4ed8;
         }
+
+        #admin-key-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .admin-key-card {
+            background: var(--surface-color);
+            border: 1px solid rgba(197, 160, 89, 0.45);
+            border-radius: 14px;
+            padding: 24px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .admin-key-input {
+            width: 100%;
+            padding: 11px 12px;
+            margin: 14px 0 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-sub);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .admin-key-input:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .admin-key-err {
+            min-height: 18px;
+            font-size: 12px;
+            color: #f87171;
+            margin-bottom: 10px;
+        }
+
+        .admin-key-submit {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent-gold);
+            color: #121212;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+        }
     </style>
 </head>
 
 <body>
-
-    <div id="blurOverlay" onclick="startDashboard()">
-        <div class="blur-popup-card">
-            <div class="popup-badge">장날동천 시스템</div>
-            <div style="font-size: 2.5rem; margin-bottom: 12px;">🍳</div>
-            <h2 class="popup-title">주방 뷰를 시작합니다</h2>
-            <p class="popup-desc">
-                실시간 주문 접수 시스템이 준비되었습니다.<br>화면을 터치하여 대시보드를 활성화하세요.
-            </p>
-        </div>
-    </div>
 
     <header>
         <h1>🍳 장날동천 주방 뷰</h1>
@@ -464,9 +467,25 @@
             </div>
         </div>
 
-        <div class="status-badge">대기: <span id="unconfirmedCount" style="color:#ef4444; font-weight:bold;">0</span> / 총
-            <span id="totalCount">0</span></div>
+        <div class="header-right">
+            <div class="status-badge">대기: <span id="unconfirmedCount" style="color:#ef4444; font-weight:bold;">0</span> / 총
+                <span id="totalCount">0</span></div>
+            <button type="button" class="key-reset-btn" onclick="openAdminKeyModal('저장된 관리자 키를 변경합니다.')">키 변경</button>
+        </div>
     </header>
+
+    <div id="admin-key-modal">
+        <div class="admin-key-card">
+            <div style="font-size: 17px; font-weight: 800; color: var(--accent-gold);">🔐 관리자 키 입력</div>
+            <p id="admin-key-desc" style="font-size: 13px; color: var(--text-sub); margin-top: 8px; line-height: 1.45;">
+                최초 1회 입력하면 이 브라우저에 저장됩니다.
+            </p>
+            <input type="password" id="admin-key-input" class="admin-key-input" placeholder="관리자 키 입력" autocomplete="off"
+                onkeydown="if(event.key==='Enter') submitAdminKey()">
+            <div id="admin-key-err" class="admin-key-err"></div>
+            <button type="button" class="admin-key-submit" onclick="submitAdminKey()">확인 및 저장</button>
+        </div>
+    </div>
 
     <div id="custom-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center;">
@@ -489,13 +508,66 @@
 
     <script>
         const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyKvuhElltd2F0V2SdH615cQr5Ax5qA0Dt5ShOpcjNstoCzfQydnUGrqZ9gX1DmlPRoNw/exec";
-        const KAKAO_JS_KEY = "db06049bca3d739bbf1d8d9d0cad1b5b";
+        const ADMIN_STORAGE_KEY = "jnal_joobang_admin_key";
         let previousTotalCount = 0;
         let isInitialLoad = true;
         let lastOrderSignature = "";
         let lastActiveUsersSignature = "";
         let isFetchingOrders = false;
         let isFetchingActiveUsers = false;
+
+        function getSavedAdminKey() {
+            try {
+                return (localStorage.getItem(ADMIN_STORAGE_KEY) || "").trim();
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function setSavedAdminKey(key) {
+            try {
+                if (key) {
+                    localStorage.setItem(ADMIN_STORAGE_KEY, key);
+                } else {
+                    localStorage.removeItem(ADMIN_STORAGE_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function openAdminKeyModal(message, errorText = "") {
+            const modal = document.getElementById("admin-key-modal");
+            const desc = document.getElementById("admin-key-desc");
+            const input = document.getElementById("admin-key-input");
+            const errEl = document.getElementById("admin-key-err");
+            if (desc && message) desc.textContent = message;
+            if (errEl) errEl.textContent = errorText || "";
+            if (modal) modal.style.display = "flex";
+            if (input) {
+                input.value = getSavedAdminKey();
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        function closeAdminKeyModal() {
+            const modal = document.getElementById("admin-key-modal");
+            if (modal) modal.style.display = "none";
+        }
+
+        function submitAdminKey() {
+            const input = document.getElementById("admin-key-input");
+            const errEl = document.getElementById("admin-key-err");
+            const val = (input ? input.value : "").trim();
+            if (!val) {
+                if (errEl) errEl.textContent = "관리자 키를 입력하세요.";
+                return;
+            }
+            setSavedAdminKey(val);
+            if (errEl) errEl.textContent = "";
+            closeAdminKeyModal();
+            lastOrderSignature = "";
+            isInitialLoad = true;
+            fetchOrders();
+        }
 
         function escapeHtml(str) {
             return String(str === null || str === undefined ? '' : str)
@@ -570,20 +642,9 @@
             return audioCtx;
         }
 
-        function startDashboard() {
+        document.addEventListener('pointerdown', function () {
             getAudioContext();
-            const overlay = document.getElementById('blurOverlay');
-            if (overlay) {
-                overlay.style.opacity = '0';
-                overlay.style.visibility = 'hidden';
-                setTimeout(() => {
-                    overlay.style.display = 'none';
-                }, 400);
-            }
-            lastOrderSignature = "";
-            fetchOrders();
-            fetchActiveUsers();
-        }
+        }, { once: true });
 
         function playNewOrderSound() {
             try {
@@ -636,7 +697,11 @@
             };
 
             const kakaoId = getKakaoId();
+            const savedKey = getSavedAdminKey();
             const mergedParams = Object.assign({}, params);
+            if (savedKey && !mergedParams.adminKey) {
+                mergedParams.adminKey = savedKey;
+            }
             if (kakaoId && !mergedParams.kakaoId) {
                 mergedParams.kakaoId = kakaoId;
             }
@@ -664,12 +729,28 @@
             document.body.appendChild(script);
         }
 
+        function handleAuthErrorIfNeeded(data) {
+            if (data && typeof data === "object" && data.result === "error") {
+                const msg = String(data.message || "");
+                if (msg.indexOf("인증") !== -1 || msg.toLowerCase().indexOf("auth") !== -1 || msg.toLowerCase().indexOf("key") !== -1) {
+                    openAdminKeyModal("관리자 키가 없거나 일치하지 않습니다. 다시 입력하세요.", msg);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         function fetchOrders() {
+            if (!getSavedAdminKey()) {
+                openAdminKeyModal("최초 1회 관리자 키를 입력하면 저장됩니다.");
+                return;
+            }
             if (isFetchingOrders) return;
             isFetchingOrders = true;
             callGasAPI('getAdminOrderList', {}, function (data) {
                 isFetchingOrders = false;
                 if (data === null || data === undefined) return;
+                if (handleAuthErrorIfNeeded(data)) return;
                 const ordersList = Array.isArray(data)
                     ? data
                     : (data && Array.isArray(data.orders) ? data.orders : null);
@@ -797,6 +878,7 @@
             getAudioContext();
             const nextStatus = (currentStatus === '미확인') ? '확인' : '미확인';
             callGasAPI('updateOrderStatus', { rowIndex: String(rowIndex), status: nextStatus }, function (res) {
+                if (handleAuthErrorIfNeeded(res)) return;
                 lastOrderSignature = "";
                 fetchOrders();
             });
@@ -818,6 +900,7 @@
             newConfirmBtn.addEventListener('click', function () {
                 modal.style.display = 'none';
                 callGasAPI('updateOrderStatus', { rowIndex: String(rowIndex), status: '완료' }, function (res) {
+                    if (handleAuthErrorIfNeeded(res)) return;
                     lastOrderSignature = "";
                     fetchOrders();
                 });
@@ -888,6 +971,12 @@
                     }
                 }
             });
+        }
+
+        if (!getSavedAdminKey()) {
+            openAdminKeyModal("최초 1회 관리자 키를 입력하면 저장됩니다.");
+        } else {
+            fetchOrders();
         }
 
         setInterval(fetchActiveUsers, 5000);
