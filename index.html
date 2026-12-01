@@ -4572,6 +4572,15 @@
             try { localStorage.removeItem(RESERVED_LOCK_KEY); } catch (e) { }
             try { localStorage.removeItem("donkatsu_cached_customer_state_v2_kst"); } catch (e) { }
             try {
+                if (typeof TripleStorage !== 'undefined' && TripleStorage) {
+                    if (typeof TripleStorage.remove === 'function') {
+                        TripleStorage.remove(RESERVED_LOCK_KEY);
+                    } else if (typeof TripleStorage.save === 'function') {
+                        TripleStorage.save(RESERVED_LOCK_KEY, '');
+                    }
+                }
+            } catch (e) { }
+            try {
                 document.cookie = RESERVED_LOCK_KEY + "=; Max-Age=0; path=/; SameSite=Lax";
             } catch (e) { }
         }
@@ -7661,7 +7670,7 @@
                 restoreScrollIfSafe();
             }
         }
-        
+
         function showClosedNoticeScreen() {
             setLoadingSkeletonVisible(false);
             const setDisplay = (id, val) => {
