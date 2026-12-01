@@ -35,6 +35,71 @@
             overflow-x: hidden;
         }
 
+        #blurOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(18, 18, 18, 0.45);
+            backdrop-filter: blur(2.5px);
+            -webkit-backdrop-filter: blur(2.5px);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            cursor: pointer;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .blur-popup-card {
+            background: var(--surface-color);
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            border-radius: 20px;
+            padding: 44px 36px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            cursor: pointer;
+            animation: popupBounce 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popupBounce {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .popup-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            background: var(--accent-gold-bg);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            display: inline-block;
+            border: 1px solid rgba(197, 160, 89, 0.2);
+        }
+
+        .popup-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .popup-desc {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+
         header {
             display: flex;
             justify-content: space-between;
@@ -52,90 +117,6 @@
             font-size: 0.92rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            white-space: nowrap;
-        }
-
-        /* 상단 주방뷰 / 고객검색 탭 바 */
-        .view-tab-bar {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 4px;
-            margin-bottom: 6px;
-        }
-
-        .view-tab-btn {
-            flex: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            padding: 7px 10px;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--text-sub);
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-            white-space: nowrap;
-        }
-
-        .view-tab-btn:hover {
-            background: var(--surface-sub);
-            color: var(--text-main);
-        }
-
-        .view-tab-btn.active {
-            background: var(--accent-gold-bg);
-            border-color: rgba(197, 160, 89, 0.45);
-            color: var(--accent-gold);
-            font-weight: 800;
-        }
-
-        .vip-frame-wrap {
-            width: 100%;
-            height: calc(100vh - 102px);
-            min-height: 520px;
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .vip-frame-wrap iframe {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            display: block;
-            background: #0e1013;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .key-btn {
-            background: var(--surface-sub);
-            border: 1px solid var(--border-color);
-            padding: 3px 7px;
-            border-radius: 5px;
-            font-size: 0.68rem;
-            color: var(--accent-gold);
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .key-btn:hover {
-            background: #2c2c2c;
         }
 
         .status-badge {
@@ -145,57 +126,6 @@
             border-radius: 5px;
             font-size: 0.7rem;
             color: var(--text-sub);
-            white-space: nowrap;
-        }
-
-        .net-status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: var(--surface-sub);
-            border: 1px solid var(--border-color);
-            padding: 3px 7px;
-            border-radius: 5px;
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: var(--text-sub);
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .net-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background-color: #9ca3af;
-            flex-shrink: 0;
-        }
-
-        .net-status-badge.ok .net-dot {
-            background-color: #22c55e;
-        }
-
-        .net-status-badge.ok {
-            color: #86efac;
-        }
-
-        .net-status-badge.slow .net-dot {
-            background-color: #eab308;
-        }
-
-        .net-status-badge.slow {
-            color: #fde047;
-            border-color: rgba(234, 179, 8, 0.45);
-        }
-
-        .net-status-badge.error .net-dot {
-            background-color: #ef4444;
-        }
-
-        .net-status-badge.error {
-            color: #fca5a5;
-            border-color: rgba(239, 68, 68, 0.5);
-            background: rgba(127, 29, 29, 0.25);
         }
 
         .online-status-container {
@@ -214,7 +144,6 @@
             border-radius: 14px;
             cursor: pointer;
             transition: all 0.2s ease;
-            white-space: nowrap;
         }
 
         .online-badge:hover {
@@ -232,20 +161,9 @@
         }
 
         @keyframes pulse {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
-            }
-
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 5px rgba(34, 197, 94, 0);
-            }
-
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-            }
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
         }
 
         .badge-text {
@@ -321,7 +239,7 @@
         .order-list {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
         }
 
         .order-item {
@@ -332,78 +250,56 @@
             border-radius: 6px;
             overflow: hidden;
             border: 1px solid var(--border-color);
-            border-left-width: 4px;
+            border-left-width: 4.5px;
         }
 
         .order-item.unconfirmed {
             border-left-color: #ef4444;
-            background: #221919;
+            background: #1c1515;
         }
 
         .order-item.confirmed {
             border-left-color: #22c55e;
-            background: #182218;
+            background: #141c14;
         }
 
         .order-info {
             flex: 1;
-            min-width: 0;
-            padding: 5px 8px;
+            padding: 7px 10px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            gap: 3px;
+            gap: 5px;
         }
 
         .top-row {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
-            gap: 3px 4px;
         }
 
-        .meta-inline-group {
+        .time-group {
             display: flex;
             align-items: center;
-            gap: 3px 4px;
+            gap: 6px;
             flex-wrap: wrap;
-            flex: 1;
-            min-width: 0;
         }
 
         .time-tag {
-            font-size: 0.78rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: var(--accent-gold);
-            letter-spacing: -0.03em;
-            line-height: 1.2;
-            white-space: nowrap;
+            letter-spacing: -0.5px;
         }
 
         .winner-badge {
             background: rgba(236, 72, 153, 0.15);
             color: #f472b6;
             border: 1px solid rgba(236, 72, 153, 0.3);
-            font-size: 0.58rem;
-            padding: 1px 4px;
+            font-size: 0.6rem;
+            padding: 1px 5px;
             border-radius: 4px;
             font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            white-space: normal;
-            word-break: break-word;
-            overflow-wrap: anywhere;
-        }
-
-        .nickname-inline {
-            font-size: 0.65rem;
-            color: var(--text-main);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            white-space: normal;
-            word-break: break-word;
-            overflow-wrap: anywhere;
+            white-space: nowrap;
         }
 
         .cooking-badge {
@@ -411,16 +307,11 @@
             background: var(--surface-sub);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            font-size: 0.6rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            padding: 1px 5px;
+            padding: 2px 7px;
             border-radius: 4px;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
             white-space: nowrap;
-            flex-shrink: 0;
-            align-self: flex-start;
-            margin-left: auto;
         }
 
         .cooking-badge.special {
@@ -433,94 +324,45 @@
             font-size: 0.88rem;
             font-weight: 800;
             color: var(--text-main);
-            line-height: 1.25;
-            letter-spacing: -0.02em;
-            white-space: normal;
+            line-height: 1.35;
             word-break: keep-all;
-            overflow-wrap: anywhere;
         }
 
         .bottom-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 1px;
-            gap: 4px 6px;
-            flex-wrap: wrap;
+            margin-top: 2px;
         }
 
         .sub-info-group {
             display: flex;
             align-items: center;
-            gap: 4px 6px;
+            gap: 8px;
             flex-wrap: wrap;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .coupon-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            background: linear-gradient(135deg, rgba(197, 160, 89, 0.22) 0%, rgba(197, 160, 89, 0.08) 100%);
-            color: #f3d79b;
-            border: 1px solid rgba(197, 160, 89, 0.48);
-            box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.12);
-            font-size: 0.63rem;
-            padding: 1px 6px;
-            border-radius: 4px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            white-space: normal;
-            word-break: break-word;
-            overflow-wrap: anywhere;
         }
 
         .sauce-text {
-            font-size: 0.66rem;
+            font-size: 0.72rem;
             color: #fb923c;
             font-weight: 700;
-            line-height: 1.2;
-            white-space: normal;
-            word-break: break-word;
         }
 
-        .price-group {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            margin-left: auto;
-            flex-shrink: 0;
+        .nickname-text {
+            font-size: 0.72rem;
+            color: var(--text-sub);
+            font-weight: 600;
         }
 
         .price-tag {
-            font-size: 0.82rem;
+            font-size: 0.85rem;
             font-weight: 800;
             color: #4ade80;
             background: rgba(74, 222, 128, 0.12);
             border: 1px solid rgba(74, 222, 128, 0.25);
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 5px;
             white-space: nowrap;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
-        .price-tag.discounted {
-            color: #f6dfa4;
-            background: linear-gradient(135deg, rgba(197, 160, 89, 0.22) 0%, rgba(74, 222, 128, 0.14) 100%);
-            border: 1px solid rgba(197, 160, 89, 0.55);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-        }
-
-        .price-discount-sub {
-            font-size: 0.6rem;
-            font-weight: 700;
-            color: #4ade80;
             letter-spacing: -0.02em;
         }
 
@@ -528,17 +370,17 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 4px;
-            padding: 4px 5px;
-            background: rgba(0, 0, 0, 0.48);
+            gap: 3px;
+            padding: 4px;
+            background: rgba(0, 0, 0, 0.3);
             flex-shrink: 0;
             border-left: 1px solid var(--border-color);
         }
 
         .btn-status {
-            width: 58px;
-            height: 26px;
-            font-size: 0.66rem;
+            width: 55px;
+            height: 29px;
+            font-size: 0.65rem;
             font-weight: 700;
             border: none;
             border-radius: 4px;
@@ -563,9 +405,9 @@
         }
 
         .btn-done {
-            width: 58px;
-            height: 26px;
-            font-size: 0.66rem;
+            width: 55px;
+            height: 29px;
+            font-size: 0.65rem;
             font-weight: 700;
             border: none;
             border-radius: 4px;
@@ -590,308 +432,70 @@
 
 <body>
 
-    <header>
-        <h1>🍳 장날동천 주방 뷰</h1>
-
-        <div class="header-right">
-            <button type="button" class="key-btn" onclick="handleManualKeyChange()">🔑 키 재입력</button>
-
-            <div class="online-status-container">
-                <button id="onlineBadgeBtn" class="online-badge" onclick="toggleOnlineDropdown()">
-                    <span class="pulse-dot"></span>
-                    <span id="activeVisitorsBadge" class="badge-text">접속 중: 0명</span>
-                    <span class="arrow-icon">▼</span>
-                </button>
-
-                <div id="onlineDropdownPanel" class="online-dropdown-panel">
-                    <div class="dropdown-header">
-                        <span>실시간 접속 목록</span>
-                        <span id="dropdownSubCount">총 0명</span>
-                    </div>
-                    <ul id="onlineUserList" class="online-user-list">
-                        <li style="color: #888; justify-content: center;">목록 로딩중...</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="status-badge">대기: <span id="unconfirmedCount" style="color:#ef4444; font-weight:bold;">0</span>
-                / 총
-                <span id="totalCount">0</span>
-            </div>
-
-            <button type="button" id="netStatusBadge" class="net-status-badge" onclick="manualSyncNow()"
-                title="누르면 즉시 동기화">
-                <span class="net-dot"></span>
-                <span id="netStatusText">대기 중</span>
-            </button>
-        </div>
-    </header>
-
-    <nav class="view-tab-bar" aria-label="화면 전환 탭">
-        <button type="button" id="tabKitchenBtn" class="view-tab-btn active" onclick="switchTopView('kitchen')">
-            🍳 실시간 주방뷰
-        </button>
-        <button type="button" id="tabVipBtn" class="view-tab-btn" onclick="switchTopView('vip')">
-            👑 고객검색
-        </button>
-    </nav>
-
-    <div id="kitchenViewSection">
-        <div id="custom-modal"
-            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center;">
-            <div
-                style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 26px; width: 330px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); text-align: center; color: #fff;">
-                <h3 id="modal-title"
-                    style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--accent-gold);">수령 완료 처리</h3>
-                <p id="modal-desc" style="margin: 0 0 22px 0; font-size: 14px; color: var(--text-sub); line-height: 1.5;">
-                    고객에게 돈가스를 전달하고<br>수령 완료 처리하시겠습니까?</p>
-                <div style="display: flex; gap: 8px;">
-                    <button id="modal-cancel-btn"
-                        style="flex: 1; padding: 11px; background: var(--surface-sub); color: var(--text-sub); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: 700;">취소</button>
-                    <button id="modal-confirm-btn"
-                        style="flex: 1; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">확인</button>
-                </div>
-            </div>
-        </div>
-
-        <div id="orderContainer" class="order-list">
-            <div style="text-align:center; padding: 25px; color:var(--text-sub);">관리자 인증 후 주문 목록을 불러옵니다...</div>
+    <div id="blurOverlay" onclick="startDashboard()">
+        <div class="blur-popup-card">
+            <div class="popup-badge">장날동천 시스템</div>
+            <div style="font-size: 2.5rem; margin-bottom: 12px;">🍳</div>
+            <h2 class="popup-title">주방 뷰를 시작합니다</h2>
+            <p class="popup-desc">
+                실시간 주문 접수 시스템이 준비되었습니다.<br>화면을 터치하여 대시보드를 활성화하세요.
+            </p>
         </div>
     </div>
 
-    <section id="vipViewSection" class="vip-frame-wrap" style="display: none;">
-        <iframe id="vipFrame" title="단골 인벤토리 및 고객검색"></iframe>
-    </section>
+    <header>
+        <h1>🍳 장날동천 주방 뷰</h1>
+
+        <div class="online-status-container">
+            <button id="onlineBadgeBtn" class="online-badge" onclick="toggleOnlineDropdown()">
+                <span class="pulse-dot"></span>
+                <span id="activeVisitorsBadge" class="badge-text">접속 중: 0명</span>
+                <span class="arrow-icon">▼</span>
+            </button>
+
+            <div id="onlineDropdownPanel" class="online-dropdown-panel">
+                <div class="dropdown-header">
+                    <span>실시간 접속 목록</span>
+                    <span id="dropdownSubCount">총 0명</span>
+                </div>
+                <ul id="onlineUserList" class="online-user-list">
+                    <li style="color: #888; justify-content: center;">목록 로딩중...</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="status-badge">대기: <span id="unconfirmedCount" style="color:#ef4444; font-weight:bold;">0</span> / 총
+            <span id="totalCount">0</span></div>
+    </header>
+
+    <div id="custom-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center;">
+        <div
+            style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 26px; width: 330px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); text-align: center; color: #fff;">
+            <h3 id="modal-title" style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--accent-gold);">수령 완료 처리</h3>
+            <p id="modal-desc" style="margin: 0 0 22px 0; font-size: 14px; color: var(--text-sub); line-height: 1.5;">고객에게 돈가스를 전달하고<br>수령 완료 처리하시겠습니까?</p>
+            <div style="display: flex; gap: 8px;">
+                <button id="modal-cancel-btn"
+                    style="flex: 1; padding: 11px; background: var(--surface-sub); color: var(--text-sub); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: 700;">취소</button>
+                <button id="modal-confirm-btn"
+                    style="flex: 1; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderContainer" class="order-list">
+        <div style="text-align:center; padding: 25px; color:var(--text-sub);">주문 목록을 불러오는 중...</div>
+    </div>
 
     <script>
         const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyKvuhElltd2F0V2SdH615cQr5Ax5qA0Dt5ShOpcjNstoCzfQydnUGrqZ9gX1DmlPRoNw/exec";
         const KAKAO_JS_KEY = "db06049bca3d739bbf1d8d9d0cad1b5b";
-        const VIP_PAGE_URL = "./vip.html";
+        let previousTotalCount = 0;
         let isInitialLoad = true;
         let lastOrderSignature = "";
         let lastActiveUsersSignature = "";
         let isFetchingOrders = false;
         let isFetchingActiveUsers = false;
-        let isAdminAuthenticated = false;
-        let prevKitchenOrderMap = null;
-        let consecutivePollFailures = 0;
-        let lastPollSuccessAt = 0;
-        let currentTopView = "kitchen";
-        let vipFrameLoadedOnce = false;
-
-        function switchTopView(viewName) {
-            currentTopView = (viewName === "vip") ? "vip" : "kitchen";
-            const kitchenSec = document.getElementById("kitchenViewSection");
-            const vipSec = document.getElementById("vipViewSection");
-            const tabKitchen = document.getElementById("tabKitchenBtn");
-            const tabVip = document.getElementById("tabVipBtn");
-            const vipFrame = document.getElementById("vipFrame");
-
-            if (currentTopView === "vip") {
-                if (tabKitchen) tabKitchen.classList.remove("active");
-                if (tabVip) tabVip.classList.add("active");
-                if (kitchenSec) kitchenSec.style.display = "none";
-                if (vipSec) vipSec.style.display = "block";
-                if (vipFrame) {
-                    if (!vipFrameLoadedOnce) {
-                        vipFrame.src = VIP_PAGE_URL;
-                        vipFrameLoadedOnce = true;
-                    } else if (vipFrame.contentWindow && typeof vipFrame.contentWindow.loadInventory === "function") {
-                        try { vipFrame.contentWindow.loadInventory(false); } catch (e) { }
-                    }
-                }
-            } else {
-                if (tabVip) tabVip.classList.remove("active");
-                if (tabKitchen) tabKitchen.classList.add("active");
-                if (vipSec) vipSec.style.display = "none";
-                if (kitchenSec) kitchenSec.style.display = "block";
-                if (isAdminAuthenticated) {
-                    fetchOrders();
-                }
-            }
-        }
-
-        // ===== 주방 MP3 알림음 플레이어 (신규예약 / 변경예약) =====
-        const KITCHEN_SOUND_MAP = {
-            newOrder: './sound/new-order.mp3',
-            changeOrder: './sound/change-order.mp3'
-        };
-        const KITCHEN_SOUND_POOL_SIZE = 3;
-        const __kitchenSoundPools = {};
-        const __kitchenSoundCursor = {};
-
-        function __ensureKitchenSoundPool(key) {
-            const src = KITCHEN_SOUND_MAP[key];
-            if (!src) return null;
-            if (!__kitchenSoundPools[key]) {
-                const pool = [];
-                for (let i = 0; i < KITCHEN_SOUND_POOL_SIZE; i++) {
-                    const audio = new Audio(src);
-                    audio.preload = 'auto';
-                    audio.volume = 0.85;
-                    try { audio.load(); } catch (e) { }
-                    pool.push(audio);
-                }
-                __kitchenSoundPools[key] = pool;
-                __kitchenSoundCursor[key] = 0;
-            }
-            return __kitchenSoundPools[key];
-        }
-
-        function __preloadKitchenSounds() {
-            Object.keys(KITCHEN_SOUND_MAP).forEach((key) => {
-                __ensureKitchenSoundPool(key);
-            });
-        }
-
-        function playKitchenMp3(key) {
-            try {
-                const pool = __ensureKitchenSoundPool(key);
-                if (!pool || pool.length === 0) return;
-                const idx = (__kitchenSoundCursor[key] || 0) % pool.length;
-                __kitchenSoundCursor[key] = (idx + 1) % pool.length;
-                const audio = pool[idx];
-                audio.muted = false;
-                audio.volume = 0.85;
-                try { audio.currentTime = 0; } catch (e) { }
-                const p = audio.play();
-                if (p && typeof p.catch === 'function') {
-                    p.catch(() => { });
-                }
-            } catch (e) { }
-        }
-
-        function playNewOrderSound() {
-            playKitchenMp3('newOrder');
-        }
-
-        function playChangedOrderSound() {
-            playKitchenMp3('changeOrder');
-        }
-
-        // ===== 주방 통신/폴링 상태 표시 =====
-        function setNetStatusBadge(state, label) {
-            const badge = document.getElementById('netStatusBadge');
-            const textEl = document.getElementById('netStatusText');
-            if (!badge || !textEl) return;
-            badge.classList.remove('ok', 'slow', 'error');
-            if (state) badge.classList.add(state);
-            textEl.textContent = label;
-        }
-
-        function updatePollHealthIndicator() {
-            if (!isAdminAuthenticated) {
-                setNetStatusBadge('', '대기 중');
-                return;
-            }
-            if (navigator.onLine === false) {
-                setNetStatusBadge('error', '오프라인');
-                return;
-            }
-            if (consecutivePollFailures >= 2) {
-                setNetStatusBadge('error', '연결 확인');
-                return;
-            }
-            if (consecutivePollFailures === 1 || (lastPollSuccessAt > 0 && Date.now() - lastPollSuccessAt > 7000)) {
-                setNetStatusBadge('slow', '응답 지연');
-                return;
-            }
-            if (lastPollSuccessAt > 0) {
-                setNetStatusBadge('ok', '연결됨');
-            } else {
-                setNetStatusBadge('slow', '동기화 중');
-            }
-        }
-
-        function manualSyncNow() {
-            if (!isAdminAuthenticated) return;
-            setNetStatusBadge('slow', '동기화 중');
-            fetchOrders();
-            fetchActiveUsers();
-        }
-
-        window.addEventListener('offline', function () {
-            consecutivePollFailures = Math.max(consecutivePollFailures, 2);
-            updatePollHealthIndicator();
-        });
-
-        window.addEventListener('online', function () {
-            consecutivePollFailures = 0;
-            updatePollHealthIndicator();
-            if (isAdminAuthenticated) {
-                fetchOrders();
-                fetchActiveUsers();
-            }
-        });
-
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden && isAdminAuthenticated) {
-                updatePollHealthIndicator();
-                fetchOrders();
-                fetchActiveUsers();
-            }
-        });
-
-        function getKitchenOrderKey(order, idx) {
-            if (order && typeof order === 'object') {
-                if (order.rowIndex !== undefined && order.rowIndex !== null && String(order.rowIndex).trim() !== '') {
-                    return 'row_' + String(order.rowIndex).trim();
-                }
-                const fallbackId = String(order.id ?? order.orderId ?? order.reservationId ?? '').trim();
-                if (fallbackId) return 'id_' + fallbackId;
-            }
-            return 'idx_' + idx;
-        }
-
-        function getKitchenOrderContentSignature(order) {
-            if (!order || typeof order !== 'object') return '';
-            return JSON.stringify({
-                t: order.pickupTime ?? '',
-                c: order.cooking ?? '',
-                m: order.menu ?? '',
-                es: order.extraSauce ?? '',
-                n: order.nickname ?? '',
-                p: order.totalPrice ?? '',
-                ep: order.eventPrize || order.eventWinner || order.event || '',
-                uc: order.usedCoupon || '',
-                cd: Number(order.couponDiscount) || 0,
-                k: normalizeKakaoId(order.kakaoId)
-            });
-        }
-
-        function detectAndPlayOrderAlerts(ordersList) {
-            if (!Array.isArray(ordersList)) return;
-
-            const nextMap = new Map();
-            ordersList.forEach((item, idx) => {
-                const key = getKitchenOrderKey(item, idx);
-                nextMap.set(key, getKitchenOrderContentSignature(item));
-            });
-
-            if (prevKitchenOrderMap === null) {
-                prevKitchenOrderMap = nextMap;
-                return;
-            }
-
-            let hasNewOrder = false;
-            let hasChangedOrder = false;
-
-            nextMap.forEach((sig, key) => {
-                if (!prevKitchenOrderMap.has(key)) {
-                    hasNewOrder = true;
-                } else if (prevKitchenOrderMap.get(key) !== sig) {
-                    hasChangedOrder = true;
-                }
-            });
-
-            prevKitchenOrderMap = nextMap;
-
-            if (hasNewOrder) {
-                playNewOrderSound();
-            } else if (hasChangedOrder) {
-                playChangedOrderSound();
-            }
-        }
 
         function escapeHtml(str) {
             return String(str === null || str === undefined ? '' : str)
@@ -933,7 +537,7 @@
                         localStorage.setItem("jnal_kakao_id", normUrl);
                         sessionStorage.setItem("jnal_kakao_id", normUrl);
                         localStorage.setItem("donkatsu_kakao_id", normUrl);
-                    } catch (e) { }
+                    } catch (e) {}
                     return normUrl;
                 }
             }
@@ -952,125 +556,68 @@
             }
         }
 
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
         function startDashboard() {
-            __preloadKitchenSounds();
-            setNetStatusBadge('slow', '동기화 중');
-            ensureAdminAuth(function () {
-                lastOrderSignature = "";
-                lastActiveUsersSignature = "";
-                fetchOrders();
-                fetchActiveUsers();
-            });
+            getAudioContext();
+            const overlay = document.getElementById('blurOverlay');
+            if (overlay) {
+                overlay.style.opacity = '0';
+                overlay.style.visibility = 'hidden';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 400);
+            }
+            fetchOrders();
+            fetchActiveUsers();
         }
 
-        // ===== [보안 패치] 주방 대시보드 관리자 인증 (ADMIN_API_KEY) =====
-        const ADMIN_KEY_STORAGE_NAME = 'jnal_admin_key';
-
-        function getStoredAdminKey() {
-            try { return (localStorage.getItem(ADMIN_KEY_STORAGE_NAME) || '').trim(); } catch (e) { return ''; }
-        }
-
-        function setStoredAdminKey(val) {
+        function playNewOrderSound() {
             try {
-                if (val) localStorage.setItem(ADMIN_KEY_STORAGE_NAME, String(val).trim());
-                else localStorage.removeItem(ADMIN_KEY_STORAGE_NAME);
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.frequency.setValueAtTime(523.25, now);
+                gain1.gain.setValueAtTime(0.3, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc1.connect(gain1); gain1.connect(ctx.destination);
+                osc1.start(now); osc1.stop(now + 0.3);
+
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.frequency.setValueAtTime(659.25, now + 0.15);
+                gain2.gain.setValueAtTime(0.3, now + 0.15);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc2.connect(gain2); gain2.connect(ctx.destination);
+                osc2.start(now + 0.15); osc2.stop(now + 0.45);
             } catch (e) { }
         }
 
-        function verifyKeyWithServer(candidateKey, done) {
-            const clean = String(candidateKey || '').trim();
-            if (!clean) {
-                if (done) done(false);
-                return;
-            }
-            callGasAPI('verifyAdminCode', { code: clean, adminKey: clean }, function (res) {
-                const ok = Boolean(res && res.result === 'ok' && res.valid === true);
-                if (done) done(ok);
-            }, true);
-        }
-
-        function ensureAdminAuth(onSuccess) {
-            const stored = getStoredAdminKey();
-            if (stored) {
-                verifyKeyWithServer(stored, function (isValid) {
-                    if (isValid) {
-                        isAdminAuthenticated = true;
-                        onSuccess();
-                    } else {
-                        setStoredAdminKey('');
-                        isAdminAuthenticated = false;
-                        promptAdminKey(onSuccess);
-                    }
-                });
-                return;
-            }
-            promptAdminKey(onSuccess);
-        }
-
-        function promptAdminKey(onSuccess) {
-            const entered = prompt("주방 대시보드 관리자 키(ADMIN_API_KEY)를 입력하세요:");
-            if (entered === null) {
-                alert("관리자 키를 입력해야 주방 뷰를 사용할 수 있습니다.");
-                return;
-            }
-            const trimmed = String(entered).trim();
-            if (!trimmed) {
-                promptAdminKey(onSuccess);
-                return;
-            }
-            verifyKeyWithServer(trimmed, function (isValid) {
-                if (isValid) {
-                    setStoredAdminKey(trimmed);
-                    isAdminAuthenticated = true;
-                    onSuccess();
-                } else {
-                    alert("관리자 키가 올바르지 않습니다. 다시 입력해 주세요.");
-                    promptAdminKey(onSuccess);
-                }
-            });
-        }
-
-        function handleManualKeyChange() {
-            setStoredAdminKey('');
-            isAdminAuthenticated = false;
-            setNetStatusBadge('', '대기 중');
-            promptAdminKey(function () {
-                lastOrderSignature = "";
-                lastActiveUsersSignature = "";
-                fetchOrders();
-                fetchActiveUsers();
-            });
-        }
-
-        let __adminReauthInProgress = false;
-        function handleAdminAuthFailure() {
-            isAdminAuthenticated = false;
-            setNetStatusBadge('', '대기 중');
-            if (__adminReauthInProgress) return;
-            __adminReauthInProgress = true;
-            setStoredAdminKey('');
-            promptAdminKey(function () {
-                __adminReauthInProgress = false;
-                lastOrderSignature = "";
-                lastActiveUsersSignature = "";
-                fetchOrders();
-                fetchActiveUsers();
-            });
-        }
-
-        function callGasAPI(action, params = {}, callback, skipAuthCheck = false) {
+        function callGasAPI(action, params = {}, callback) {
             const callbackName = 'jsonp_cb_' + Math.random().toString(36).substring(2, 9);
             let settled = false;
             const script = document.createElement('script');
 
             const cleanup = () => {
-                window[callbackName] = function () { };
+                try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
                 if (script.parentNode) {
-                    try { script.parentNode.removeChild(script); } catch (e) { }
+                    try { script.parentNode.removeChild(script); } catch (e) {}
                 }
-                setTimeout(() => {
-                    try { delete window[callbackName]; } catch (e) { }
-                }, 60000);
             };
 
             const timer = setTimeout(() => {
@@ -1096,10 +643,6 @@
             if (kakaoId && !mergedParams.clientId) {
                 mergedParams.clientId = formatKakaoId(kakaoId);
             }
-            const storedAdminKeyForCall = getStoredAdminKey();
-            if (!skipAuthCheck && storedAdminKeyForCall && !mergedParams.adminKey) {
-                mergedParams.adminKey = storedAdminKeyForCall;
-            }
             mergedParams._ts = Date.now();
 
             let url = GAS_WEBAPP_URL + '?action=' + encodeURIComponent(action) + '&callback=' + encodeURIComponent(callbackName);
@@ -1121,33 +664,15 @@
         }
 
         function fetchOrders() {
-            if (!isAdminAuthenticated) return;
-            updatePollHealthIndicator();
             if (isFetchingOrders) return;
             isFetchingOrders = true;
             callGasAPI('getAdminOrderList', {}, function (data) {
                 isFetchingOrders = false;
-                if (data === null || data === undefined) {
-                    consecutivePollFailures++;
-                    updatePollHealthIndicator();
-                    return;
-                }
-                if (data && data.result === 'error') {
-                    handleAdminAuthFailure();
-                    return;
-                }
+                if (data === null || data === undefined) return;
                 const ordersList = Array.isArray(data)
                     ? data
                     : (data && Array.isArray(data.orders) ? data.orders : null);
-                if (!ordersList) {
-                    consecutivePollFailures++;
-                    updatePollHealthIndicator();
-                    return;
-                }
-                consecutivePollFailures = 0;
-                lastPollSuccessAt = Date.now();
-                updatePollHealthIndicator();
-                detectAndPlayOrderAlerts(ordersList);
+                if (!ordersList) return;
                 renderOrders(ordersList);
             });
         }
@@ -1169,8 +694,6 @@
                 n: o.nickname,
                 p: o.totalPrice,
                 ep: o.eventPrize || o.eventWinner || '',
-                uc: o.usedCoupon || '',
-                cd: Number(o.couponDiscount) || 0,
                 k: normalizeKakaoId(o.kakaoId)
             })));
 
@@ -1183,10 +706,16 @@
                 container.innerHTML = '<div style="text-align:center; padding: 25px; color:var(--text-sub);">접수된 대기 예약이 없습니다.</div>';
                 document.getElementById('unconfirmedCount').innerText = 0;
                 document.getElementById('totalCount').innerText = 0;
+                previousTotalCount = 0;
                 isInitialLoad = false;
                 return;
             }
 
+            if (!isInitialLoad && orders.length > previousTotalCount) {
+                playNewOrderSound();
+            }
+
+            previousTotalCount = orders.length;
             isInitialLoad = false;
 
             let unconfirmedCnt = 0;
@@ -1200,26 +729,16 @@
                 const cookingVal = String(item.cooking || '').trim();
                 const isSpecialCooking = cookingVal.includes('비튀김') || cookingVal.includes('생고기') || cookingVal.includes('안튀김');
 
-                const usedCouponText = String(item.usedCoupon || '').trim();
-                const couponDiscountNum = Math.max(0, Number(String(item.couponDiscount || 0).replace(/[^0-9]/g, '')) || 0);
-                const hasCoupon = Boolean(usedCouponText || couponDiscountNum > 0);
-
                 let priceDisplay = '';
                 if (item.totalPrice !== undefined && item.totalPrice !== '') {
                     let num = Number(String(item.totalPrice).replace(/[^0-9]/g, ''));
-                    if (!isNaN(num) && (num > 0 || hasCoupon)) {
-                        priceDisplay = num.toLocaleString() + '원';
-                    } else {
-                        priceDisplay = String(item.totalPrice);
-                    }
-                } else if (hasCoupon) {
-                    priceDisplay = '0원';
+                    priceDisplay = !isNaN(num) && num > 0 ? num.toLocaleString() + '원' : String(item.totalPrice);
                 }
 
                 let eventText = item.eventWinner || item.eventPrize || item.event || '';
                 if (!eventText) {
                     for (let key in item) {
-                        if (key === 'kakaoId' || key === 'rowIndex' || key === 'totalPrice' || key === 'usedCoupon' || key === 'couponDiscount') continue;
+                        if (key === 'kakaoId' || key === 'rowIndex' || key === 'totalPrice') continue;
                         let val = String(item[key] || '');
                         if (val.includes('당첨') || val.includes('서비스')) {
                             eventText = val;
@@ -1228,55 +747,31 @@
                     }
                 }
 
-                const eventDetailHtml = eventText
-                    ? `<span class="winner-badge">🎁 ${escapeHtml(eventText)}</span>`
-                    : '';
-
-                const nickText = String(item.nickname || '').trim();
-                const nickInlineHtml = nickText
-                    ? `<span class="nickname-inline">👤 ${escapeHtml(nickText)}</span>`
-                    : '';
-
-                const couponBadgeHtml = hasCoupon
-                    ? `<span class="coupon-badge">🎫 ${escapeHtml(usedCouponText ? usedCouponText : `쿠폰 할인 (-${couponDiscountNum.toLocaleString()}원)`)}</span>`
-                    : '';
-
-                let priceHtml = '';
-                if (priceDisplay) {
-                    if (hasCoupon) {
-                        const subText = (couponDiscountNum > 0 && usedCouponText && !usedCouponText.includes('원'))
-                            ? `<span class="price-discount-sub">(-${couponDiscountNum.toLocaleString()}원)</span>`
-                            : `<span class="price-discount-sub">할인적용</span>`;
-                        priceHtml = `<div class="price-tag discounted">💰 ${escapeHtml(priceDisplay)} ${subText}</div>`;
-                    } else {
-                        priceHtml = `<div class="price-tag">💰 ${escapeHtml(priceDisplay)}</div>`;
-                    }
+                let eventDetailHtml = '';
+                if (eventText) {
+                    eventDetailHtml = `<span class="winner-badge">🎁 ${escapeHtml(eventText)}</span>`;
                 }
 
                 const safeRowIndex = Number(item.rowIndex) || 0;
                 const safeStatusJs = escapeJsSingleQuote(statusVal);
-                const hasSauce = Boolean(item.extraSauce && String(item.extraSauce).trim() !== '' && String(item.extraSauce).trim() !== '없음');
 
                 html += `
                     <div class="order-item ${isUnconfirmed ? 'unconfirmed' : 'confirmed'}">
                         <div class="order-info">
                             <div class="top-row">
-                                <div class="meta-inline-group">
+                                <div class="time-group">
                                     <span class="time-tag">⏰ ${escapeHtml(item.pickupTime || '')}</span>
                                     ${eventDetailHtml}
-                                    ${nickInlineHtml}
                                 </div>
                                 <span class="cooking-badge ${isSpecialCooking ? 'special' : ''}">조리: ${escapeHtml(cookingVal || '튀김')}</span>
                             </div>
                             <div class="menu-text">${escapeHtml(item.menu || '')}</div>
                             <div class="bottom-row">
                                 <div class="sub-info-group">
-                                    ${couponBadgeHtml}
-                                    ${hasSauce ? '<span class="sauce-text">소스: ' + escapeHtml(item.extraSauce) + '</span>' : ''}
+                                    ${item.extraSauce && item.extraSauce !== '없음' ? '<span class="sauce-text">소스: ' + escapeHtml(item.extraSauce) + '</span>' : ''}
+                                    <span class="nickname-text">👤 ${escapeHtml(item.nickname || '')}</span>
                                 </div>
-                                <div class="price-group">
-                                    ${priceHtml}
-                                </div>
+                                ${priceDisplay ? '<div class="price-tag">💰 ' + escapeHtml(priceDisplay) + '</div>' : ''}
                             </div>
                         </div>
                         <div class="btn-group">
@@ -1298,22 +793,16 @@
         }
 
         function toggleStatus(rowIndex, currentStatus) {
-            if (!isAdminAuthenticated) return;
-            __preloadKitchenSounds();
+            getAudioContext();
             const nextStatus = (currentStatus === '미확인') ? '확인' : '미확인';
             callGasAPI('updateOrderStatus', { rowIndex: String(rowIndex), status: nextStatus }, function (res) {
-                if (res && res.result === 'error') {
-                    handleAdminAuthFailure();
-                    return;
-                }
                 lastOrderSignature = "";
                 fetchOrders();
             });
         }
 
         function completeOrder(rowIndex) {
-            if (!isAdminAuthenticated) return;
-            __preloadKitchenSounds();
+            getAudioContext();
             const modal = document.getElementById('custom-modal');
             const confirmBtn = document.getElementById('modal-confirm-btn');
             const cancelBtn = document.getElementById('modal-cancel-btn');
@@ -1328,10 +817,6 @@
             newConfirmBtn.addEventListener('click', function () {
                 modal.style.display = 'none';
                 callGasAPI('updateOrderStatus', { rowIndex: String(rowIndex), status: '완료' }, function (res) {
-                    if (res && res.result === 'error') {
-                        handleAdminAuthFailure();
-                        return;
-                    }
                     lastOrderSignature = "";
                     fetchOrders();
                 });
@@ -1355,7 +840,7 @@
             }
         }
 
-        window.addEventListener('click', function (e) {
+        window.addEventListener('click', function(e) {
             const container = document.querySelector('.online-status-container');
             if (container && !container.contains(e.target)) {
                 const panel = document.getElementById('onlineDropdownPanel');
@@ -1366,15 +851,11 @@
         });
 
         function fetchActiveUsers() {
-            if (!isAdminAuthenticated || isFetchingActiveUsers) return;
+            if (isFetchingActiveUsers) return;
             isFetchingActiveUsers = true;
-            callGasAPI('getActiveUsers', {}, function (data) {
+            callGasAPI('getActiveUsers', {}, function(data) {
                 isFetchingActiveUsers = false;
                 if (!data || typeof data !== 'object') return;
-                if (data.result === 'error') {
-                    handleAdminAuthFailure();
-                    return;
-                }
                 const badge = document.getElementById('activeVisitorsBadge');
                 const subCount = document.getElementById('dropdownSubCount');
                 const listEl = document.getElementById('onlineUserList');
@@ -1408,18 +889,9 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
-            __preloadKitchenSounds();
-            setNetStatusBadge('slow', '동기화 중');
-            ensureAdminAuth(function () {
-                lastOrderSignature = "";
-                lastActiveUsersSignature = "";
-                fetchOrders();
-                fetchActiveUsers();
-            });
-        });
-
         setInterval(fetchActiveUsers, 3000);
+        setTimeout(fetchActiveUsers, 800);
+
         setInterval(fetchOrders, 2500);
     </script>
 </body>
