@@ -6710,7 +6710,7 @@
                 if (quickBtn) quickBtn.disabled = false;
             }
         }
-        
+
         function closeEventFailModal() {
             hideModal('eventFailModal');
             showModal('successModal');
@@ -7415,6 +7415,14 @@
                 }
             };
 
+            const clearCustomerOrderStateCache = () => {
+                try { localStorage.removeItem('donkatsu_cached_customer_state_v2_kst'); } catch (e) { }
+                try { sessionStorage.removeItem('donkatsu_dismissed_completed_v1'); } catch (e) { }
+                if (typeof userDismissedCompletedNotice !== 'undefined') {
+                    userDismissedCompletedNotice = false;
+                }
+            };
+
             const openNewOrderFormScreen = () => {
                 const closedEl = document.getElementById('closedNotice');
                 const alreadyEl = document.getElementById('alreadyOrderedNotice');
@@ -7617,9 +7625,13 @@
                         renderActiveReservationNotice(reservationData);
                     }
                 } else {
-                    clearReservedSessionLock();
+                    // 시트1에서 해당 예약건이 삭제되어 조회되지 않는 경우 -> 캐시/락 초기화 후 즉시 신규 예약 폼 표시
+                    if (typeof clearReservedSessionLock === 'function') {
+                        clearReservedSessionLock();
+                    }
+                    clearCustomerOrderStateCache();
                     if (!keepActiveMenuEditView()) {
-                        showOpenOrderScreen(sess);
+                        openNewOrderFormScreen();
                     }
                 }
 
@@ -7637,7 +7649,7 @@
                 restoreScrollIfSafe();
             }
         }
-
+        
         function showClosedNoticeScreen() {
             setLoadingSkeletonVisible(false);
             const setDisplay = (id, val) => {
