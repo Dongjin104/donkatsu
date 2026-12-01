@@ -4591,14 +4591,12 @@
             const closedEl = document.getElementById('closedNotice');
             const topEl = document.getElementById('topNoticeBox');
             const orderEl = document.getElementById('orderForm');
-            const quickEl = document.getElementById('quickReorderBox');
             const alreadyEl = document.getElementById('alreadyOrderedNotice');
             const doneEl = document.getElementById('pickupCompletedNotice');
 
             if (closedEl) closedEl.style.display = 'none';
             if (topEl) topEl.style.display = 'none';
             if (orderEl) orderEl.style.display = 'none';
-            if (quickEl) quickEl.style.display = 'none';
             if (doneEl) doneEl.style.display = 'none';
             if (alreadyEl) alreadyEl.style.display = 'block';
         }
@@ -5443,27 +5441,28 @@
                         const st = String(reservationData.status || "").trim();
                         if (st === "완료") {
                             clearReservedSessionLock();
-                            const quickBox = document.getElementById('quickReorderBox');
                             const orderFrm = document.getElementById('orderForm');
                             const dismissedCompleted = isDismissedCompletedForReorder();
                             const isReorderingNow = !!(
                                 dismissedCompleted &&
-                                ((quickBox && quickBox.style.display !== 'none') || (orderFrm && orderFrm.style.display !== 'none'))
+                                orderFrm && orderFrm.style.display !== 'none'
                             );
                             if (isReorderingNow || isOrderFormEditingActive()) {
-                                const hasPrevOrder = (typeof hasValidLastOrderSummary === 'function') ? hasValidLastOrderSummary() : false;
-                                saveCustomerStateCache({ type: hasPrevOrder ? 'quick_reorder' : 'new' });
+                                saveCustomerStateCache({ type: 'new' });
                                 setLoadingSkeletonVisible(false);
                                 return;
                             }
 
                             saveCustomerStateCache({ type: 'completed' });
-                            document.getElementById('pickupCompletedNotice').style.display = 'block';
-                            document.getElementById('alreadyOrderedNotice').style.display = 'none';
-                            document.getElementById('topNoticeBox').style.display = 'none';
-                            document.getElementById('orderForm').style.display = 'none';
-                            document.getElementById('quickReorderBox').style.display = 'none';
-                            document.getElementById('closedNotice').style.display = 'none';
+                            const pickupEl = document.getElementById('pickupCompletedNotice');
+                            const alreadyEl = document.getElementById('alreadyOrderedNotice');
+                            const topEl = document.getElementById('topNoticeBox');
+                            const closedEl = document.getElementById('closedNotice');
+                            if (pickupEl) pickupEl.style.display = 'block';
+                            if (alreadyEl) alreadyEl.style.display = 'none';
+                            if (topEl) topEl.style.display = 'none';
+                            if (orderFrm) orderFrm.style.display = 'none';
+                            if (closedEl) closedEl.style.display = 'none';
                             setLoadingSkeletonVisible(false);
                             return;
                         }
@@ -5498,7 +5497,6 @@
                         const pickupEl = document.getElementById('pickupCompletedNotice');
                         const closedEl = document.getElementById('closedNotice');
                         const topNoticeEl = document.getElementById('topNoticeBox');
-                        const quickBoxEl = document.getElementById('quickReorderBox');
                         const orderFormEl = document.getElementById('orderForm');
 
                         if (alreadyEl) alreadyEl.style.display = 'none';
@@ -5511,41 +5509,17 @@
                             !!window.isEditingReservation;
 
                         if (isEditingNow && orderFormEl && orderFormEl.style.display === 'block') {
-                            if (quickBoxEl) quickBoxEl.style.display = 'none';
                             setLoadingSkeletonVisible(false);
                             return;
                         }
 
-                        const hasRealLastOrder = (typeof hasValidLastOrderSummary === 'function')
-                            ? hasValidLastOrderSummary()
-                            : (() => {
-                                try {
-                                    const raw = localStorage.getItem('lastOrderSummary') || '';
-                                    if (!raw) return false;
-                                    const obj = JSON.parse(raw);
-                                    return !!(obj && (String(obj.menu || '').trim() || Number(obj.totalPrice || 0) > 0));
-                                } catch (err) {
-                                    return false;
-                                }
-                            })();
-
-                        if (hasRealLastOrder) {
-                            saveCustomerStateCache({ type: 'quick_reorder' });
-                            if (quickBoxEl) quickBoxEl.style.display = 'block';
-                            if (orderFormEl) orderFormEl.style.display = 'none';
-                            if (typeof renderQuickReorderBox === 'function') {
-                                renderQuickReorderBox();
-                            }
-                        } else {
-                            saveCustomerStateCache({ type: 'new' });
-                            if (quickBoxEl) quickBoxEl.style.display = 'none';
-                            if (orderFormEl) {
-                                orderFormEl.style.display = 'block';
-                                if (!isEditingNow) {
-                                    if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
-                                    if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
-                                    if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
-                                }
+                        saveCustomerStateCache({ type: 'new' });
+                        if (orderFormEl) {
+                            orderFormEl.style.display = 'block';
+                            if (!isEditingNow) {
+                                if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
+                                if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
+                                if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
                             }
                         }
                         setLoadingSkeletonVisible(false);
@@ -5988,8 +5962,6 @@
             if (typeof isOrderFormEditingActive === 'function' && isOrderFormEditingActive()) {
                 const orderFrm = document.getElementById('orderForm');
                 if (orderFrm && orderFrm.style.display === 'block') {
-                    const quickBox = document.getElementById('quickReorderBox');
-                    if (quickBox) quickBox.style.display = 'none';
                     setLoadingSkeletonVisible(false);
                     return;
                 }
@@ -6003,24 +5975,22 @@
             clearReservedSessionLock();
             setLoadingSkeletonVisible(false);
             saveCustomerStateCache({ type: 'new' });
-            document.getElementById('pickupCompletedNotice').style.display = 'none';
+
+            const pickupEl = document.getElementById('pickupCompletedNotice');
+            if (pickupEl) pickupEl.style.display = 'none';
+
             userDismissedCompletedNotice = true;
             try { sessionStorage.setItem('donkatsu_dismissed_completed_v1', 'true'); } catch (e) { }
-            const isClosed = checkClosedStatus();
+
+            const isClosed = typeof checkClosedStatus === 'function' && checkClosedStatus();
             if (!isClosed) {
-                document.getElementById('topNoticeBox').style.display = 'block';
-                const hasPrevOrder = hasValidLastOrderSummary();
-                if (hasPrevOrder) {
-                    document.getElementById('quickReorderBox').style.display = 'block';
-                    document.getElementById('orderForm').style.display = 'none';
-                    renderQuickReorderBox();
-                } else {
-                    document.getElementById('quickReorderBox').style.display = 'none';
-                    document.getElementById('orderForm').style.display = 'block';
-                    renderMenuAndSauceCards();
-                    populateTimeSelect('pickupTime', '', false);
-                    handleMainCookTypeChange();
-                }
+                const topEl = document.getElementById('topNoticeBox');
+                const orderEl = document.getElementById('orderForm');
+                if (topEl) topEl.style.display = 'block';
+                if (orderEl) orderEl.style.display = 'block';
+                if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
+                if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
+                if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
             }
             preserveScrollPos(keptY);
         }
@@ -6302,149 +6272,34 @@
         }
 
         function renderQuickReorderBox() {
-            if (typeof isOrderFormEditingActive === 'function' && isOrderFormEditingActive()) {
-                const orderFrm = document.getElementById('orderForm');
-                const quickBox = document.getElementById('quickReorderBox');
-                if (orderFrm && orderFrm.style.display === 'block') {
-                    if (quickBox) quickBox.style.display = 'none';
-                    return;
-                }
-            }
-
             const activeAuth = window.KakaoAuthManager || KakaoAuthManager;
             const sess = activeAuth && activeAuth.session ? activeAuth.session : {};
-            if (enforcePhone4GateIfNeeded(sess)) return;
+            if (typeof enforcePhone4GateIfNeeded === 'function' && enforcePhone4GateIfNeeded(sess)) return;
 
-            if (isReservedSessionLocked()) {
-                const cachedState = loadCustomerStateCache();
+            if (typeof isReservedSessionLocked === 'function' && isReservedSessionLocked()) {
+                const cachedState = typeof loadCustomerStateCache === 'function' ? loadCustomerStateCache() : null;
                 if (cachedState && cachedState.type === 'active_order' && cachedState.reservation) {
-                    renderActiveReservationNotice(cachedState.reservation);
-                } else {
+                    if (typeof renderActiveReservationNotice === 'function') {
+                        renderActiveReservationNotice(cachedState.reservation);
+                    }
+                } else if (typeof showAlreadyOrderedPlaceholder === 'function') {
                     showAlreadyOrderedPlaceholder();
                 }
                 return;
             }
 
-            const quickReorderBox = document.getElementById('quickReorderBox');
             const orderFormEl = document.getElementById('orderForm');
-            const summaryCard = document.getElementById('quickReorderSummaryCard');
-            const soldOutNotice = document.getElementById('quickReorderSoldOutNotice');
-            const quickSubmitBtn = document.getElementById('quickSubmitBtn');
+            if (orderFormEl) orderFormEl.style.display = 'block';
 
-            const lastSummaryRaw = (() => {
-                try {
-                    return localStorage.getItem('lastOrderSummary') || (TripleStorage && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('lastOrderSummary') : '') || '';
-                } catch (e) {
-                    return '';
-                }
-            })();
-            if (!lastSummaryRaw || !summaryCard) return;
-
-            let summaryObj = null;
-            try {
-                summaryObj = JSON.parse(lastSummaryRaw);
-            } catch (e) {
-                return;
-            }
-            if (!summaryObj) return;
-
-            const hasValidPrevOrder = !!(String(summaryObj.menu || '').trim() || Number(summaryObj.totalPrice || 0) > 0);
-            if (!hasValidPrevOrder) {
-                if (quickReorderBox) quickReorderBox.style.display = 'none';
-                if (orderFormEl) orderFormEl.style.display = 'block';
+            if (typeof saveCustomerStateCache === 'function') {
                 saveCustomerStateCache({ type: 'new' });
-                if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
-                if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
-                if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
-                return;
             }
-
-            const prevNick = summaryObj.nickname || document.getElementById('nickname')?.value.trim() || globalUserNickname || '';
-            const prevCook = summaryObj.cookType || '🍗 튀겨서 포장';
-            const prevMenuStr = summaryObj.menu || '';
-            const prevSauceStr = summaryObj.sauce || '없음';
-            const prevPickupTimeStr = normalizeKoreanTimeLabel(summaryObj.pickupTime || '');
-
-            const soldOutItems = [];
-            const menuMap = parseSummaryToMap(prevMenuStr);
-            Object.keys(menuMap).forEach(mName => {
-                if ((menuMap[mName] || 0) > 0) {
-                    const matched = menuList.find(m => m.isSoldOut && ((m.shortName || m.name) === mName || m.name === mName));
-                    if (matched) soldOutItems.push(matched.shortName || matched.name);
-                }
-            });
-
-            const sauceMap = parseSummaryToMap(prevSauceStr);
-            Object.keys(sauceMap).forEach(sName => {
-                if ((sauceMap[sName] || 0) > 0) {
-                    const matched = sauceList.find(s => s.isSoldOut && ((s.shortName || s.name) === sName || s.name === sName));
-                    if (matched) soldOutItems.push(matched.shortName || matched.name);
-                }
-            });
-
-            const computedPrice = calculateCurrentTotalPrice(menuMap, sauceMap);
-            const fallbackPrice = parseInt(String(summaryObj.totalPrice || '').replace(/[^0-9]/g, ''), 10) || 0;
-            const finalPrice = computedPrice > 0 ? computedPrice : fallbackPrice;
-
-            const menuLines = prevMenuStr.split(',').map(s => s.trim()).filter(Boolean);
-            const menuHtml = menuLines.length > 0
-                ? menuLines.map(line => `<span class="summary-item-line">${escapeHtml(line)}</span>`).join('')
-                : '-';
-
-            const sauceLines = (!prevSauceStr || prevSauceStr === '없음')
-                ? []
-                : prevSauceStr.split(',').map(s => s.trim()).filter(Boolean);
-            const sauceHtml = sauceLines.length > 0
-                ? sauceLines.map(line => `<span class="summary-item-line">${escapeHtml(line)}</span>`).join('')
-                : '없음';
-
-            summaryCard.innerHTML = `
-            <div class="order-info-row">
-                <span class="order-info-label">닉네임/전화번호</span>
-                <span class="order-info-value">${escapeHtml(prevNick)}</span>
-            </div>
-            <div class="order-info-row">
-                <span class="order-info-label">조리 방식</span>
-                <span class="order-info-value">${escapeHtml(prevCook)}</span>
-            </div>
-            <div class="order-info-row">
-                <span class="order-info-label">직전 메뉴</span>
-                <div class="order-info-value">${menuHtml}</div>
-            </div>
-            <div class="order-info-row">
-                <span class="order-info-label">직전 소스</span>
-                <div class="order-info-value" style="color: var(--text-sub);">${sauceHtml}</div>
-            </div>
-            ${prevPickupTimeStr ? `
-            <div class="order-info-row">
-                <span class="order-info-label">직전 픽업 시간</span>
-                <span class="order-info-value">${escapeHtml(prevPickupTimeStr)}</span>
-            </div>` : ''}
-            <div class="order-info-row" style="background: var(--accent-dark); padding: 10px 12px; border-radius: var(--radius-sm); border: none; margin-top: 6px;">
-                <span class="order-info-label" style="color: #9CA3AF; font-size: 12.5px;">예상 결제 금액</span>
-                <span class="order-info-value" style="color: #E6C584; font-size: 17px; font-weight: 800;">${finalPrice.toLocaleString()}원</span>
-            </div>
-        `;
-
-            if (soldOutItems.length > 0) {
-                if (soldOutNotice) {
-                    soldOutNotice.style.display = 'block';
-                    soldOutNotice.innerHTML = `⚠️ 직전 주문에 포함된 <b>[${escapeHtml(soldOutItems.join(', '))}]</b> 메뉴가 현재 품절되었습니다.<br>"직전 메뉴 불러와서 수정하기"를 눌러 다른 메뉴를 선택해 주세요!`;
-                }
-                if (quickSubmitBtn) quickSubmitBtn.disabled = true;
-            } else {
-                if (soldOutNotice) soldOutNotice.style.display = 'none';
-                if (quickSubmitBtn) quickSubmitBtn.disabled = false;
-            }
-
-            const qSel = document.getElementById('quickPickupTime');
-            const currentSelected = qSel && qSel.value ? qSel.value : prevPickupTimeStr;
-            populateTimeSelect('quickPickupTime', currentSelected, false);
-            if (quickReorderBox && quickReorderBox.style.display !== 'none' && qSel && qSel.value) {
-                handleTimeChange(qSel, 'quickBusyInfoBox');
-            }
+            if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
+            if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
+            if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
+            if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
         }
-
+        
         let isManualFormEditing = false;
 
         function loadPreviousToForm() {
@@ -7733,7 +7588,7 @@
                 restoreScrollIfSafe();
             }
         }
-        
+
         function showClosedNoticeScreen() {
             setLoadingSkeletonVisible(false);
             const setDisplay = (id, val) => {
@@ -7754,13 +7609,15 @@
         function showOpenOrderScreen(sess) {
             if (typeof isOrderFormEditingActive === 'function' && isOrderFormEditingActive()) {
                 const orderFrm = document.getElementById('orderForm');
-                const quickBox = document.getElementById('quickReorderBox');
                 if (orderFrm && orderFrm.style.display === 'block') {
-                    if (quickBox) quickBox.style.display = 'none';
-                    document.getElementById('closedNotice').style.display = 'none';
-                    document.getElementById('alreadyOrderedNotice').style.display = 'none';
-                    document.getElementById('pickupCompletedNotice').style.display = 'none';
-                    document.getElementById('topNoticeBox').style.display = 'block';
+                    const closedEl = document.getElementById('closedNotice');
+                    const alreadyEl = document.getElementById('alreadyOrderedNotice');
+                    const pickupEl = document.getElementById('pickupCompletedNotice');
+                    const topEl = document.getElementById('topNoticeBox');
+                    if (closedEl) closedEl.style.display = 'none';
+                    if (alreadyEl) alreadyEl.style.display = 'none';
+                    if (pickupEl) pickupEl.style.display = 'none';
+                    if (topEl) topEl.style.display = 'block';
                     setLoadingSkeletonVisible(false);
                     return;
                 }
@@ -7776,25 +7633,24 @@
                 }
                 return;
             }
-            document.getElementById('closedNotice').style.display = 'none';
-            document.getElementById('alreadyOrderedNotice').style.display = 'none';
-            document.getElementById('pickupCompletedNotice').style.display = 'none';
-            document.getElementById('topNoticeBox').style.display = 'block';
 
-            const hasPrevOrder = hasValidLastOrderSummary();
-            if (hasPrevOrder) {
-                saveCustomerStateCache({ type: 'quick_reorder' });
-                document.getElementById('quickReorderBox').style.display = 'block';
-                document.getElementById('orderForm').style.display = 'none';
-                renderQuickReorderBox();
-            } else {
-                saveCustomerStateCache({ type: 'new' });
-                document.getElementById('quickReorderBox').style.display = 'none';
-                document.getElementById('orderForm').style.display = 'block';
-                renderMenuAndSauceCards();
-                populateTimeSelect('pickupTime', '', false);
-                handleMainCookTypeChange();
-            }
+            const closedEl = document.getElementById('closedNotice');
+            const alreadyEl = document.getElementById('alreadyOrderedNotice');
+            const pickupEl = document.getElementById('pickupCompletedNotice');
+            const topEl = document.getElementById('topNoticeBox');
+            const formEl = document.getElementById('orderForm');
+
+            if (closedEl) closedEl.style.display = 'none';
+            if (alreadyEl) alreadyEl.style.display = 'none';
+            if (pickupEl) pickupEl.style.display = 'none';
+            if (topEl) topEl.style.display = 'block';
+
+            saveCustomerStateCache({ type: 'new' });
+            if (formEl) formEl.style.display = 'block';
+            if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
+            if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
+            if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
+
             setLoadingSkeletonVisible(false);
         }
 
