@@ -580,6 +580,7 @@
                     overlay.style.display = 'none';
                 }, 400);
             }
+            lastOrderSignature = "";
             fetchOrders();
             fetchActiveUsers();
         }
@@ -610,29 +611,28 @@
 
         function callGasAPI(action, params = {}, callback) {
             const callbackName = 'jsonp_cb_' + Math.random().toString(36).substring(2, 9);
-            let settled = false;
+            let timedOut = false;
             const script = document.createElement('script');
 
-            const cleanup = () => {
-                try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+            const removeScriptTag = () => {
                 if (script.parentNode) {
                     try { script.parentNode.removeChild(script); } catch (e) {}
                 }
             };
 
             const timer = setTimeout(() => {
-                if (settled) return;
-                settled = true;
-                cleanup();
+                timedOut = true;
+                removeScriptTag();
                 if (callback) callback(null);
-            }, 10000);
+            }, 25000);
 
             window[callbackName] = function (data) {
-                if (settled) return;
-                settled = true;
                 clearTimeout(timer);
-                cleanup();
-                if (callback) callback(data);
+                removeScriptTag();
+                try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+                if (!timedOut && callback) {
+                    callback(data);
+                }
             };
 
             const kakaoId = getKakaoId();
@@ -654,11 +654,12 @@
 
             script.src = url;
             script.onerror = function () {
-                if (settled) return;
-                settled = true;
                 clearTimeout(timer);
-                cleanup();
-                if (callback) callback(null);
+                removeScriptTag();
+                try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+                if (!timedOut && callback) {
+                    callback(null);
+                }
             };
             document.body.appendChild(script);
         }
@@ -889,10 +890,10 @@
             });
         }
 
-        setInterval(fetchActiveUsers, 3000);
-        setTimeout(fetchActiveUsers, 800);
+        setInterval(fetchActiveUsers, 5000);
+        setTimeout(fetchActiveUsers, 1000);
 
-        setInterval(fetchOrders, 2500);
+        setInterval(fetchOrders, 4000);
     </script>
 </body>
 
