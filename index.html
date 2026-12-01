@@ -6299,7 +6299,7 @@
             if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
             if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
         }
-        
+
         let isManualFormEditing = false;
 
         function loadPreviousToForm() {
@@ -6536,7 +6536,7 @@
         }
 
         async function submitOrderToServer(payload, isQuick = false) {
-            const keptY = captureScrollPos();
+            const keptY = typeof captureScrollPos === 'function' ? captureScrollPos() : 0;
             if (isQuick) isQuickSubmitting = true;
             else isSubmitting = true;
 
@@ -6545,72 +6545,93 @@
             if (submitBtn) submitBtn.disabled = true;
             if (quickBtn) quickBtn.disabled = true;
 
-            const showRoulette = !!(payload.secretCode && payload.secretCodeValid);
+            const showRoulette = !!(payload && payload.secretCode && payload.secretCodeValid);
             if (showRoulette) {
-                showModal('rouletteModal');
+                if (typeof showModal === 'function') showModal('rouletteModal');
             } else {
-                showModal('orderSubmittingModal');
+                if (typeof showModal === 'function') showModal('orderSubmittingModal');
             }
+
+            let orderSucceeded = false;
 
             try {
                 const res = await fetch(WEB_APP_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(payload || {})
                 });
                 const text = await res.text();
                 let data = null;
                 try { data = JSON.parse(text); } catch (e) { }
 
-                if (showRoulette) hideModal('rouletteModal');
-                else hideModal('orderSubmittingModal');
+                if (showRoulette) {
+                    if (typeof hideModal === 'function') hideModal('rouletteModal');
+                } else {
+                    if (typeof hideModal === 'function') hideModal('orderSubmittingModal');
+                }
 
                 if (!data) {
-                    showCustomAlert("전송 오류", "서버 응답을 처리하지 못했습니다. 다시 시도해 주세요.");
+                    if (typeof showCustomAlert === 'function') {
+                        showCustomAlert("전송 오류", "서버 응답을 처리하지 못했습니다. 다시 시도해 주세요.");
+                    }
                     return;
                 }
 
                 if (data.result === 'closed') {
-                    showCustomAlert("예약 마감 안내", "현재는 온라인 예약 가능 시간이 아닙니다.");
+                    if (typeof showCustomAlert === 'function') {
+                        showCustomAlert("예약 마감 안내", "현재는 온라인 예약 가능 시간이 아닙니다.");
+                    }
                     return;
                 }
 
                 if (data.result === 'blocked') {
-                    enforceBlockedOverlay(data.message);
+                    if (typeof enforceBlockedOverlay === 'function') enforceBlockedOverlay(data.message);
                     return;
                 }
 
                 if (data.result === 'out_of_stock') {
-                    showLuxurySoldOutModal(data.menuName || '선택 메뉴');
+                    if (typeof showLuxurySoldOutModal === 'function') showLuxurySoldOutModal(data.menuName || '선택 메뉴');
                     return;
                 }
 
                 if (data.result === 'duplicate_nickname') {
-                    setReservedSessionLock({ nickname: payload.nickname });
-                    showCustomAlert("중복 예약 안내", data.message || "이미 접수된 예약이 존재합니다.");
-                    syncCustomerScreenWithSheet(true);
+                    if (typeof setReservedSessionLock === 'function') setReservedSessionLock({ nickname: payload.nickname });
+                    if (typeof showCustomAlert === 'function') {
+                        showCustomAlert("중복 예약 안내", data.message || "이미 접수된 예약이 존재합니다.");
+                    }
+                    if (typeof syncCustomerScreenWithSheet === 'function') syncCustomerScreenWithSheet(true);
                     return;
                 }
 
                 if (data.result === 'success') {
-                    const lastSummaryData = {
-                        nickname: payload.nickname,
-                        cookType: payload.cookType,
-                        menu: payload.menuSummary,
-                        sauce: payload.sauce,
-                        pickupTime: payload.pickupTime,
-                        totalPrice: payload.totalPrice
-                    };
-                    TripleStorage.save('lastOrderSummary', JSON.stringify(lastSummaryData));
-                    TripleStorage.save('savedNickname', payload.nickname);
-                    globalUserNickname = payload.nickname;
-                    lastLiveSnapshotSignature = "";
+                    orderSucceeded = true;
 
-                    setReservedSessionLock({
-                        nickname: payload.nickname,
-                        pickupTime: payload.pickupTime,
-                        menu: payload.menuSummary
-                    });
+                    try {
+                        const lastSummaryData = {
+                            nickname: payload.nickname,
+                            cookType: payload.cookType,
+                            menu: payload.menuSummary,
+                            sauce: payload.sauce,
+                            pickupTime: payload.pickupTime,
+                            totalPrice: payload.totalPrice
+                        };
+                        if (typeof TripleStorage !== 'undefined' && TripleStorage && typeof TripleStorage.save === 'function') {
+                            TripleStorage.save('lastOrderSummary', JSON.stringify(lastSummaryData));
+                            TripleStorage.save('savedNickname', payload.nickname);
+                        }
+                        globalUserNickname = payload.nickname;
+                        lastLiveSnapshotSignature = "";
+                    } catch (storageErr) { }
+
+                    try {
+                        if (typeof setReservedSessionLock === 'function') {
+                            setReservedSessionLock({
+                                nickname: payload.nickname,
+                                pickupTime: payload.pickupTime,
+                                menu: payload.menuSummary
+                            });
+                        }
+                    } catch (lockErr) { }
 
                     const createdReservationObj = {
                         result: 'found',
@@ -6624,36 +6645,64 @@
                         status: '미확인',
                         eventPrize: data.eventPrize || ''
                     };
-                    saveCustomerStateCache({
-                        type: 'active_order',
-                        reservation: createdReservationObj
-                    });
-                    renderActiveReservationNotice(createdReservationObj);
-                    localOptimisticLockUntil = Date.now() + 3500;
 
-                    if (Array.isArray(data.eventMenuList) && data.eventMenuList.length > 0) {
-                        cachedEventMenuList = data.eventMenuList;
-                    }
-
-                    populateSuccessModalDetails(payload, isQuick);
-
-                    if (showRoulette) {
-                        if (data.isWinner) {
-                            openEventWinModal(cachedEventMenuList);
-                        } else {
-                            showModal('eventFailModal');
+                    try {
+                        if (typeof saveCustomerStateCache === 'function') {
+                            saveCustomerStateCache({
+                                type: 'active_order',
+                                reservation: createdReservationObj
+                            });
                         }
-                    } else {
-                        showModal('successModal');
-                    }
-                    preserveScrollPos(keptY);
+                    } catch (cacheErr) { }
+
+                    try {
+                        if (typeof renderActiveReservationNotice === 'function') {
+                            renderActiveReservationNotice(createdReservationObj);
+                        }
+                    } catch (renderErr) { }
+
+                    try {
+                        localOptimisticLockUntil = Date.now() + 3500;
+                        if (Array.isArray(data.eventMenuList) && data.eventMenuList.length > 0) {
+                            cachedEventMenuList = data.eventMenuList;
+                        }
+                    } catch (metaErr) { }
+
+                    try {
+                        if (typeof populateSuccessModalDetails === 'function') {
+                            populateSuccessModalDetails(payload, isQuick);
+                        }
+                    } catch (popErr) { }
+
+                    try {
+                        if (showRoulette) {
+                            if (data.isWinner && typeof openEventWinModal === 'function') {
+                                openEventWinModal(cachedEventMenuList);
+                            } else if (typeof showModal === 'function') {
+                                showModal('eventFailModal');
+                            }
+                        } else if (typeof showModal === 'function') {
+                            showModal('successModal');
+                        }
+                    } catch (modalErr) { }
+
+                    try {
+                        if (typeof preserveScrollPos === 'function') preserveScrollPos(keptY);
+                    } catch (scrollErr) { }
                 } else {
-                    showCustomAlert("예약 안내", data.message || "예약 처리 중 문제가 발생했습니다. 다시 시도해 주세요.");
+                    if (typeof showCustomAlert === 'function') {
+                        showCustomAlert("예약 안내", data.message || "예약 처리 중 문제가 발생했습니다. 다시 시도해 주세요.");
+                    }
                 }
             } catch (err) {
-                if (showRoulette) hideModal('rouletteModal');
-                else hideModal('orderSubmittingModal');
-                showCustomAlert("네트워크 오류", "잠시 후 다시 시도해 주세요.");
+                if (showRoulette) {
+                    if (typeof hideModal === 'function') hideModal('rouletteModal');
+                } else {
+                    if (typeof hideModal === 'function') hideModal('orderSubmittingModal');
+                }
+                if (!orderSucceeded && typeof showCustomAlert === 'function') {
+                    showCustomAlert("네트워크 오류", "잠시 후 다시 시도해 주세요.");
+                }
             } finally {
                 if (isQuick) isQuickSubmitting = false;
                 else isSubmitting = false;
@@ -6661,7 +6710,7 @@
                 if (quickBtn) quickBtn.disabled = false;
             }
         }
-
+        
         function closeEventFailModal() {
             hideModal('eventFailModal');
             showModal('successModal');
