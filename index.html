@@ -1584,6 +1584,7 @@
             border: 1px solid rgba(197, 160, 89, 0.28);
             box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
         }
+
         .gallery-counter-pill {
             display: none;
             align-items: center;
@@ -2582,6 +2583,7 @@
             font-weight: 800;
             cursor: pointer;
         }
+
         .luxury-notice-box {
             text-align: left;
             background: linear-gradient(180deg, #FDFBF7 0%, #F7F2E7 100%);
@@ -2590,6 +2592,7 @@
             padding: 14px 16px;
             margin: 14px 0 18px 0;
         }
+
         .luxury-notice-row {
             display: flex;
             align-items: center;
@@ -2599,6 +2602,7 @@
             border-bottom: 1px dashed rgba(197, 160, 89, 0.35);
             font-size: 13px;
         }
+
         .luxury-time-pill {
             display: inline-flex;
             align-items: center;
@@ -2611,6 +2615,7 @@
             font-size: 12.5px;
             letter-spacing: 0.02em;
         }
+
         .luxury-notice-list {
             margin: 0;
             padding: 0;
@@ -2619,20 +2624,29 @@
             line-height: 1.55;
             color: #4A463F;
         }
+
         .luxury-notice-list li {
             position: relative;
             padding-left: 14px;
             margin-bottom: 6px;
         }
+
         .luxury-notice-list li:last-child {
             margin-bottom: 0;
         }
+
         .luxury-notice-list li::before {
             content: "•";
             position: absolute;
             left: 0;
             color: #B68D40;
             font-weight: 900;
+        }
+
+        #kakaoMemberBar,
+        #topNoticeBox,
+        #mainCookGuideStrip {
+            display: none !important;
         }
     </style>
 </head>
@@ -3354,7 +3368,8 @@
                 <select id="quickPickupTime" style="padding: 11px 12px; font-size: 14px;"
                     onchange="handleTimeChange(this, 'quickBusyInfoBox')"></select>
                 <div id="quickPickupTimeAlert" class="pickup-inline-alert"><span
-                        class="pickup-inline-alert-badge">PICKUP</span><span id="quickPickupTimeAlertText">원하시는 픽업 시간을 먼저
+                        class="pickup-inline-alert-badge">PICKUP</span><span id="quickPickupTimeAlertText">원하시는 픽업 시간을
+                        먼저
                         선택해 주세요.</span></div>
                 <div id="quickBusyInfoBox" class="busy-info-box"></div>
             </div>
@@ -5222,7 +5237,7 @@
                 if (nickInput && !isOrderFormEditingActive()) nickInput.value = "";
             }
         }
-        
+
         function showPickupTimeLuxuryAlert(message = '원하시는 픽업 시간을 먼저 선택해 주세요.') {
             const selectEl = document.getElementById('pickupTime');
             const alertEl = document.getElementById('pickupTimeAlert');
@@ -8403,7 +8418,7 @@
             <button type="button" class="luxury-notice-btn" onclick="closeLuxuryMenuAlert()">메뉴 고르러 가기</button>
         </div>
     </div>
-    
+
 </body>
 
 </html>
