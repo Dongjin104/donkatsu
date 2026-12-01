@@ -547,7 +547,7 @@
         .menu-grid {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
             margin-top: 4px;
         }
 
@@ -556,14 +556,28 @@
             background: #fff;
             border: 1.5px solid var(--border-color);
             border-radius: var(--radius-md);
-            padding: 14px 10px;
-            min-height: 110px;
+            padding: 16px 12px;
+            min-height: 135px;
             display: flex;
             flex-direction: column;
             box-shadow: var(--shadow-card);
-            gap: 8px;
+            gap: 10px;
             overflow: hidden;
             transition: all 0.2s ease;
+        }
+
+        .menu-item-card .menu-title {
+            font-size: 16px;
+            line-height: 1.35;
+        }
+
+        .menu-item-card .menu-price {
+            font-size: 15px;
+        }
+
+        .menu-item-card .item-q-btn,
+        .menu-item-card span {
+            font-size: 15px;
         }
 
         .menu-item-card:hover {
