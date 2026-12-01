@@ -3369,40 +3369,6 @@
             (추가 소스가 필요하신 경우 아래에서 선택 가능합니다)
         </div>
 
-        <div id="quickReorderBox">
-            <h3
-                style="color: var(--text-main); margin-top: 0; font-size: 16.5px; margin-bottom: 8px; font-weight: 800;">
-                직전에 예약하신 내역이 있어요</h3>
-
-            <div id="quickReorderSoldOutNotice"
-                style="display: none; background: #FFF1F2; border: 1.5px solid #FECDD3; color: #BE123C; padding: 10px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; text-align: left; word-break: keep-all;">
-            </div>
-
-            <div id="quickReorderSummaryCard" class="order-info-card" style="margin-bottom: 12px;"></div>
-
-            <div style="margin-bottom: 14px; text-align: left;">
-                <label for="quickPickupTime"
-                    style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 5px;">픽업 시간 선택
-                    *</label>
-                <select id="quickPickupTime" style="padding: 11px 12px; font-size: 14px;"
-                    onchange="handleTimeChange(this, 'quickBusyInfoBox')"></select>
-                <div id="quickPickupTimeAlert" class="pickup-inline-alert"><span
-                        class="pickup-inline-alert-badge">PICKUP</span><span id="quickPickupTimeAlertText">원하시는 픽업 시간을
-                        먼저
-                        선택해 주세요.</span></div>
-                <div id="quickBusyInfoBox" class="busy-info-box"></div>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <button type="button" id="quickSubmitBtn" onclick="executeQuickReorder()"
-                    style="background-color: var(--accent-dark); color: white; border: none; padding: 13px; font-size: 14px; font-weight: 700; border-radius: var(--radius-sm); cursor: pointer; white-space: normal; word-break: keep-all; line-height: 1.35; box-shadow: 0 6px 16px rgba(28, 27, 24, 0.1);">⚡
-                    3초 만에 직전 메뉴 그대로 예약하기</button>
-                <button type="button" onclick="loadPreviousToForm()"
-                    style="background-color: var(--surface-sub); color: var(--text-main); border: 1.5px solid var(--border-color); padding: 13px; font-size: 14px; font-weight: 700; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;">✏️
-                    직전 메뉴 불러와서 수정하기</button>
-            </div>
-        </div>
-
         <form id="orderForm">
             <div class="form-group">
                 <label>1. 조리 방식을 선택해주세요 *</label>
