@@ -7428,13 +7428,28 @@
 
             const clearCustomerOrderStateCache = () => {
                 try { localStorage.removeItem('donkatsu_cached_customer_state_v2_kst'); } catch (e) { }
+                try { sessionStorage.removeItem('donkatsu_cached_customer_state_v2_kst'); } catch (e) { }
                 try { sessionStorage.removeItem('donkatsu_dismissed_completed_v1'); } catch (e) { }
                 if (typeof userDismissedCompletedNotice !== 'undefined') {
                     userDismissedCompletedNotice = false;
                 }
             };
 
-            const openNewOrderFormScreen = () => {
+            const forceClearAllReservationLocksAndCache = () => {
+                if (typeof clearReservedSessionLock === 'function') {
+                    clearReservedSessionLock();
+                }
+                clearCustomerOrderStateCache();
+                try {
+                    if (typeof RESERVED_LOCK_KEY !== 'undefined' && RESERVED_LOCK_KEY) {
+                        localStorage.removeItem(RESERVED_LOCK_KEY);
+                        sessionStorage.removeItem(RESERVED_LOCK_KEY);
+                        document.cookie = RESERVED_LOCK_KEY + "=; Max-Age=0; path=/; SameSite=Lax";
+                    }
+                } catch (e) { }
+            };
+
+            const openNewOrderFormScreen = (sessObj = null) => {
                 const closedEl = document.getElementById('closedNotice');
                 const alreadyEl = document.getElementById('alreadyOrderedNotice');
                 const pickupEl = document.getElementById('pickupCompletedNotice');
@@ -7454,6 +7469,9 @@
                 if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
                 if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
                 if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
+                if (typeof showOpenOrderScreen === 'function' && (!formEl || formEl.style.display === 'none')) {
+                    showOpenOrderScreen(sessObj);
+                }
             };
 
             const keepActiveMenuEditView = () => {
@@ -7493,19 +7511,27 @@
                 return '';
             };
 
-            const sendCheckSimpleRequest = (payloadObj) => {
+            const sendCheckSimpleRequest = (payloadObj, timeoutMs = 12000) => {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
                 return fetch(WEB_APP_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain' },
+                    signal: controller ? controller.signal : undefined,
                     body: JSON.stringify(Object.assign({
                         action: 'checkSimple',
                         isPolling: false,
                         _ts: Date.now()
                     }, payloadObj))
                 }).then(async (res) => {
+                    if (timerId) clearTimeout(timerId);
                     const text = await res.text();
                     try { return JSON.parse(text); } catch (e) { return null; }
-                }).catch(() => null);
+                }).catch(() => {
+                    if (timerId) clearTimeout(timerId);
+                    return null;
+                });
             };
 
             if (typeof setLoadingSkeletonVisible === 'function') {
@@ -7517,7 +7543,6 @@
                     purgeLegacyAdminKeyLocalStorage();
                 }
 
-                // 기존 저장값으로 미리 요청을 출발시켜 인증/모듈 로딩 대기 시간만큼 앞당김
                 const preNick = readStorageSafe('savedNickname') || (typeof globalUserNickname !== 'undefined' ? globalUserNickname : '') || '';
                 const preKakaoId = readStorageSafe('kakaoId') || readStorageSafe('kakao_id') || '';
                 const preKakaoNick = readStorageSafe('kakaoNickname') || readStorageSafe('kakao_nickname') || '';
@@ -7603,7 +7628,7 @@
                         !(typeof isReservedSessionLocked === 'function' && isReservedSessionLocked()) &&
                         !keepActiveMenuEditView()
                     ) {
-                        openNewOrderFormScreen();
+                        openNewOrderFormScreen(sess);
                         renderedFromCache = true;
                     }
                 }
@@ -7625,7 +7650,7 @@
                     phone4: sess.phone4
                 };
 
-                // 미리 쏜 요청이 세션 정보와 일치하면 그 결과를 쓰고, 아니면 세션 값으로 바로 요청
+                // 세션 정보가 다르면 기다리지 않고 최신 정보로 바로 요청을 보냄
                 const sameAsEarly = earlyCheckPromise &&
                     String(preKakaoId || '') === String(sess.kakaoId || '') &&
                     String(preNick || '') === String(savedNick || '');
@@ -7640,8 +7665,8 @@
                     if (!cachedSettings && typeof applySettingsObject === 'function') {
                         applySettingsObject({});
                     }
-                    if (!keepActiveMenuEditView() && typeof showOpenOrderScreen === 'function') {
-                        showOpenOrderScreen(sess);
+                    if (!keepActiveMenuEditView()) {
+                        openNewOrderFormScreen(sess);
                     }
                     if (typeof startHeartbeat === 'function') startHeartbeat();
                     if (typeof startLiveCustomerSync === 'function') startLiveCustomerSync();
@@ -7686,7 +7711,7 @@
                         if (typeof clearReservedSessionLock === 'function') clearReservedSessionLock();
                         if (isDismissedCompletedForReorder()) {
                             if (!keepActiveMenuEditView()) {
-                                openNewOrderFormScreen();
+                                openNewOrderFormScreen(sess);
                             }
                         } else {
                             if (typeof saveCustomerStateCache === 'function') {
@@ -7722,12 +7747,9 @@
                         }
                     }
                 } else {
-                    if (typeof clearReservedSessionLock === 'function') {
-                        clearReservedSessionLock();
-                    }
-                    clearCustomerOrderStateCache();
+                    forceClearAllReservationLocksAndCache();
                     if (!keepActiveMenuEditView()) {
-                        openNewOrderFormScreen();
+                        openNewOrderFormScreen(sess);
                     }
                 }
 
@@ -7738,9 +7760,9 @@
                 if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
                 if (!(typeof loadSettingsCache === 'function' && loadSettingsCache())) {
                     if (typeof applySettingsObject === 'function') applySettingsObject({});
-                    if (!keepActiveMenuEditView() && typeof showOpenOrderScreen === 'function') {
-                        showOpenOrderScreen(null);
-                    }
+                }
+                if (!keepActiveMenuEditView()) {
+                    openNewOrderFormScreen(null);
                 }
                 restoreScrollIfSafe();
             }
