@@ -7476,7 +7476,10 @@
                 return true;
             };
 
-            // 네트워크가 느려도 로딩 화면이 너무 길어지지 않도록 안전 타이머 설정
+            if (typeof setLoadingSkeletonVisible === 'function') {
+                setLoadingSkeletonVisible(true);
+            }
+
             const fastSkeletonTimer = setTimeout(() => {
                 if (typeof setLoadingSkeletonVisible === 'function') {
                     setLoadingSkeletonVisible(false);
@@ -7545,6 +7548,9 @@
                         openNewOrderFormScreen();
                         setLoadingSkeletonVisible(false);
                     }
+                } else if (cachedSettings && !cachedState && !keepActiveMenuEditView()) {
+                    openNewOrderFormScreen();
+                    setLoadingSkeletonVisible(false);
                 }
 
                 const savedNick = sess.identifier || localStorage.getItem('savedNickname') || (typeof TripleStorage !== 'undefined' && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('savedNickname') : '') || globalUserNickname || "";
@@ -7670,7 +7676,7 @@
                 restoreScrollIfSafe();
             }
         }
-
+        
         function showClosedNoticeScreen() {
             setLoadingSkeletonVisible(false);
             const setDisplay = (id, val) => {
