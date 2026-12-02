@@ -7476,7 +7476,38 @@
                 return true;
             };
 
-            // 시작 직후 스켈레톤을 켜서 헤더만 남은 빈 화면을 막음
+            const readStorageSafe = (key) => {
+                try {
+                    const v = localStorage.getItem(key);
+                    if (v) return v;
+                } catch (e) { }
+                try {
+                    const sv = sessionStorage.getItem(key);
+                    if (sv) return sv;
+                } catch (e) { }
+                try {
+                    if (typeof TripleStorage !== 'undefined' && TripleStorage && typeof TripleStorage.getCookie === 'function') {
+                        return TripleStorage.getCookie(key) || '';
+                    }
+                } catch (e) { }
+                return '';
+            };
+
+            const sendCheckSimpleRequest = (payloadObj) => {
+                return fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(Object.assign({
+                        action: 'checkSimple',
+                        isPolling: false,
+                        _ts: Date.now()
+                    }, payloadObj))
+                }).then(async (res) => {
+                    const text = await res.text();
+                    try { return JSON.parse(text); } catch (e) { return null; }
+                }).catch(() => null);
+            };
+
             if (typeof setLoadingSkeletonVisible === 'function') {
                 setLoadingSkeletonVisible(true);
             }
@@ -7485,6 +7516,23 @@
                 if (typeof purgeLegacyAdminKeyLocalStorage === 'function') {
                     purgeLegacyAdminKeyLocalStorage();
                 }
+
+                // 기존 저장값으로 미리 요청을 출발시켜 인증/모듈 로딩 대기 시간만큼 앞당김
+                const preNick = readStorageSafe('savedNickname') || (typeof globalUserNickname !== 'undefined' ? globalUserNickname : '') || '';
+                const preKakaoId = readStorageSafe('kakaoId') || readStorageSafe('kakao_id') || '';
+                const preKakaoNick = readStorageSafe('kakaoNickname') || readStorageSafe('kakao_nickname') || '';
+                const prePhone4 = readStorageSafe('phone4') || readStorageSafe('savedPhone4') || '';
+                const preClientId = (typeof clientId !== 'undefined' && clientId) ? clientId : preKakaoId;
+
+                const earlyCheckPromise = (preKakaoId || preNick)
+                    ? sendCheckSimpleRequest({
+                        nickname: preNick,
+                        clientId: preClientId,
+                        kakaoId: preKakaoId,
+                        kakaoNickname: preKakaoNick,
+                        phone4: prePhone4
+                    })
+                    : null;
 
                 if (typeof mountKakaoLoginModule === 'function') {
                     await mountKakaoLoginModule();
@@ -7560,34 +7608,31 @@
                     }
                 }
 
-                // 캐시된 화면을 이미 그렸을 때만 스켈레톤을 끄고, 없으면 서버 응답까지 스켈레톤 유지
                 if (renderedFromCache && typeof setLoadingSkeletonVisible === 'function') {
                     setLoadingSkeletonVisible(false);
                 }
 
                 const savedNick = sess.identifier ||
-                    localStorage.getItem('savedNickname') ||
-                    (typeof TripleStorage !== 'undefined' && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('savedNickname') : '') ||
-                    globalUserNickname ||
+                    readStorageSafe('savedNickname') ||
+                    (typeof globalUserNickname !== 'undefined' ? globalUserNickname : '') ||
                     "";
 
-                const res = await fetch(WEB_APP_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({
-                        action: 'checkSimple',
-                        nickname: savedNick,
-                        clientId: typeof clientId !== 'undefined' ? clientId : sess.kakaoId,
-                        kakaoId: sess.kakaoId,
-                        kakaoNickname: sess.kakaoNickname,
-                        phone4: sess.phone4,
-                        isPolling: false,
-                        _ts: Date.now()
-                    })
-                });
-                const text = await res.text();
-                let data = null;
-                try { data = JSON.parse(text); } catch (e) { }
+                const finalPayload = {
+                    nickname: savedNick,
+                    clientId: (typeof clientId !== 'undefined' && clientId) ? clientId : sess.kakaoId,
+                    kakaoId: sess.kakaoId,
+                    kakaoNickname: sess.kakaoNickname,
+                    phone4: sess.phone4
+                };
+
+                // 미리 쏜 요청이 세션 정보와 일치하면 그 결과를 쓰고, 아니면 세션 값으로 바로 요청
+                const sameAsEarly = earlyCheckPromise &&
+                    String(preKakaoId || '') === String(sess.kakaoId || '') &&
+                    String(preNick || '') === String(savedNick || '');
+
+                const data = sameAsEarly
+                    ? await earlyCheckPromise
+                    : await sendCheckSimpleRequest(finalPayload);
 
                 if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
 
