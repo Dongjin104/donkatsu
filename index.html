@@ -7405,12 +7405,14 @@
         }
 
         async function runFullAppInitialization() {
-            const keptY = captureScrollPos();
+            const keptY = typeof captureScrollPos === 'function' ? captureScrollPos() : 0;
             const restoreScrollIfSafe = () => {
                 if (typeof __userScrolledSinceInit !== 'undefined' && __userScrolledSinceInit) {
                     return;
                 }
-                preserveScrollPos(keptY);
+                if (typeof preserveScrollPos === 'function') {
+                    preserveScrollPos(keptY);
+                }
             };
 
             const isDismissedCompletedForReorder = () => {
@@ -7444,16 +7446,14 @@
                 if (pickupEl) pickupEl.style.display = 'none';
                 if (topEl) topEl.style.display = 'block';
 
-                saveCustomerStateCache({ type: 'new' });
+                if (typeof saveCustomerStateCache === 'function') {
+                    saveCustomerStateCache({ type: 'new' });
+                }
 
                 if (formEl) formEl.style.display = 'block';
                 if (typeof renderMenuAndSauceCards === 'function') renderMenuAndSauceCards();
                 if (typeof populateTimeSelect === 'function') populateTimeSelect('pickupTime', '', false);
                 if (typeof handleMainCookTypeChange === 'function') handleMainCookTypeChange();
-            };
-
-            const applyReorderOrNewOrderScreen = () => {
-                openNewOrderFormScreen();
             };
 
             const keepActiveMenuEditView = () => {
@@ -7472,67 +7472,74 @@
                 if (alreadyEl) alreadyEl.style.display = 'none';
                 if (pickupEl) pickupEl.style.display = 'none';
                 if (topEl) topEl.style.display = 'block';
-                setLoadingSkeletonVisible(false);
+                if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
                 return true;
             };
 
+            // 시작 직후 스켈레톤을 켜서 헤더만 남은 빈 화면을 막음
             if (typeof setLoadingSkeletonVisible === 'function') {
                 setLoadingSkeletonVisible(true);
             }
 
-            const fastSkeletonTimer = setTimeout(() => {
-                if (typeof setLoadingSkeletonVisible === 'function') {
-                    setLoadingSkeletonVisible(false);
-                }
-            }, 1500);
-
             try {
-                purgeLegacyAdminKeyLocalStorage();
+                if (typeof purgeLegacyAdminKeyLocalStorage === 'function') {
+                    purgeLegacyAdminKeyLocalStorage();
+                }
 
-                await mountKakaoLoginModule();
+                if (typeof mountKakaoLoginModule === 'function') {
+                    await mountKakaoLoginModule();
+                }
 
                 const activeAuth = window.KakaoAuthManager || KakaoAuthManager;
-                const sess = await activeAuth.restoreSession();
-                syncNicknameUI();
+                const sess = activeAuth && typeof activeAuth.restoreSession === 'function'
+                    ? await activeAuth.restoreSession()
+                    : {};
+                if (typeof syncNicknameUI === 'function') syncNicknameUI();
 
                 if (!sess || !sess.kakaoId) {
-                    clearTimeout(fastSkeletonTimer);
-                    setLoadingSkeletonVisible(false);
-                    hideAllMainContentSections();
-                    showKakaoGateOverlay("login", "예약을 진행하려면 카카오톡 로그인이 필요합니다.");
+                    if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
+                    if (typeof hideAllMainContentSections === 'function') hideAllMainContentSections();
+                    if (typeof showKakaoGateOverlay === 'function') {
+                        showKakaoGateOverlay("login", "예약을 진행하려면 카카오톡 로그인이 필요합니다.");
+                    }
                     restoreScrollIfSafe();
                     return;
                 }
 
-                if (enforcePhone4GateIfNeeded(sess)) {
-                    clearTimeout(fastSkeletonTimer);
-                    setLoadingSkeletonVisible(false);
+                if (typeof enforcePhone4GateIfNeeded === 'function' && enforcePhone4GateIfNeeded(sess)) {
+                    if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
                     restoreScrollIfSafe();
                     return;
                 }
 
-                hideKakaoGateOverlay();
+                if (typeof hideKakaoGateOverlay === 'function') hideKakaoGateOverlay();
 
-                const cachedSettings = loadSettingsCache();
+                const cachedSettings = typeof loadSettingsCache === 'function' ? loadSettingsCache() : null;
                 if (cachedSettings) {
-                    applySettingsObject(cachedSettings);
+                    if (typeof applySettingsObject === 'function') applySettingsObject(cachedSettings);
                     if (cachedSettings.isBlocked) {
-                        clearTimeout(fastSkeletonTimer);
-                        setLoadingSkeletonVisible(false);
+                        if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
                         restoreScrollIfSafe();
                         return;
                     }
                 }
 
-                const cachedState = loadCustomerStateCache();
+                const cachedState = typeof loadCustomerStateCache === 'function' ? loadCustomerStateCache() : null;
+                let renderedFromCache = false;
                 if (cachedSettings && cachedState) {
                     if (cachedSettings.isClosed) {
-                        showClosedNoticeScreen();
-                        setLoadingSkeletonVisible(false);
+                        if (typeof showClosedNoticeScreen === 'function') showClosedNoticeScreen();
+                        renderedFromCache = true;
                     } else if (cachedState.type === 'active_order' && cachedState.reservation) {
-                        renderActiveReservationNotice(cachedState.reservation);
-                        setLoadingSkeletonVisible(false);
-                    } else if (cachedState.type === 'completed' && !isReservedSessionLocked() && !isDismissedCompletedForReorder()) {
+                        if (typeof renderActiveReservationNotice === 'function') {
+                            renderActiveReservationNotice(cachedState.reservation);
+                            renderedFromCache = true;
+                        }
+                    } else if (
+                        cachedState.type === 'completed' &&
+                        !(typeof isReservedSessionLocked === 'function' && isReservedSessionLocked()) &&
+                        !isDismissedCompletedForReorder()
+                    ) {
                         const pickupEl = document.getElementById('pickupCompletedNotice');
                         const alreadyEl = document.getElementById('alreadyOrderedNotice');
                         const topEl = document.getElementById('topNoticeBox');
@@ -7543,17 +7550,26 @@
                         if (topEl) topEl.style.display = 'none';
                         if (formEl) formEl.style.display = 'none';
                         if (closedEl) closedEl.style.display = 'none';
-                        setLoadingSkeletonVisible(false);
-                    } else if (!isReservedSessionLocked() && !keepActiveMenuEditView()) {
+                        renderedFromCache = true;
+                    } else if (
+                        !(typeof isReservedSessionLocked === 'function' && isReservedSessionLocked()) &&
+                        !keepActiveMenuEditView()
+                    ) {
                         openNewOrderFormScreen();
-                        setLoadingSkeletonVisible(false);
+                        renderedFromCache = true;
                     }
-                } else if (cachedSettings && !cachedState && !keepActiveMenuEditView()) {
-                    openNewOrderFormScreen();
+                }
+
+                // 캐시된 화면을 이미 그렸을 때만 스켈레톤을 끄고, 없으면 서버 응답까지 스켈레톤 유지
+                if (renderedFromCache && typeof setLoadingSkeletonVisible === 'function') {
                     setLoadingSkeletonVisible(false);
                 }
 
-                const savedNick = sess.identifier || localStorage.getItem('savedNickname') || (typeof TripleStorage !== 'undefined' && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('savedNickname') : '') || globalUserNickname || "";
+                const savedNick = sess.identifier ||
+                    localStorage.getItem('savedNickname') ||
+                    (typeof TripleStorage !== 'undefined' && typeof TripleStorage.getCookie === 'function' ? TripleStorage.getCookie('savedNickname') : '') ||
+                    globalUserNickname ||
+                    "";
 
                 const res = await fetch(WEB_APP_URL, {
                     method: 'POST',
@@ -7561,7 +7577,7 @@
                     body: JSON.stringify({
                         action: 'checkSimple',
                         nickname: savedNick,
-                        clientId: clientId,
+                        clientId: typeof clientId !== 'undefined' ? clientId : sess.kakaoId,
                         kakaoId: sess.kakaoId,
                         kakaoNickname: sess.kakaoNickname,
                         phone4: sess.phone4,
@@ -7573,18 +7589,17 @@
                 let data = null;
                 try { data = JSON.parse(text); } catch (e) { }
 
-                clearTimeout(fastSkeletonTimer);
-                setLoadingSkeletonVisible(false);
+                if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
 
                 if (!data) {
-                    if (!cachedSettings) {
+                    if (!cachedSettings && typeof applySettingsObject === 'function') {
                         applySettingsObject({});
                     }
-                    if (!keepActiveMenuEditView()) {
+                    if (!keepActiveMenuEditView() && typeof showOpenOrderScreen === 'function') {
                         showOpenOrderScreen(sess);
                     }
-                    startHeartbeat();
-                    startLiveCustomerSync();
+                    if (typeof startHeartbeat === 'function') startHeartbeat();
+                    if (typeof startLiveCustomerSync === 'function') startLiveCustomerSync();
                     restoreScrollIfSafe();
                     return;
                 }
@@ -7594,8 +7609,8 @@
                     mergedSettings.pickupTimesList = data.pickupTimesList;
                 }
                 if (data.settings || Array.isArray(data.pickupTimesList)) {
-                    saveSettingsCache(mergedSettings);
-                    applySettingsObject(mergedSettings);
+                    if (typeof saveSettingsCache === 'function') saveSettingsCache(mergedSettings);
+                    if (typeof applySettingsObject === 'function') applySettingsObject(mergedSettings);
                     if (mergedSettings.isBlocked) {
                         restoreScrollIfSafe();
                         return;
@@ -7604,16 +7619,18 @@
 
                 const reservationData = data.reservation ? data.reservation : (data.result ? data : null);
                 if (reservationData && reservationData.result === "blocked") {
-                    enforceBlockedOverlay(reservationData.message);
+                    if (typeof enforceBlockedOverlay === 'function') {
+                        enforceBlockedOverlay(reservationData.message);
+                    }
                     restoreScrollIfSafe();
                     return;
                 }
 
                 const isClosedByTimeOrFlag = Boolean(mergedSettings.isClosed) || (typeof checkClosedStatus === 'function' && checkClosedStatus());
                 if (isClosedByTimeOrFlag) {
-                    showClosedNoticeScreen();
-                    startHeartbeat();
-                    startLiveCustomerSync();
+                    if (typeof showClosedNoticeScreen === 'function') showClosedNoticeScreen();
+                    if (typeof startHeartbeat === 'function') startHeartbeat();
+                    if (typeof startLiveCustomerSync === 'function') startLiveCustomerSync();
                     restoreScrollIfSafe();
                     return;
                 }
@@ -7621,13 +7638,15 @@
                 if (reservationData && reservationData.result === "found") {
                     const st = String(reservationData.status || "").trim();
                     if (st === "완료") {
-                        clearReservedSessionLock();
+                        if (typeof clearReservedSessionLock === 'function') clearReservedSessionLock();
                         if (isDismissedCompletedForReorder()) {
                             if (!keepActiveMenuEditView()) {
                                 openNewOrderFormScreen();
                             }
                         } else {
-                            saveCustomerStateCache({ type: 'completed' });
+                            if (typeof saveCustomerStateCache === 'function') {
+                                saveCustomerStateCache({ type: 'completed' });
+                            }
                             const pickupEl = document.getElementById('pickupCompletedNotice');
                             const alreadyEl = document.getElementById('alreadyOrderedNotice');
                             const topEl = document.getElementById('topNoticeBox');
@@ -7640,16 +7659,22 @@
                             if (closedEl) closedEl.style.display = 'none';
                         }
                     } else {
-                        setReservedSessionLock({
-                            nickname: reservationData.nickname || savedNick,
-                            pickupTime: reservationData.pickupTime || '',
-                            menu: reservationData.menu || ''
-                        });
-                        saveCustomerStateCache({
-                            type: 'active_order',
-                            reservation: reservationData
-                        });
-                        renderActiveReservationNotice(reservationData);
+                        if (typeof setReservedSessionLock === 'function') {
+                            setReservedSessionLock({
+                                nickname: reservationData.nickname || savedNick,
+                                pickupTime: reservationData.pickupTime || '',
+                                menu: reservationData.menu || ''
+                            });
+                        }
+                        if (typeof saveCustomerStateCache === 'function') {
+                            saveCustomerStateCache({
+                                type: 'active_order',
+                                reservation: reservationData
+                            });
+                        }
+                        if (typeof renderActiveReservationNotice === 'function') {
+                            renderActiveReservationNotice(reservationData);
+                        }
                     }
                 } else {
                     if (typeof clearReservedSessionLock === 'function') {
@@ -7661,15 +7686,14 @@
                     }
                 }
 
-                startHeartbeat();
-                startLiveCustomerSync();
+                if (typeof startHeartbeat === 'function') startHeartbeat();
+                if (typeof startLiveCustomerSync === 'function') startLiveCustomerSync();
                 restoreScrollIfSafe();
             } catch (err) {
-                clearTimeout(fastSkeletonTimer);
-                setLoadingSkeletonVisible(false);
-                if (!loadSettingsCache()) {
-                    applySettingsObject({});
-                    if (!keepActiveMenuEditView()) {
+                if (typeof setLoadingSkeletonVisible === 'function') setLoadingSkeletonVisible(false);
+                if (!(typeof loadSettingsCache === 'function' && loadSettingsCache())) {
+                    if (typeof applySettingsObject === 'function') applySettingsObject({});
+                    if (!keepActiveMenuEditView() && typeof showOpenOrderScreen === 'function') {
                         showOpenOrderScreen(null);
                     }
                 }
