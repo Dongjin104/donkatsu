@@ -2715,6 +2715,16 @@
             <div class="brand-badge">PREMIUM TONKATSU</div>
             <h1>장날동천 돈가스 예약</h1>
             <div class="subtitle">정성을 다해 준비하는 프리미엄 수제 돈가스</div>
+            <div style="margin-top: 12px;">
+                <button
+                    type="button"
+                    id="btnBackToGonggu"
+                    onclick="location.href='../index.html'"
+                    style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #d6c7ab; background: #fffaf0; color: #2c2116; font-size: 13.5px; font-weight: 700; cursor: pointer;"
+                >
+                    🛒 공동구매 상품 구매하러 가기
+                </button>
+            </div>
         </div>
 
         <div id="kakaoMemberBar" class="kakao-member-bar">
@@ -4253,6 +4263,14 @@
                 if (!norm) return "";
                 return /^\d+$/.test(norm) ? ("kakao_" + norm) : norm;
             },
+            readGongguUser: function () {
+                try {
+                    const raw = localStorage.getItem("gonggu_user");
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) {
+                    return null;
+                }
+            },
             saveSession: function (data) {
                 const normId = this.normalizeId(data.kakaoId !== undefined ? data.kakaoId : this.session.kakaoId);
                 const kNick = (data.kakaoNickname !== undefined ? String(data.kakaoNickname).trim() : this.session.kakaoNickname);
@@ -4292,10 +4310,35 @@
                     return '';
                 };
 
-                const savedKakaoId = await readVal("donkatsu_kakao_id");
-                const savedKakaoNick = await readVal("donkatsu_kakao_nick");
-                const savedPhone4 = await readVal("donkatsu_phone4");
-                const savedIdent = await readVal("savedNickname");
+                let savedKakaoId = await readVal("donkatsu_kakao_id");
+                let savedKakaoNick = await readVal("donkatsu_kakao_nick");
+                let savedPhone4 = await readVal("donkatsu_phone4");
+                let savedIdent = await readVal("savedNickname");
+
+                // 돈가스 세션이 비어있을 때 공동구매 로그인(gonggu_user) 정보로 자동 연결
+                if (!savedKakaoId && !savedKakaoNick && !savedIdent) {
+                    const gongguUser = this.readGongguUser();
+                    if (gongguUser) {
+                        const rawId = gongguUser.id || gongguUser.kakaoId || "";
+                        const nick = gongguUser.name || gongguUser.nickname || gongguUser.kakaoNickname || "공동구매회원";
+                        const phoneDigits = String(gongguUser.phone || "").replace(/[^0-9]/g, "");
+                        const p4FromGonggu = phoneDigits.slice(-4);
+                        const identFromGonggu = gongguUser.identifier || (nick + p4FromGonggu) || nick;
+
+                        savedKakaoId = rawId;
+                        savedKakaoNick = nick;
+                        savedPhone4 = p4FromGonggu;
+                        savedIdent = identFromGonggu;
+
+                        this.saveSession({
+                            kakaoId: rawId,
+                            kakaoNickname: nick,
+                            phone4: p4FromGonggu,
+                            identifier: identFromGonggu
+                        });
+                    }
+                }
+
                 const normId = this.normalizeId(savedKakaoId);
                 this.session = {
                     kakaoId: normId,
@@ -4311,7 +4354,6 @@
             ensureSDKLoaded: function () { return Promise.resolve(false); },
             authorizeViaKakao: function () { return Promise.reject(new Error("카카오 로그인 모듈이 준비되지 않았습니다.")); }
         };
-
         let clientId = "";
         let serverMaintenanceCode = "";
         let serverSecretCode = "";
